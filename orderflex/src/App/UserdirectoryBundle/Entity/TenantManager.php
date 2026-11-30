@@ -217,6 +217,7 @@ class TenantManager
         return $this->updatedby;
     }
 
+//    ////// REMOVED LOGOS ///////
 //    public function addLogo($item)
 //    {
 //        if( $item && !$this->logos->contains($item) ) {
@@ -231,10 +232,10 @@ class TenantManager
 //        $this->logos->removeElement($item);
 //        $item->clearUseObject();
 //    }
-    public function getLogos()
-    {
-        return $this->logos;
-    }
+//    public function getLogos()
+//    {
+//        return $this->logos;
+//    }
 //
 //    public function addHighResLogo($item)
 //    {
@@ -250,10 +251,10 @@ class TenantManager
 //        $this->highResLogos->removeElement($item);
 //        $item->clearUseObject();
 //    }
-    public function getHighResLogos()
-    {
-        return $this->highResLogos;
-    }
+//    public function getHighResLogos()
+//    {
+//        return $this->highResLogos;
+//    }
 
 //    /**
 //     * @return mixed
