@@ -98,6 +98,7 @@ class TenantManager
     #[ORM\Column(type: 'text', nullable: true)]
     private $servicestext;
 
+    /////// use logos and width/height from the SiteSettings to avoid confusing /////
 //    // * Header Image : [DropZone field allowing upload of 1 image]
 //    #[ORM\JoinTable(name: 'user_tenantmanager_logo')]
 //    #[ORM\JoinColumn(name: 'tenantmanager_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
@@ -112,14 +113,13 @@ class TenantManager
 //    #[ORM\ManyToMany(targetEntity: 'App\UserdirectoryBundle\Entity\Document', cascade: ['persist', 'remove'])]
 //    #[ORM\OrderBy(['createdate' => 'DESC'])]
 //    private $highResLogos;
-//
 //    //Logo width (300 or 320)
 //    #[ORM\Column(type: 'text', nullable: true)]
 //    private $width;
-//
 //    //Logo height (80 or 180)
 //    #[ORM\Column(type: 'text', nullable: true)]
 //    private $height;
+/////// EOF use logos and width/height from the SiteSettings to avoid confusing /////
 
 
     public function __construct( $author=null ) {

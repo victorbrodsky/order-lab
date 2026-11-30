@@ -212,7 +212,7 @@ class HomeController extends OrderAbstractController {
         //There are two different logos:
         // 1) Platform Logo Image (Site Settings)
         // 2) Tenancy Configuration (directory/settings/homepage-manager/configure/) - when $tenantRole == $tenantManagerName == 'homepagemanager'
-        $tenantManager = $userTenantUtil->getSingleTenantManager($createIfEmpty = true); //comes from directory/settings/homepage-manager/configure/
+//        $tenantManager = $userTenantUtil->getSingleTenantManager($createIfEmpty = true); //comes from directory/settings/homepage-manager/configure/
 //        $width = $tenantManager->getWidth(); //"320";
 //        if( !$width ) {
 //            $width = "300";
@@ -221,6 +221,8 @@ class HomeController extends OrderAbstractController {
 //        if( !$height ) {
 //            $height = "80";
 //        }
+
+        //Always use logos and width/height from the SiteSettings to avoid confusing
         $width = $userSecUtil->getSiteSettingParameter('logoWidth');
         if( !$width ) {
             $width = "300";
@@ -258,7 +260,7 @@ class HomeController extends OrderAbstractController {
         }
         ////////////////// EOF Get Logo ////////////
 
-
+        $tenantManager = $userTenantUtil->getSingleTenantManager($createIfEmpty = true);
         $aboutusLogoPath = null;
         $aboutusLogos = $tenantManager->getAboutusLogos();
         //is_array($platformLogos) &&
