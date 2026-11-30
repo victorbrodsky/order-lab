@@ -53,15 +53,6 @@ class TenantManager
     #[ORM\JoinColumn(name: 'updatedby_id', referencedColumnName: 'id', nullable: true)]
     private $updatedby;
 
-
-    // * Header Image : [DropZone field allowing upload of 1 image]
-    #[ORM\JoinTable(name: 'user_tenantmanager_logo')]
-    #[ORM\JoinColumn(name: 'tenantmanager_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
-    #[ORM\InverseJoinColumn(name: 'logo_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
-    #[ORM\ManyToMany(targetEntity: 'App\UserdirectoryBundle\Entity\Document', cascade: ['persist', 'remove'])]
-    #[ORM\OrderBy(['createdate' => 'DESC'])]
-    private $logos;
-
     // * ListOfHostedTenants as a List of hosted tenants, each one shown as a clickable link
     #[ORM\OneToMany(targetEntity: TenantList::class, mappedBy: 'tenantManager', cascade: ['persist', 'remove'])]
     #[ORM\OrderBy(['orderinlist' => 'ASC'])]
@@ -107,29 +98,36 @@ class TenantManager
     #[ORM\Column(type: 'text', nullable: true)]
     private $servicestext;
 
-    //High Resolution Logo (2x)
-    #[ORM\JoinTable(name: 'user_tenantmanager_highreslogo')]
-    #[ORM\JoinColumn(name: 'tenantmanager_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
-    #[ORM\InverseJoinColumn(name: 'logo_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
-    #[ORM\ManyToMany(targetEntity: 'App\UserdirectoryBundle\Entity\Document', cascade: ['persist', 'remove'])]
-    #[ORM\OrderBy(['createdate' => 'DESC'])]
-    private $highResLogos;
-    
-    //Logo width (300 or 320)
-    #[ORM\Column(type: 'text', nullable: true)]
-    private $width;
-
-    //Logo height (80 or 180)
-    #[ORM\Column(type: 'text', nullable: true)]
-    private $height;
+//    // * Header Image : [DropZone field allowing upload of 1 image]
+//    #[ORM\JoinTable(name: 'user_tenantmanager_logo')]
+//    #[ORM\JoinColumn(name: 'tenantmanager_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
+//    #[ORM\InverseJoinColumn(name: 'logo_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
+//    #[ORM\ManyToMany(targetEntity: 'App\UserdirectoryBundle\Entity\Document', cascade: ['persist', 'remove'])]
+//    #[ORM\OrderBy(['createdate' => 'DESC'])]
+//    private $logos;
+//    //High Resolution Logo (2x)
+//    #[ORM\JoinTable(name: 'user_tenantmanager_highreslogo')]
+//    #[ORM\JoinColumn(name: 'tenantmanager_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
+//    #[ORM\InverseJoinColumn(name: 'logo_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
+//    #[ORM\ManyToMany(targetEntity: 'App\UserdirectoryBundle\Entity\Document', cascade: ['persist', 'remove'])]
+//    #[ORM\OrderBy(['createdate' => 'DESC'])]
+//    private $highResLogos;
+//
+//    //Logo width (300 or 320)
+//    #[ORM\Column(type: 'text', nullable: true)]
+//    private $width;
+//
+//    //Logo height (80 or 180)
+//    #[ORM\Column(type: 'text', nullable: true)]
+//    private $height;
 
 
     public function __construct( $author=null ) {
         $this->setAuthor($author);
         $this->setCreatedate(new \DateTime());
         $this->tenants = new ArrayCollection();
-        $this->logos = new ArrayCollection();
-        $this->highResLogos = new ArrayCollection();
+        //$this->logos = new ArrayCollection();
+        //$this->highResLogos = new ArrayCollection();
         $this->aboutusLogos = new ArrayCollection();
     }
 
