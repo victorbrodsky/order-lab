@@ -124,11 +124,9 @@ class HomeController extends OrderAbstractController {
             $platformLogoPath = $userSecUtil->getPlatformLogoNotAuth();
         }
         if ($highResPlatformLogoPath && $scheme) {
-            //$highResPlatformLogoPath = preg_replace('/^https?:\/\//', '//', $highResPlatformLogoPath);
             $highResPlatformLogoPath = preg_replace('/^https?:\/\//', $scheme . '://', $highResPlatformLogoPath);
         }
         if ($platformLogoPath && $scheme) {
-            //$platformLogoPath = preg_replace('/^https?:\/\//', '//', $platformLogoPath);
             $platformLogoPath = preg_replace('/^https?:\/\//', $scheme . '://', $platformLogoPath);
         }
         //exit('$platformLogoPath='.$platformLogoPath.'; $highResPlatformLogoPath='.$highResPlatformLogoPath);
@@ -211,10 +209,10 @@ class HomeController extends OrderAbstractController {
         //$width = "320";
         //$height = "180";
 
-        //There are logos:
+        //There are two different logos:
         // 1) Platform Logo Image (Site Settings)
-        // 2) Tenancy Configuration (directory/settings/homepage-manager/configure/)
-        $tenantManager = $userTenantUtil->getSingleTenantManager($createIfEmpty = true);
+        // 2) Tenancy Configuration (directory/settings/homepage-manager/configure/) - when $tenantRole == $tenantManagerName == 'homepagemanager'
+        $tenantManager = $userTenantUtil->getSingleTenantManager($createIfEmpty = true); //comes from directory/settings/homepage-manager/configure/
 
         $width = $tenantManager->getWidth(); //"320";
         if( !$width ) {
@@ -224,29 +222,6 @@ class HomeController extends OrderAbstractController {
         if( !$height ) {
             $height = "80";
         }
-
-//        //$tenant_base = $this->getParameter('tenant_role');
-//        $scheme = $userUtil->getRealScheme($request);
-//        $highResPlatformLogoPath = NULL;
-//        $platformLogoPath = NULL;
-//        $highResPlatformLogos = $tenantManager->getHighResLogos();
-//        if( $highResPlatformLogos && count($highResPlatformLogos) > 0 ) {
-//            $highResPlatformLogoPath = $userServiceUtil->getDocumentAbsoluteUrl($highResPlatformLogos->first());
-//        }
-//        $platformLogos = $tenantManager->getLogos();
-//        if( $platformLogos && count($platformLogos) > 0 ) {
-//            $platformLogoPath = $userServiceUtil->getDocumentAbsoluteUrl($platformLogos->first());
-//        }
-//        if ($highResPlatformLogoPath && $scheme) {
-//            //$highResPlatformLogoPath = preg_replace('/^https?:\/\//', '//', $highResPlatformLogoPath);
-//            $highResPlatformLogoPath = preg_replace('/^https?:\/\//', $scheme . '://', $highResPlatformLogoPath);
-//        }
-//        if ($platformLogoPath && $scheme) {
-//            //$platformLogoPath = preg_replace('/^https?:\/\//', '//', $platformLogoPath);
-//            $platformLogoPath = preg_replace('/^https?:\/\//', $scheme . '://', $platformLogoPath);
-//        }
-//        //echo $tenant_base.": multiTenancyHomePage: platformLogoPath=".$platformLogoPath.", highResPlatformLogoPath=$highResPlatformLogoPath<br>";
-//        //exit('111');
 
         ////////////////// Get Logo ////////////
         $scheme = $userUtil->getRealScheme($request);
@@ -269,11 +244,9 @@ class HomeController extends OrderAbstractController {
             $platformLogoPath = $userSecUtil->getPlatformLogoNotAuth();
         }
         if ($highResPlatformLogoPath && $scheme) {
-            //$highResPlatformLogoPath = preg_replace('/^https?:\/\//', '//', $highResPlatformLogoPath);
             $highResPlatformLogoPath = preg_replace('/^https?:\/\//', $scheme . '://', $highResPlatformLogoPath);
         }
         if ($platformLogoPath && $scheme) {
-            //$platformLogoPath = preg_replace('/^https?:\/\//', '//', $platformLogoPath);
             $platformLogoPath = preg_replace('/^https?:\/\//', $scheme . '://', $platformLogoPath);
         }
         ////////////////// EOF Get Logo ////////////
