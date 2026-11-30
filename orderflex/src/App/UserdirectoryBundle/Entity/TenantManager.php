@@ -217,24 +217,75 @@ class TenantManager
         return $this->updatedby;
     }
 
-    public function addLogo($item)
-    {
-        if( $item && !$this->logos->contains($item) ) {
-            $this->logos->add($item);
-            $item->createUseObject($this);
-        }
+//    public function addLogo($item)
+//    {
+//        if( $item && !$this->logos->contains($item) ) {
+//            $this->logos->add($item);
+//            $item->createUseObject($this);
+//        }
+//
+//        return $this;
+//    }
+//    public function removeLogo($item)
+//    {
+//        $this->logos->removeElement($item);
+//        $item->clearUseObject();
+//    }
+//    public function getLogos()
+//    {
+//        return $this->logos;
+//    }
+//
+//    public function addHighResLogo($item)
+//    {
+//        if( $item && !$this->highResLogos->contains($item) ) {
+//            $this->highResLogos->add($item);
+//            $item->createUseObject($this);
+//        }
+//
+//        return $this;
+//    }
+//    public function removeHighResLogo($item)
+//    {
+//        $this->highResLogos->removeElement($item);
+//        $item->clearUseObject();
+//    }
+//    public function getHighResLogos()
+//    {
+//        return $this->highResLogos;
+//    }
 
-        return $this;
-    }
-    public function removeLogo($item)
-    {
-        $this->logos->removeElement($item);
-        $item->clearUseObject();
-    }
-    public function getLogos()
-    {
-        return $this->logos;
-    }
+//    /**
+//     * @return mixed
+//     */
+//    public function getWidth()
+//    {
+//        return $this->width;
+//    }
+//
+//    /**
+//     * @param mixed $width
+//     */
+//    public function setWidth($width)
+//    {
+//        $this->width = $width;
+//    }
+//
+//    /**
+//     * @return mixed
+//     */
+//    public function getHeight()
+//    {
+//        return $this->height;
+//    }
+//
+//    /**
+//     * @param mixed $height
+//     */
+//    public function setHeight($height)
+//    {
+//        $this->height = $height;
+//    }
 
     /**
      * @return mixed
@@ -392,56 +443,7 @@ class TenantManager
     }
 
 
-    public function addHighResLogo($item)
-    {
-        if( $item && !$this->highResLogos->contains($item) ) {
-            $this->highResLogos->add($item);
-            $item->createUseObject($this);
-        }
 
-        return $this;
-    }
-    public function removeHighResLogo($item)
-    {
-        $this->highResLogos->removeElement($item);
-        $item->clearUseObject();
-    }
-    public function getHighResLogos()
-    {
-        return $this->highResLogos;
-    }
-
-    /**
-     * @return mixed
-     */
-    public function getWidth()
-    {
-        return $this->width;
-    }
-
-    /**
-     * @param mixed $width
-     */
-    public function setWidth($width)
-    {
-        $this->width = $width;
-    }
-
-    /**
-     * @return mixed
-     */
-    public function getHeight()
-    {
-        return $this->height;
-    }
-
-    /**
-     * @param mixed $height
-     */
-    public function setHeight($height)
-    {
-        $this->height = $height;
-    }
 
 
     

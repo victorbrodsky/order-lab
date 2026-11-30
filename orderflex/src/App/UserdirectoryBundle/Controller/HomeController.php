@@ -213,12 +213,19 @@ class HomeController extends OrderAbstractController {
         // 1) Platform Logo Image (Site Settings)
         // 2) Tenancy Configuration (directory/settings/homepage-manager/configure/) - when $tenantRole == $tenantManagerName == 'homepagemanager'
         $tenantManager = $userTenantUtil->getSingleTenantManager($createIfEmpty = true); //comes from directory/settings/homepage-manager/configure/
-
-        $width = $tenantManager->getWidth(); //"320";
+//        $width = $tenantManager->getWidth(); //"320";
+//        if( !$width ) {
+//            $width = "300";
+//        }
+//        $height = $tenantManager->getHeight(); //"180";
+//        if( !$height ) {
+//            $height = "80";
+//        }
+        $width = $userSecUtil->getSiteSettingParameter('logoWidth');
         if( !$width ) {
             $width = "300";
         }
-        $height = $tenantManager->getHeight(); //"180";
+        $height = $userSecUtil->getSiteSettingParameter('logoHeight');
         if( !$height ) {
             $height = "80";
         }
