@@ -36,16 +36,7 @@ class TenantManagerType extends AbstractType
         $this->formConstructor($options['form_custom_value']);
 
         if( $this->params['tenantRole'] == 'homepagemanager' ) {
-            $builder->add('logos', CollectionType::class, array(
-                'entry_type' => DocumentType::class,
-                'label' => 'Header Image:',
-                'allow_add' => true,
-                'allow_delete' => true,
-                'required' => false,
-                'by_reference' => false,
-                'prototype' => true,
-                'prototype_name' => '__documentsid__',
-            ));
+            //Header logo is configured in Site Parameters (platformLogos/highResPlatformLogos)
 
             $builder->add('greeting', null, array(
                 'label' => 'Greeting text:',
@@ -100,27 +91,7 @@ class TenantManagerType extends AbstractType
                 'required' => false,
                 'attr' => array('class' => 'form-control textarea')
             ));
-            $builder->add('width', null, array(
-                'label' => 'Logo width (default 300):',
-                'required' => false,
-                'attr' => array('class' => 'form-control textarea')
-            ));
-            $builder->add('height', null, array(
-                'label' => 'Logo height (default 80):',
-                'required' => false,
-                'attr' => array('class' => 'form-control textarea')
-            ));
-            //High Resolution Logo (2x)
-            $builder->add('highResLogos', CollectionType::class, array(
-                'entry_type' => DocumentType::class,
-                'label' => 'High Resolution Header Image:',
-                'allow_add' => true,
-                'allow_delete' => true,
-                'required' => false,
-                'by_reference' => false,
-                'prototype' => true,
-                'prototype_name' => '__documentsid__',
-            ));
+            //Logo width/height are configured in Site Parameters (logoWidth/logoHeight)
 
 
             $this->btnName = "Update Homepage";
