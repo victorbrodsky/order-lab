@@ -74,6 +74,9 @@
     <table class="table table-striped table-hover wiki-files-table" id="wiki-files-table">
         <thead>
             <tr>
+                {% if is_granted('ROLE_PLATFORM_DEPUTY_ADMIN') %}
+                    <th><input type="checkbox" id="wiki-file-select-all" title="Select all orphaned files" /></th>
+                {% endif %}
                 <th class="sortable" data-sort="num">#<span class="sort-indicator"></span></th>
                 <th class="sortable" data-sort="str">File Name<span class="sort-indicator"></span></th>
                 <th class="sortable" data-sort="date">Date Uploaded<span class="sort-indicator"></span></th>
@@ -86,6 +89,13 @@
             {% for row in rows %}
                 {% set document = row.document %}
                 <tr>
+                    {% if is_granted('ROLE_PLATFORM_DEPUTY_ADMIN') %}
+                        <td>
+                            {% if row.orphaned %}
+                                <input type="checkbox" class="wiki-file-select" value="{{ document.id }}" />
+                            {% endif %}
+                        </td>
+                    {% endif %}
                     <td data-sortval="{{ loop.index }}">{{ loop.index }}</td>
                     <td data-sortval="{{ document.originalnameClean|lower }}">
                         <a href="{{ path('wikiportal_file_download', {'id': document.id}) }}">{{ document.originalnameClean }}</a>
@@ -126,6 +136,13 @@
             {% endfor %}
         </tbody>
     </table>
+
+    {% if is_granted('ROLE_PLATFORM_DEPUTY_ADMIN') %}
+        <form method="post" id="wiki-bulk-delete-form" action="{{ path('wikiportal_manage_files_bulk_delete') }}">
+            <div id="wiki-bulk-delete-inputs"></div>
+            <button type="submit" class="btn btn-danger" id="wiki-bulk-delete-btn" disabled>Bulk Delete</button>
+        </form>
+    {% endif %}
 
     {% endif %}
 
@@ -225,6 +242,34 @@
                 rows.reverse();
             }
             $.each(rows, function (i, row) { tbody.append(row); });
+        });
+
+        //bulk delete: select-all + checked state
+        function updateBulkDeleteBtn() {
+            var count = $('.wiki-file-select:checked').length;
+            $('#wiki-bulk-delete-btn').prop('disabled', count === 0);
+        }
+        $('#wiki-file-select-all').on('change', function () {
+            $('.wiki-file-select').prop('checked', $(this).is(':checked'));
+            updateBulkDeleteBtn();
+        });
+        $(document).on('change', '.wiki-file-select', function () {
+            var all = $('.wiki-file-select').length;
+            var checked = $('.wiki-file-select:checked').length;
+            $('#wiki-file-select-all').prop('checked', all > 0 && all === checked);
+            updateBulkDeleteBtn();
+        });
+        $('#wiki-bulk-delete-form').on('submit', function () {
+            var inputs = $('#wiki-bulk-delete-inputs').empty();
+            var count = 0;
+            $('.wiki-file-select:checked').each(function () {
+                inputs.append($('<input type="hidden" name="selected[]" />').val($(this).val()));
+                count++;
+            });
+            if (count === 0) {
+                return false;
+            }
+            return confirm('Are you sure you would like to delete ' + count + ' file(s)? Please make sure to remove any links to these files.');
         });
 
         //delete confirmation modal

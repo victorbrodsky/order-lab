@@ -149,6 +149,113 @@ class PortalFileManagerController extends OrderAbstractController
     }
 
     /**
+     * List wiki page links (file-download anchors, file-view images) that
+     * point at documents which no longer exist ("orphan links").
+     */
+    #[Route(path: '/manage-links', name: 'wikiportal_manage_links', methods: ['GET'])]
+    #[Template('AppWikiportalBundle/Default/manage-links.html.twig')]
+    public function manageLinksAction(Request $request)
+    {
+        if (false === $this->isGranted('ROLE_WIKIPORTAL_EDITOR')) {
+            return $this->redirect($this->generateUrl('wikiportal-nopermission'));
+        }
+
+        $em = $this->getDoctrine()->getManager();
+
+        //only pages that can contain file references
+        $pages = $em->getRepository(WikiPage::class)->createQueryBuilder('p')
+            ->where('p.body LIKE :dl OR p.body LIKE :fv')
+            ->setParameter('dl', '%file-download/%')
+            ->setParameter('fv', '%file-view/%')
+            ->orderBy('p.fullPath', 'ASC')
+            ->getQuery()->getResult();
+
+        $links = array();
+        $docIds = array();
+        foreach ($pages as $page) {
+            $body = $page->getBody();
+
+            //<a href=".../file-download/{id}...">TITLE</a>
+            if (preg_match_all('#<a\b[^>]*href="[^"]*/(file-download|file-view)/(\d+)[^"]*"[^>]*>(.*?)</a>#is', $body, $m, PREG_SET_ORDER)) {
+                foreach ($m as $match) {
+                    $docId = (int)$match[2];
+                    $links[] = array(
+                        'page' => $page,
+                        'docId' => $docId,
+                        'type' => $match[1] === 'file-download' ? 'Download link' : 'Embedded image link',
+                        'title' => trim(strip_tags(html_entity_decode($match[3])))
+                    );
+                    $docIds[$docId] = true;
+                }
+            }
+
+            //<img src=".../file-view/{id}..." alt="TITLE">
+            if (preg_match_all('#<img\b[^>]*src="[^"]*/(file-download|file-view)/(\d+)[^"]*"[^>]*>#is', $body, $m, PREG_SET_ORDER)) {
+                foreach ($m as $match) {
+                    $docId = (int)$match[2];
+                    $title = '';
+                    if (preg_match('#alt="([^"]*)"#i', $match[0], $alt)) {
+                        $title = trim(html_entity_decode($alt[1]));
+                    }
+                    $links[] = array(
+                        'page' => $page,
+                        'docId' => $docId,
+                        'type' => $match[1] === 'file-view' ? 'Embedded image' : 'Download link (img src)',
+                        'title' => $title
+                    );
+                    $docIds[$docId] = true;
+                }
+            }
+        }
+
+        //single query for existing documents; orphans are ids not found
+        $existing = array();
+        if ($docIds) {
+            $documents = $em->getRepository(Document::class)->findBy(array('id' => array_keys($docIds)));
+            foreach ($documents as $document) {
+                $existing[$document->getId()] = true;
+            }
+        }
+
+        $orphanLinks = array();
+        foreach ($links as $link) {
+            if (!isset($existing[$link['docId']])) {
+                $orphanLinks[] = $link;
+            }
+        }
+
+        return array('orphanLinks' => $orphanLinks);
+    }
+
+    /**
+     * Bulk delete: removes all selected Document records and their
+     * files + thumbnails from the server (Platform Admin only).
+     */
+    #[Route(path: '/manage-uploaded-files/bulk-delete', name: 'wikiportal_manage_files_bulk_delete', methods: ['POST'])]
+    public function bulkDeleteFilesAction(Request $request)
+    {
+        if (false === $this->isGranted('ROLE_PLATFORM_DEPUTY_ADMIN')) {
+            return $this->redirect($this->generateUrl('wikiportal-nopermission'));
+        }
+
+        $em = $this->getDoctrine()->getManager();
+        $ids = $request->request->all('selected');
+
+        $deleted = 0;
+        foreach ($ids as $id) {
+            $document = $em->getRepository(Document::class)->find($id);
+            if (!$document || !$this->isWikiportalDocument($document)) {
+                continue;
+            }
+            $this->deleteDocument($document, $request);
+            $deleted++;
+        }
+
+        $this->addFlash('notice', $deleted . " file(s) have been deleted.");
+        return $this->redirect($this->generateUrl('wikiportal_manage_files'));
+    }
+
+    /**
      * Replace the file: a new file has been uploaded via the oneup endpoint
      * (newDocumentId). Updates all wiki page links to point at the new
      * document (and link titles to the posted title), then deletes the
