@@ -234,7 +234,7 @@ class PortalFileManagerController extends OrderAbstractController
     #[Route(path: '/manage-uploaded-files/bulk-delete', name: 'wikiportal_manage_files_bulk_delete', methods: ['POST'])]
     public function bulkDeleteFilesAction(Request $request)
     {
-        if (false === $this->isGranted('ROLE_PLATFORM_DEPUTY_ADMIN')) {
+        if (false === $this->isGranted('ROLE_WIKIPORTAL_EDITOR')) {
             return $this->redirect($this->generateUrl('wikiportal-nopermission'));
         }
 
