@@ -241,8 +241,17 @@ class LoginSuccessHandler implements AuthenticationFailureHandlerInterface, Auth
         $filedownload = strpos((string)$lastRoute, '/file-download');
         if( $filedownload ) {
             $lastRouteArr = explode("/", $lastRoute);
-            $fileid = $lastRouteArr[count($lastRouteArr)-1];
-            $referer_url = $this->router->generate($this->siteName.'_thankfordownloading',array('id'=>$fileid,'sitename'=>$this->siteName));
+            $dlIndex = array_search('file-download', $lastRouteArr);
+            $fileid = ( $dlIndex !== false && isset($lastRouteArr[$dlIndex+1]) )
+                ? $lastRouteArr[$dlIndex+1]
+                : $lastRouteArr[count($lastRouteArr)-1];
+            $thanksRoute = $this->siteName.'_thankfordownloading';
+            if( $this->router->getRouteCollection()->get($thanksRoute) ) {
+                $referer_url = $this->router->generate($thanksRoute,array('id'=>$fileid,'sitename'=>$this->siteName));
+            } else {
+                //site has no "thank you for downloading" page: go straight to the file
+                $referer_url = $this->router->generate($this->siteName.'_file_download',array('id'=>$fileid));
+            }
             $response = new RedirectResponse($referer_url);
             //exit('thankfordownloading');
             return $response;

@@ -71,6 +71,12 @@
         <p>No files have been uploaded to the Wiki Portal yet.</p>
     {% else %}
 
+    <div class="checkbox">
+        <label>
+            <input type="checkbox" id="wiki-files-orphans-only" /> Show only orphans
+        </label>
+    </div>
+
     <table class="table table-striped table-hover wiki-files-table" id="wiki-files-table">
         <thead>
             <tr>
@@ -88,7 +94,7 @@
         <tbody>
             {% for row in rows %}
                 {% set document = row.document %}
-                <tr>
+                <tr{% if row.orphaned %} class="wiki-file-orphan"{% endif %}>
                     {% if is_granted('ROLE_PLATFORM_DEPUTY_ADMIN') %}
                         <td>
                             {% if row.orphaned %}
@@ -242,6 +248,19 @@
                 rows.reverse();
             }
             $.each(rows, function (i, row) { tbody.append(row); });
+        });
+
+        //"show only orphans" filter
+        $('#wiki-files-orphans-only').on('change', function () {
+            var orphansOnly = $(this).is(':checked');
+            $('#wiki-files-table tbody tr').each(function () {
+                var row = $(this);
+                if (orphansOnly && !row.hasClass('wiki-file-orphan')) {
+                    row.hide();
+                } else {
+                    row.show();
+                }
+            });
         });
 
         //bulk delete: select-all + checked state

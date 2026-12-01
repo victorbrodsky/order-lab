@@ -25,6 +25,7 @@
 namespace App\WikiportalBundle\Controller;
 
 use App\UserdirectoryBundle\Util\LargeFileDownloader;
+use Symfony\Bridge\Twig\Attribute\Template;
 use Symfony\Component\HttpFoundation\Request;
 
 
@@ -55,6 +56,20 @@ class PortalUploadController extends UploadController {
     #[Route(path: '/file-view/{id}/{viewType}/{eventtype}', name: 'wikiportal_file_view', methods: ['GET'], requirements: ['id' => '\d+'])]
     public function viewFileAction(Request $request,$id,$eventtype=null, $viewType=null) {
         return $this->viewFileMethod($request,$id,$this->getParameter('wikiportal.sitename'),$eventtype,$viewType);
+    }
+
+    /**
+     * Post-login "thank you for downloading" landing page when the
+     * pre-login URL was a file download (LoginSuccessHandler expects
+     * a {sitename}_thankfordownloading route to exist).
+     */
+    #[Route(path: '/thanks-for-downloading/{id}/{sitename}', name: 'wikiportal_thankfordownloading', methods: ['GET'], requirements: ['id' => '\d+'])]
+    #[Template('AppUserdirectoryBundle/Default/thanksfordownloading.html.twig')]
+    public function thankfordownloadingAction(Request $request, $id, $sitename) {
+        return array(
+            'fileid' => $id,
+            'sitename' => $sitename
+        );
     }
 
 
