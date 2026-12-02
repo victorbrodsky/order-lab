@@ -1460,7 +1460,7 @@ class UtilController extends OrderAbstractController {
         //echo "limit=".$limit."<br>";
         //exit();
 
-        $em = $this->getDoctrine()->getManager();
+        //$em = $this->getDoctrine()->getManager();
         $userUtil = $this->container->get('user_utility');
 
         $repository = $this->getDoctrine()->getRepository(User::class);

@@ -7840,7 +7840,9 @@ class TransResUtil
             if( !$projectSpecialty ) {
                 if( $project ) {
                     $projectSpecialty = $project->getProjectSpecialty();
-                    $projectSpecialtyAbbreviation = $projectSpecialty->getAbbreviation();
+                    if( $projectSpecialty ) {
+                        $projectSpecialtyAbbreviation = $projectSpecialty->getAbbreviation();
+                    }
                 } else {
                     //use default $projectSpecialtyAbbreviation=NULL
                 }

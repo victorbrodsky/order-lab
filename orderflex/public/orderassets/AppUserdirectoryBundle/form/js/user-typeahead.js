@@ -32,8 +32,8 @@ function initTypeaheadUserSiteSearch() {
     //https://github.com/FriendsOfSymfony/FOSJsRoutingBundle/pull/334
     //var tenantprefix = $('#tenantprefix').val();
     //console.log('tenantprefix='+tenantprefix);
-    var testUrl = Routing.generate('employees_test_url'); //exists if locale attached: employees_test_url.main employees_test_url.c-wcm-pathology
-    console.log('original testUrl='+testUrl);
+    //var testUrl = Routing.generate('employees_test_url'); //exists if locale attached: employees_test_url.main employees_test_url.c-wcm-pathology
+    //console.log('original testUrl='+testUrl);
     //var testUrl = Routing.generate('employees_test_url', {'_locale': tenantprefix}); //exists if locale attached: employees_test_url.main employees_test_url.c-wcm-pathology
     //console.log('locale testUrl='+testUrl);
     ///// EOF Testing routing /////
