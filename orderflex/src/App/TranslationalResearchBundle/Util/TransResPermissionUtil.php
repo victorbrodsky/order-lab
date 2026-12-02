@@ -61,7 +61,10 @@ class TransResPermissionUtil
             return true;
         }
 
-        $specialtyStr = $project->getProjectSpecialty()->getUppercaseName();
+        $specialtyStr = "";
+        if( $project->getProjectSpecialty() ) {
+            $specialtyStr = $project->getProjectSpecialty()->getUppercaseName();
+        }
         //echo "specialtyStr=$specialtyStr <br>";
 
         if( $this->security->isGranted('ROLE_TRANSRES_TECHNICIAN_'.$specialtyStr) ) {
@@ -124,7 +127,7 @@ class TransResPermissionUtil
             }
         }
 
-        if( $project ) {
+        if( $project && $project->getProjectSpecialty() ) {
             $specialtyStr = $project->getProjectSpecialty()->getUppercaseName();
             $specialtyStr = "_".$specialtyStr;
         } else {
@@ -300,7 +303,7 @@ class TransResPermissionUtil
         }
 
         $project = $transresRequest->getProject();
-        if( $project ) {
+        if( $project && $project->getProjectSpecialty() ) {
             //ok, go next check
         } else {
             return false;
@@ -333,7 +336,7 @@ class TransResPermissionUtil
         }
 
         $project = $transresRequest->getProject();
-        if( $project ) {
+        if( $project && $project->getProjectSpecialty() ) {
             //ok
         } else {
             return false;
@@ -383,7 +386,7 @@ class TransResPermissionUtil
         $done = false;
 
         $specialtyStr = null;
-        if( $project ) {
+        if( $project && $project->getProjectSpecialty() ) {
             $specialtyStr = $project->getProjectSpecialty()->getUppercaseName();
             $specialtyStr = "_" . $specialtyStr;
         }
@@ -627,7 +630,7 @@ class TransResPermissionUtil
         }
 
         $specialtyStr = null;
-        if( $project ) {
+        if( $project && $project->getProjectSpecialty() ) {
             $specialtyStr = $project->getProjectSpecialty()->getUppercaseName();
             $specialtyStr = "_" . $specialtyStr;
         }
@@ -781,7 +784,7 @@ class TransResPermissionUtil
             }
 
             $specialtyStr = null;
-            if( $project ) {
+            if( $project && $project->getProjectSpecialty() ) {
                 $specialtyStr = $project->getProjectSpecialty()->getUppercaseName();
                 $specialtyStr = "_" . $specialtyStr;
             }

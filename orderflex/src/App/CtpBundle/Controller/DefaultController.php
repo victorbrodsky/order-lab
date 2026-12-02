@@ -416,7 +416,8 @@ class DefaultController extends OrderAbstractController
 
             $this->addFlash(
                 'notice',
-                'New project inquiry has been submitted with ID '.$project->getOid()
+                'New project inquiry has been submitted with ID '.$project->getId() .
+                ', OID ' . $project->getOid()
             );
 
             //same confirmation email as newProjectAction's startProjectReview block
