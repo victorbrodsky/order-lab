@@ -2956,17 +2956,6 @@ class AdminController extends OrderAbstractController
     public function generateDefaultOrgGroupSiteParameters() {
         $userSecUtil = $this->container->get('user_security_utility');
         $em = $this->getDoctrine()->getManager();
-        $entities = $em->getRepository(SiteParameters::class)->findAll();
-
-        if( count($entities) != 1 ) {
-            throw new \Exception( 'Must have only one parameter object. Found '.count($entities).'object(s)' );
-        }
-
-        $entity = $entities[0];
-
-        if( !$entity ) {
-            exit('generateSiteParameters: SiteParameters not found');
-        }
 
         //process.py script: replaced namespace by ::class: ['AppUserdirectoryBundle:Institution'] by [Institution::class]
         $nyp = $em->getRepository(Institution::class)->findOneByAbbreviation("NYP");
@@ -2974,6 +2963,11 @@ class AdminController extends OrderAbstractController
             exit('No Institution: "NYP"');
         }
 
+        //NOTE: getAutoAssignInstitution() calls getSiteSettingParameter(), which DETACHES the
+        //SiteParameters singleton from the EntityManager. A detached SiteParameters linked from
+        //OrganizationalGroupDefault#siteParameter fails at flush with "A new entity was found
+        //through the relationship ... not configured to cascade persist" => it must be loaded
+        //AFTER this call, never before.
         $autoAssignInstitution = $userSecUtil->getAutoAssignInstitution();
 
         if( !$autoAssignInstitution ) {
@@ -2998,6 +2992,18 @@ class AdminController extends OrderAbstractController
 
         if( !$autoAssignInstitution ) {
             exit('No Default Auto Assign Institution found.');
+        }
+
+        $entities = $em->getRepository(SiteParameters::class)->findAll();
+
+        if( count($entities) != 1 ) {
+            throw new \Exception( 'Must have only one parameter object. Found '.count($entities).'object(s)' );
+        }
+
+        $entity = $entities[0];
+
+        if( !$entity ) {
+            exit('generateSiteParameters: SiteParameters not found');
         }
 
         $pathDefaultGroup = null;
@@ -10985,7 +10991,7 @@ class AdminController extends OrderAbstractController
         );
 
         //Don't show it on the live server
-        if( 1 ) {
+        if( 0 ) {
             $types["Investigator's Initial Project Inquiry"] = array("inquiry", "INQUIRY", "INQUIRY", "INQUIRY");
         }
 

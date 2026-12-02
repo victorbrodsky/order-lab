@@ -443,6 +443,12 @@ class SiteParametersController extends OrderAbstractController
         $routeArr = explode("_", $routeName);
         $sitename = $routeArr[0];
 
+        //NOTE: getUserRoles()/getSiteSettingParameter() may DETACH the SiteParameters singleton,
+        //so it is loaded after this call (see the note in
+        //AdminController::generateDefaultOrgGroupSiteParameters)
+        //Roles
+        $rolesArr = $this->getUserRoles(); //site settings org group form SiteParametersType
+
         $entity = $em->getRepository(SiteParameters::class)->find($id);
 
         if( !$entity ) {
@@ -460,9 +466,6 @@ class SiteParametersController extends OrderAbstractController
         foreach( $entity->getOrganizationalGroupDefaults() as $groupDefault ) {
             $originalGroups->add($groupDefault);
         }
-
-        //Roles
-        $rolesArr = $this->getUserRoles(); //site settings org group form SiteParametersType
 
         $params = array(
             'sitename'=>$sitename,
