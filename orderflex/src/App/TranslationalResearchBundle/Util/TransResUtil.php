@@ -2525,7 +2525,7 @@ class TransResUtil
         //$workflow = $this->container->get('state_machine.transres_project');
         $workflow = $this->transresProjectStateMachine;
         $transresUtil = $this->container->get('transres_util');
-        if( $project->getProjectSpecialty()->getAbbreviation() == "covid19" ) {
+        if( $project->getProjectSpecialty() && $project->getProjectSpecialty()->getAbbreviation() == "covid19" ) {
             $transitions = $workflow->getEnabledTransitions($project);
             if( count($transitions) == 1 ) {
                 $transition = $transitions[0];

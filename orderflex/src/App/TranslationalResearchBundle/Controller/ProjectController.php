@@ -1892,7 +1892,10 @@ class ProjectController extends OrderAbstractController
             $transresUtil->sendProjectNoBudgetUpdateEmail($project,$originalNoBudgetLimit);
             
             //if specialty is changed
-            if( $originalProjectSpecialty->getId() != $project->getProjectSpecialty()->getId() ) {
+            $originalProjectSpecialtyId = $originalProjectSpecialty ? $originalProjectSpecialty->getId() : null;
+            $projectSpecialty = $project->getProjectSpecialty();
+            $projectSpecialtyId = $projectSpecialty ? $projectSpecialty->getId() : null;
+            if( $originalProjectSpecialtyId != $projectSpecialtyId ) {
 
                 $transresPdfUtil = $this->container->get('transres_pdf_generator');
 
@@ -2818,12 +2821,15 @@ class ProjectController extends OrderAbstractController
 
         $stateChoiceArr = $transresUtil->getStateChoisesArr();
 
-        $otherUserParam = $project->getProjectSpecialty()->getAbbreviation();
+        $projectSpecialty = $project->getProjectSpecialty();
+        $otherUserParam = null;
+        if( $projectSpecialty ) {
+            $otherUserParam = $projectSpecialty->getAbbreviation();
+        }
 
         $institutionName = $transresUtil->getTransresSiteProjectParameter('institutionName',$project);
 
         $feeScheduleUrlArr = array();
-        $projectSpecialty = $project->getProjectSpecialty();
         if( $projectSpecialty ) {
             $projectSpecialtyId = $projectSpecialty->getId();
             $feeScheduleUrlArr = array(
