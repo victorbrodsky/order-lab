@@ -414,11 +414,18 @@ class DefaultController extends OrderAbstractController
                 $currentUserId
             );
 
+            $projectUrl = $transresUtil->getProjectShowUrl($project);
+            $projectInquiryMessage = "New project inquiry '".$project->getTitle()."' has been submitted with ID ".$project->getId() .
+                ', OID ' . $project->getOid() . '.' .
+                ' You can access the project here '. $projectUrl;
+
             $this->addFlash(
                 'notice',
-                'New project inquiry has been submitted with ID '.$project->getId() .
-                ', OID ' . $project->getOid()
+                $projectInquiryMessage
             );
+
+            $eventType = "Project Inquiry Created";
+            $transresUtil->setEventLog($project,$eventType,$projectInquiryMessage);
 
             //same confirmation email as newProjectAction's startProjectReview block
             if( $startProjectReview ) {
