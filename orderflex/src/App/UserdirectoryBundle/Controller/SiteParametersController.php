@@ -455,11 +455,11 @@ class SiteParametersController extends OrderAbstractController
             throw $this->createNotFoundException('Unable to find SiteParameters entity.');
         }
 
-        //testing
-        if( count($entity->getOrganizationalGroupDefaults()) == 0 ) {
-            $organizationalGroupDefault = new OrganizationalGroupDefault();
-            $entity->addOrganizationalGroupDefault($organizationalGroupDefault);
-        }
+        //NOTE: do NOT pre-seed a new OrganizationalGroupDefault here (removed): it was added to
+        //the cascade-persist collection but never persisted, so the next unrelated flush in the
+        //request (e.g. createUserEditEvent) inserted a blank row - and crashed with "A new entity
+        //was found through the relationship OrganizationalGroupDefault#siteParameter" whenever the
+        //SiteParameters singleton had been detached by getSiteSettingParameter()
 
         $originalGroups = new ArrayCollection();
         // Create an ArrayCollection of the current Tag objects in the database
