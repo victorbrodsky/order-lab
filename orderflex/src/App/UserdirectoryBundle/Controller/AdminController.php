@@ -10986,7 +10986,7 @@ class AdminController extends OrderAbstractController
 
         //Don't show it on the live server
         if( 1 ) {
-            $types["Investigator's Initial Project Inquiry"] = array("init", "INIT", "INIT", "INIT");
+            $types["Investigator's Initial Project Inquiry"] = array("inquiry", "INQUIRY", "INQUIRY", "INQUIRY");
         }
 
 

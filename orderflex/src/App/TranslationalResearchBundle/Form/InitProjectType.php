@@ -28,7 +28,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
- * Minimalistic form for "Investigator's Initial Project Inquiry" (specialty 'init')
+ * Minimalistic form for "Investigator's Initial Project Inquiry" (specialty 'inquiry')
  * with only the fields shown on the CTP new-project-inquiry page:
  * 'WCM Investigator Project Inquiry' (inquiryType='wcm', requester-group=Internal)
  * 'External Collaboration Project Inquiry' (inquiryType='external', requester-group=External)

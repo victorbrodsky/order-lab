@@ -30,9 +30,10 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
 
 /**
- * Minimalistic controller for "Investigator's Initial Project Inquiry" (specialty 'init').
+ * Minimalistic controller for "Investigator's Initial Project Inquiry" (specialty 'inquiry').
  * Separate from the full ProjectController pipeline: uses InitProjectType form
  * with only the fields shown on the CTP new-project-inquiry page.
+ * Might be renamed to InquiryProjectController
  */
 class InitProjectController extends OrderAbstractController
 {
@@ -49,7 +50,7 @@ class InitProjectController extends OrderAbstractController
         $user = $this->getUser();
         $em = $this->getDoctrine()->getManager();
 
-        $specialtyStr = 'init';
+        $specialtyStr = 'inquiry';
         $specialty = $transresUtil->getSpecialtyObject($specialtyStr);
 
         if( false === $transresPermissionUtil->hasProjectPermission('create',null,$specialty) ) {

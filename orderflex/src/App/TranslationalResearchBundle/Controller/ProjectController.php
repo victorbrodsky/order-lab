@@ -1382,8 +1382,8 @@ class ProjectController extends OrderAbstractController
             return $this->redirect($this->generateUrl('translationalresearch_project_new_selector'));
         }
 
-        //Separate minimalistic flow for "Investigator's Initial Project Inquiry" (specialty 'init')
-        if( strtolower($specialtyStr) == 'init' ) {
+        //Separate minimalistic flow for "Investigator's Initial Project Inquiry" (specialty 'inquiry')
+        if( strtolower($specialtyStr) == 'inquiry' ) {
             //return $this->redirectToRoute('translationalresearch_initproject_new',$request->query->all());
             return $this->forward(
                 InitProjectController::class.'::initProjectNewAction',
@@ -1713,7 +1713,7 @@ class ProjectController extends OrderAbstractController
     {
         //Redirect "Investigator's Initial Project Inquiry" (init) projects to the minimalistic edit page
         $projectSpecialty = $project->getProjectSpecialty();
-        if( $projectSpecialty && strtolower($projectSpecialty->getAbbreviation()) == 'init' ) {
+        if( $projectSpecialty && strtolower($projectSpecialty->getAbbreviation()) == 'inquiry' ) {
             //return $this->redirectToRoute('translationalresearch_initproject_edit',array('id'=>$project->getId()));
             return $this->forward(
                 InitProjectController::class.'::initProjectEditAction',
@@ -2157,7 +2157,7 @@ class ProjectController extends OrderAbstractController
 
         //Redirect "Investigator's Initial Project Inquiry" (init) projects to the minimalistic show page
         $projectSpecialty = $project->getProjectSpecialty();
-        if( $projectSpecialty && strtolower($projectSpecialty->getAbbreviation()) == 'init' ) {
+        if( $projectSpecialty && strtolower($projectSpecialty->getAbbreviation()) == 'inquiry' ) {
             //return $this->redirectToRoute('translationalresearch_initproject_show',array('id'=>$project->getId()));
             return $this->forward(
                 InitProjectController::class.'::initProjectShowAction',

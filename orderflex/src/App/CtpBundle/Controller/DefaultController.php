@@ -190,7 +190,7 @@ class DefaultController extends OrderAbstractController
             }
 
             //specialtyStr='init'
-            $projectSpecialty = $transresUtil->getSpecialtyObject('init');
+            $projectSpecialty = $transresUtil->getSpecialtyObject('inquiry');
             if( !$projectSpecialty ) {
                 $projectSpecialtyName = "Investigator's Initial Project Inquiry";
                 $projectSpecialty = $em->getRepository(SpecialtyList::class)->findOneBy(['name' => $projectSpecialtyName]);
@@ -198,10 +198,10 @@ class DefaultController extends OrderAbstractController
                     $projectSpecialty = $em->getRepository(SpecialtyList::class)->findOneBy(['friendlyname' => $projectSpecialtyName]);
                 }
                 if( !$projectSpecialty ) {
-                    $projectSpecialty = $em->getRepository(SpecialtyList::class)->findOneBy(['abbreviation' => 'init']);
+                    $projectSpecialty = $em->getRepository(SpecialtyList::class)->findOneBy(['abbreviation' => 'inquiry']);
                 }
                 if( !$projectSpecialty ) {
-                    $projectSpecialty = $em->getRepository(SpecialtyList::class)->findOneBy(['shortname' => 'INIT']);
+                    $projectSpecialty = $em->getRepository(SpecialtyList::class)->findOneBy(['shortname' => 'INQUIRY']);
                 }
             }
             if( $projectSpecialty ) {

@@ -1336,7 +1336,7 @@ class ProjectType extends AbstractType
 
         //SpecialtyList - 'INIT'
         //RequesterGroupList - 'Internal'/'Internal - WCM Pathology Faculty' or 'External'/'External - Non-WCM Pathology Faculty'
-        if( $this->params['project']->getProjectSpecialtyStr() == 'INIT' ) {
+        if( $this->params['project']->getProjectSpecialtyStr() == 'INQUIRY' ) {
             //echo 'requesterGroup='.$this->params['project']->getRequesterGroupAbbreviation().'<br>';
             if( !$this->params['project']->getRequesterGroupAbbreviation() ||
                 $this->params['project']->getRequesterGroupAbbreviation() === 'internal'

@@ -86,7 +86,7 @@
         {{ transres.projectHeaders(edit_form,project,cycle) }}
 
         {#{{ transres.projectRequesters(edit_form,project,cycle) }}#}
-        {% if (project.getProjectSpecialtyStr()|default('')|lower) == 'init' %}
+        {% if (project.getProjectSpecialtyStr()|default('')|lower) == 'inquiry' %}
             {{ transres.projectInitialInquiryRequesters(edit_form,project,cycle) }}
             {{ transres.projectRequesters(edit_form,project,cycle) }}
         {% else %}
