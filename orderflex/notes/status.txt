@@ -96,3 +96,12 @@ make details page
 TODO:
 1) Jessica not found
 2) message - No longer works
+
+quick compliance check:
+sudo dnf clean all
+sudo dnf makecache
+sudo dnf updateinfo list security
+sudo dnf updateinfo info security
+
+
+
