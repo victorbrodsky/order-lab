@@ -62,11 +62,11 @@
                 {{ formmacros.simplefield("Contact Email Address:", project.inquiryContactEmail, "input", "disabled") }}
             {% endif %}
 
-            {{ formmacros.simplefield("Background:", project.description, "input", "disabled") }}
-            {{ formmacros.simplefield("Experimental Plan Summary:", project.inquiryPlanSummary, "input", "disabled") }}
+            {{ formmacros.simplefield("Background:", project.description, "textarea", "disabled") }}
+            {{ formmacros.simplefield("Experimental Plan Summary:", project.inquiryPlanSummary, "textarea", "disabled") }}
 
             {% if inquiryType is not defined or inquiryType != 'external' %}
-                {{ formmacros.simplefield("Funding Source:", project.inquiryFundingSource, "input", "disabled") }}
+                {{ formmacros.simplefield("Funding Source:", project.inquiryFundingSource, "textarea", "disabled") }}
             {% endif %}
 
         </div>
