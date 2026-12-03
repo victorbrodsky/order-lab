@@ -1987,7 +1987,9 @@ class UserSecurityUtil {
                 $res = $specificSiteSettingParameter->$getSettingMethod();
 
                 //$this->em->refresh($specificSiteSettingParameter);
-                $this->em->detach($specificSiteSettingParameter);
+                //Do NOT detach: detaching the managed singleton leaves a poisoned reference -
+                //any entity linked to it (e.g. OrganizationalGroupDefault#siteParameter) fails
+                //at the next flush with "A new entity was found through the relationship"
             } else {
                 return null;
                 //return "[$sitename Site Settings is not initialized]";
@@ -2004,7 +2006,7 @@ class UserSecurityUtil {
             }
         }
         
-        $this->em->detach($param);
+        //Do NOT detach($param) here (see note above): the singleton must stay managed for the rest of the request
 
         return $res;
     }
