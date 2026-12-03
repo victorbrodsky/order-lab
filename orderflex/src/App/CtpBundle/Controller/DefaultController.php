@@ -233,10 +233,18 @@ class DefaultController extends OrderAbstractController
             }
 
             //set default exempt (same as newProjectAction)
-            $exemptIrbApproval = $em->getRepository(IrbApprovalTypeList::class)->findOneByName("Not Exempt");
+            $exemptIrbApproval = $em->getRepository(IrbApprovalTypeList::class)->findOneByName("Exempt");
             $project->setExemptIrbApproval($exemptIrbApproval);
             $exemptIACUCApproval = $em->getRepository(IrbApprovalTypeList::class)->findOneByName("Exempt");
             $project->setExemptIACUCApproval($exemptIACUCApproval);
+
+            //inquiry defaults (same values as the new project form fields):
+            //exemptIrbApproval=Exempt, exemptIACUCApproval=Exempt, totalCost=0,
+            //involveHumanTissue=No, requireTissueProcessing=No, requireArchivalProcessing=No
+            $project->setTotalCost(0);
+            $project->setInvolveHumanTissue("No");
+            $project->setRequireTissueProcessing("No");
+            $project->setRequireArchivalProcessing("No");
 
             //add all default reviewers (same as newProjectAction)
             $transresUtil->addDefaultStateReviewers($project);

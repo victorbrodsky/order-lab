@@ -155,3 +155,12 @@ https://github.com/victorbrodsky/path2path/issues/5
 C:\Users\cinav\Documents\WCMC\ORDER\order-lab\orderflex\src\App\TranslationalResearchBundle\Util\TransResPermissionUtil.php
 ROLE_TRANSRES_BIOINFORMATICIAN return true
 Case: moa3002 (Translational Research USCAP Admin ROLE_TRANSRES_ADMIN_USCAP) -> MISI
+
+new project set:
+billing contact the same as PI (do we have PI as a user?)
+oleg_translationalresearchbundle_project_exemptIrbApproval - exempt
+oleg_translationalresearchbundle_project_exemptIACUCApproval - exempt
+oleg_translationalresearchbundle_project_totalCost - 0
+oleg_translationalresearchbundle_project_involveHumanTissue_1 - NO
+oleg_translationalresearchbundle_project_requireTissueProcessing - NO
+oleg_translationalresearchbundle_project_requireArchivalProcessing - NO

@@ -103,5 +103,19 @@ sudo dnf makecache
 sudo dnf updateinfo list security
 sudo dnf updateinfo info security
 
+General CVE Sources
+National Vulnerability Database (NVD)
+https://nvd.nist.gov/
+CVE Database
+https://www.cve.org/
+CISA Known Exploited Vulnerabilities
+https://www.cisa.gov/known-exploited-vulnerabilities-catalog
 
+Weekly: dnf updateinfo list security
+Monthly:
+composer audit, composer audit --ignore-severity=low --ignore-severity=medium
+npm audit, -> npm audit fix
+lynis audit system
+Subscribe to Red Hat, PostgreSQL, PHP, Node.js, and Oracle/OpenJDK security mailing lists
+Apply critical security updates as soon as possible, especially those listed in the CISA Known Exploited Vulnerabilities catalog.
 
