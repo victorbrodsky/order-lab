@@ -3581,7 +3581,13 @@ class Project {
         if( $this->getCreateDate() ) {
             $createDateStr = " on " . $this->getCreateDate()->format('m/d/Y');
         }
-        return "Project request " . $this->getOid() . " '$title' submitted by ".$this->getSubmitter()->getUsernameOptimal() . $createDateStr; //. " at ".$this->getCreateDate()->format('H:i:s')
+        //submitter can be null (e.g. projects created by the public CTP inquiry form)
+        $submitterStr = "";
+        $submitter = $this->getSubmitter();
+        if( $submitter ) {
+            $submitterStr = $submitter->getUsernameOptimal();
+        }
+        return "Project request " . $this->getOid() . " '$title' submitted by ".$submitterStr . $createDateStr; //. " at ".$this->getCreateDate()->format('H:i:s')
     }
 
     public function getProjectIdTitle() {
@@ -3596,15 +3602,22 @@ class Project {
 
     public function getProjectSubmitterDetails( $separator='; ' ) {
         $details = '';
+
+        //submitter can be null (e.g. projects created by the public CTP inquiry form)
+        $submitter = $this->getSubmitter();
+        if( !$submitter ) {
+            return $details;
+        }
+
         //Contact information of the submitter:
         //FirstName LastName, Degree
-        $submitter = $this->getSubmitter()->getUsernameOptimal();
-        if( $submitter) {
-            $details = $details . $submitter;
+        $submitterName = $submitter->getUsernameOptimal();
+        if( $submitterName ) {
+            $details = $details . $submitterName;
         }
 
         //OrganizationOfSubmitter: user_perSiteSettings_defaultInstitution
-        $institutions = $this->getSubmitter()->getDeduplicatedInstitutions();
+        $institutions = $submitter->getDeduplicatedInstitutions();
         $instNames = array();
         foreach( $institutions as $instRes ) {
             foreach( $instRes as $instId => $instArr ) {
@@ -3617,13 +3630,13 @@ class Project {
         }
 
         //emailOfSubmitter
-        $email = $this->getSubmitter()->getSingleEmail();
+        $email = $submitter->getSingleEmail();
         if( $email ) {
             $details = $details . $separator . $email;
         }
 
         //phoneNumberOfSubmitter
-        $phone = $this->getSubmitter()->getSinglePhone();
+        $phone = $submitter->getSinglePhone();
         if( $phone ) {
             $details = $details . $separator . $phone;
         }
