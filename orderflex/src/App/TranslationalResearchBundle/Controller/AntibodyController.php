@@ -1141,6 +1141,7 @@ class AntibodyController extends OrderAbstractController
         return $response;
     }
 
+    //http://127.0.0.1/translational-research/public-antibody/1
     #[Route(path: '/public-antibody/{id}', name: 'translationalresearch_antibody_show_react', methods: ['GET'], options: ['expose' => true])]
     #[Template('AppTranslationalResearchBundle/Antibody/new_react.html.twig')]
     public function showReactAction(Request $request, AntibodyList $antibody)
