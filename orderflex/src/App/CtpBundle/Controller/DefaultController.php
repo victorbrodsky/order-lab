@@ -134,6 +134,7 @@ class DefaultController extends OrderAbstractController
     public function newProjectInquiryAction( Request $request ) {
         $title = 'Center for Translational Pathology';
         $activeInquiryType = 'wcm';
+        $contactEmail = $externalContactEmail = null;
         $validationErrors = array();
 
         $userSecUtil = $this->container->get('user_security_utility');
@@ -355,7 +356,7 @@ class DefaultController extends OrderAbstractController
                     $project->setInquiryPhone($externalPhone);
                     $inquirySummary[] = 'External Contact Phone Number: '.$externalPhone;
                 }
-            } else {
+            } else { //EOF external
                 $principalInvestigator = $this->getTrimmedRequestValue($request, 'principalInvestigator');
                 $contactName = $this->getTrimmedRequestValue($request, 'contactName');
                 $contactEmail = $this->getTrimmedRequestValue($request, 'contactEmail');
@@ -394,7 +395,7 @@ class DefaultController extends OrderAbstractController
                     $project->setInquiryPhone($phone);
                     $inquirySummary[] = 'Phone: '.$phone;
                 }
-            }
+            } //EOF wcm or external
 
             if( count($inquirySummary) > 0 ) {
                 $project->setOtherResource(implode("\n", $inquirySummary));
@@ -423,7 +424,8 @@ class DefaultController extends OrderAbstractController
             );
 
             $projectUrl = $transresUtil->getProjectShowUrl($project);
-            $projectInquiryMessage = "New project inquiry '".$project->getTitle()."' has been submitted with ID ".$project->getId() .
+            $projectInquiryMessage = "New project inquiry '".$project->getTitle().
+                "' has been submitted with ID ".$project->getId() .
                 ', OID ' . $project->getOid() . '.' .
                 ' You can access the project here '. $projectUrl;
 
@@ -448,8 +450,17 @@ class DefaultController extends OrderAbstractController
                 $emailUtil = $this->container->get('user_mailer_utility');
                 $senderEmail = $transresUtil->getTransresSiteProjectParameter('fromEmail',$project);
                 $requesterEmails = $transresUtil->getRequesterMiniEmails($project);
+                //Add to $requesterEmails = contactEmail or externalContactEmail:
+                //the inquiry submitter always gets the submission confirmation email
+                //(the project may have no submitter/contacts when submitted anonymously)
+                $inquiryContactEmail = $externalContactEmail ? $externalContactEmail : $contactEmail;
+                if( $inquiryContactEmail ) {
+                    $requesterEmails[] = $inquiryContactEmail;
+                    $requesterEmails = array_unique($requesterEmails);
+                }
+
                 $adminsCcs = $transresUtil->getTransResAdminEmails($project,true,true);
-                if( $requesterEmails ) {
+                if( $requesterEmails || $adminsCcs ) {
                     $emailUtil->sendEmail($requesterEmails,$emailSubject,$emailBody,$adminsCcs,$senderEmail);
                 }
             }
