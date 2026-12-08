@@ -3262,6 +3262,15 @@ class InterfaceTransferUtil {
                 'quantityOfTmaCoresRnaDnaAnalysisPerBlock',
                 'restrictedServices' => ['name'],
                 'tissueFormComment',
+
+                //CTP inquiry fields
+                'inquiryPiName',
+                'inquiryOrgName',
+                'inquiryPhone',
+                'inquiryContactName',
+                'inquiryContactEmail',
+                'inquiryPlanSummary',
+                'inquiryFundingSource',
                 
                 //Files
                 'documents' => ['uploadDirectory','originalname','uniqueid','uniquename','type'=>['name']],
