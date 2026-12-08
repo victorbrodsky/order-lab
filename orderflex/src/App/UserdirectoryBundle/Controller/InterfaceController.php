@@ -20,11 +20,15 @@
 namespace App\UserdirectoryBundle\Controller;
 
 use App\TranslationalResearchBundle\Entity\Project;
+use App\UserdirectoryBundle\Entity\Document;
 use App\UserdirectoryBundle\Entity\InterfaceTransferList;
 use App\UserdirectoryBundle\Entity\TransferData;
 use App\UserdirectoryBundle\Entity\TransferStatusList;
 use App\UserdirectoryBundle\Util\SyncBackupUtil;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Bridge\Twig\Attribute\Template;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -307,7 +311,7 @@ class InterfaceController extends OrderAbstractController
     ///////// Project transfer //////////
     /////////////////////////////////////
 
-    //Run on internal (master). Get data from external (slave) to intranet (master)
+    //Run on internal (master or local). Get data from external (slave or remote) to intranet (master or local)
     //Send request to the external asking to send back all new/updated projects
     #[Route(path: '/get-transfer', name: 'employees_get_transfer', methods: ['GET'])]
     #[Template('AppUserdirectoryBundle/TransferInterface/manager.html.twig')]
@@ -350,74 +354,31 @@ class InterfaceController extends OrderAbstractController
         return $this->redirect($this->generateUrl('employees_interface_manager'));
     }
 
-    //Run on external (slave) to send transferable objects in the response
+    //Run on external/remote (slave) to send transferable objects in the response.
+    //Authentication: X-HMAC/X-Timestamp headers over the shared secretKey site setting
+    // (InterfaceTransferUtil::verifyTransferHmac, fellapp pattern, 300s replay window).
     #[Route(path: '/transfer-interface/slave-to-master-transfer', name: 'employees_slave_to_master_transfer', methods: ['POST'])]
     public function sendSlaveToMasterTransferAction(Request $request)
     {
-//        //exit('sendSlaveToMasterTransferAction');
-//        //Testing
-//        $res = array(
-//            "checksum" => '123',
-//            "valid" => true,
-//            "transferResult" => 'OK'
-//        );
-//        $response = new Response();
-//        $response->headers->set('Content-Type', 'application/json');
-//        $response->setContent(json_encode($res));
-//        return $response;
-
         $logger = $this->container->get('logger');
+        $interfaceTransferUtil = $this->container->get('interface_transfer_utility');
+
+        $hmacHeader = $request->headers->get('X-HMAC');
+        $timestampHeader = $request->headers->get('X-Timestamp');
+        if( !$interfaceTransferUtil->verifyTransferHmac($hmacHeader,$timestampHeader) ) {
+            $logger->warning('sendSlaveToMasterTransferAction: HMAC authentication failed');
+            return new JsonResponse(['success'=>false,'message'=>'Authentication failed'],Response::HTTP_UNAUTHORIZED);
+        }
+
         $post_data = json_decode($request->getContent(), true);
-        $logger->notice('sendSlaveToMasterTransferAction: post_data count='.count($post_data));
-
-        //https://stackoverflow.com/questions/58709888/php-curl-how-to-safely-send-data-to-another-server-using-curl
-        //$secretKey = $interfaceTransfer->getSshPassword(); //use SshPassword for now
-        //$secretKey = $_ENV['APP_SECRET']; //get .env parameter
-        $userSecUtil = $this->container->get('user_security_utility');
-        $secretKey = $userSecUtil->getSiteSettingParameter('secretKey');
-
-        $checksum = NULL;
-        $input = array();
-        foreach ($post_data as $key => $value) {
-            if ($key === 'hash') {     // Checksum value is separate from all other fields and shouldn't be included in the hash
-                $checksum = $value;
-            } else {
-                $input[$key] = $value;
-            }
+        if( !is_array($post_data) ) {
+            return new JsonResponse(['success'=>false,'message'=>'Invalid JSON body'],Response::HTTP_BAD_REQUEST);
         }
+        $logger->notice('sendSlaveToMasterTransferAction: HMAC valid, post_data count='.count($post_data));
 
-        $valid = NULL;
-        $hash = hash('sha512', $secretKey . serialize($input));
-        if ($hash === $checksum) {
-            $valid = true;
-        } else {
-            $valid = false;
-        }
+        $transferResult = $interfaceTransferUtil->sendSlavetoMasterTransfer($post_data);
 
-        $transferResult = NULL;
-        if( $valid ) {
-            $logger->notice('sendSlaveToMasterTransferAction: checksum valid');
-            $interfaceTransferUtil = $this->container->get('interface_transfer_utility');
-            $transferResult = $interfaceTransferUtil->sendSlavetoMasterTransfer($input);
-        }
-
-        //dump($transferResult);
-        //exit('sendSlaveToMasterTransferAction');
-
-        //$post_str = implode(',', $input);
-        //$logger->notice('receiveTransferAction: input='.$post_str);
-        //$res = "OK; ".$post_str . "; VALID=$valid"; //"OK";
-
-        $res = array(
-            "checksum" => $checksum,
-            "valid" => $valid,
-            "transferResult" => $transferResult
-        );
-
-        $response = new Response();
-        $response->headers->set('Content-Type', 'application/json');
-        $response->setContent(json_encode($res));
-        return $response;
+        return new JsonResponse(['transferResult'=>$transferResult]);
     }
 
     //Run on external (slave)
@@ -426,69 +387,60 @@ class InterfaceController extends OrderAbstractController
     public function confirmationMasterToSlaveAction(Request $request)
     {
         $logger = $this->container->get('logger');
-        $logger->notice('confirmationMasterToSlaveAction: start');
+        $interfaceTransferUtil = $this->container->get('interface_transfer_utility');
+
+        $hmacHeader = $request->headers->get('X-HMAC');
+        $timestampHeader = $request->headers->get('X-Timestamp');
+        if( !$interfaceTransferUtil->verifyTransferHmac($hmacHeader,$timestampHeader) ) {
+            $logger->warning('confirmationMasterToSlaveAction: HMAC authentication failed');
+            return new JsonResponse(['success'=>false,'message'=>'Authentication failed'],Response::HTTP_UNAUTHORIZED);
+        }
 
         $post_data = json_decode($request->getContent(), true);
-        $logger->notice('confirmationMasterToSlaveAction: post_data count='.count($post_data));
+        if( !is_array($post_data) || !isset($post_data['confirmationResponse']) ) {
+            return new JsonResponse(['success'=>false,'message'=>'Invalid JSON body'],Response::HTTP_BAD_REQUEST);
+        }
+        $logger->notice('confirmationMasterToSlaveAction: HMAC valid');
 
-        $logger->notice("confirmationMasterToSlaveAction: ");
+        $transferResult = $interfaceTransferUtil->receiveConfirmationOnSlave($post_data['confirmationResponse']);
 
-        //https://stackoverflow.com/questions/58709888/php-curl-how-to-safely-send-data-to-another-server-using-curl
-        //$secretKey = $interfaceTransfer->getSshPassword(); //use SshPassword for now
-        //$secretKey = $_ENV['APP_SECRET']; //get .env parameter
-        $userSecUtil = $this->container->get('user_security_utility');
-        $secretKey = $userSecUtil->getSiteSettingParameter('secretKey');
+        return new JsonResponse(['success'=>true,'transferResult'=>$transferResult]);
+    }
 
-//        $checksum = NULL;
-//        $input = array();
-//        foreach ($post_data as $key => $value) {
-//            if ($key === 'hash') {     // Checksum value is separate from all other fields and shouldn't be included in the hash
-//                $checksum = $value;
-//            } else {
-//                $input[$key] = $value;
-//            }
-//        }
+    //Run on external (slave). Serves a single uploaded file to the master,
+    //HMAC-authenticated like the other transfer endpoints.
+    #[Route(path: '/transfer-interface/download-file/{uniquename}', name: 'employees_transfer_download_file', methods: ['GET'])]
+    public function downloadTransferFileAction(Request $request, $uniquename)
+    {
+        $logger = $this->container->get('logger');
+        $interfaceTransferUtil = $this->container->get('interface_transfer_utility');
 
-        $checksum = $post_data['hash'];
-        $input = $post_data['confirmationResponse'];
-        //$input[] = '1';
-
-        $valid = NULL;
-        $hash = hash('sha512', $secretKey . serialize($input));
-
-        $logger->notice("confirmationMasterToSlaveAction: [$hash] =? [$checksum]");
-
-        if ($hash === $checksum) {
-            $valid = true;
-        } else {
-            $valid = false;
+        $hmacHeader = $request->headers->get('X-HMAC');
+        $timestampHeader = $request->headers->get('X-Timestamp');
+        if( !$interfaceTransferUtil->verifyTransferHmac($hmacHeader,$timestampHeader) ) {
+            $logger->warning('downloadTransferFileAction: HMAC authentication failed');
+            return new JsonResponse(['success'=>false,'message'=>'Authentication failed'],Response::HTTP_UNAUTHORIZED);
         }
 
-        $transferResult = NULL;
-        if( $valid ) {
-            $logger->notice('confirmationMasterToSlaveAction: checksum valid');
-            $interfaceTransferUtil = $this->container->get('interface_transfer_utility');
-            $transferResult = $interfaceTransferUtil->receiveConfirmationOnSlave($input);
-        } else {
-            $logger->notice('confirmationMasterToSlaveAction: checksum is not valid');
+        $em = $this->getDoctrine()->getManager();
+        $document = $em->getRepository(Document::class)->findOneByUniquename($uniquename);
+        if( !$document ) {
+            return new JsonResponse(['success'=>false,'message'=>'Document not found'],Response::HTTP_NOT_FOUND);
         }
 
-        //dump($transferResult);
-        //exit('sendSlaveToMasterTransferAction');
+        $uploadDirectory = $document->getUploadDirectory(); //e.g. 'Uploaded/transres/documents'
+        $filePath = $this->getParameter('kernel.project_dir').'/private/'.$uploadDirectory.'/'.$uniquename;
+        if( !is_file($filePath) ) {
+            $logger->warning('downloadTransferFileAction: file missing on disk: '.$filePath);
+            return new JsonResponse(['success'=>false,'message'=>'File not found on disk'],Response::HTTP_NOT_FOUND);
+        }
 
-        //$post_str = implode(',', $input);
-        //$logger->notice('receiveTransferAction: input='.$post_str);
-        //$res = "OK; ".$post_str . "; VALID=$valid"; //"OK";
-
-        $res = array(
-            "checksum" => $checksum,
-            "valid" => $valid,
-            "transferResult" => $transferResult
+        $response = new BinaryFileResponse($filePath);
+        $response->headers->set('X-SHA256', hash_file('sha256',$filePath));
+        $response->setContentDisposition(
+            ResponseHeaderBag::DISPOSITION_ATTACHMENT,
+            $document->getOriginalname() ? $document->getOriginalname() : $uniquename
         );
-
-        $response = new Response();
-        $response->headers->set('Content-Type', 'application/json');
-        $response->setContent(json_encode($res));
         return $response;
     }
 

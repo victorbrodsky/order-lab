@@ -749,13 +749,19 @@ class InterfaceTransferUtil {
         return $transfer;
     }
 
-    //Used by DoctrineListener->setTrabsferable() find or create if TransferData has this antibody, project ...
+    //Used by DoctrineListener->setTransferable() find or create if TransferData has this antibody, project ...
     public function findCreateTransferData( $entity ) {
 
         $logger = $this->container->get('logger');
         $transferData = $this->findTransferData($entity);
 
         if( $transferData ) {
+            //Do not re-queue a successfully transferred (Completed) object: it must be downloaded only once
+            $currentStatus = $transferData->getTransferStatus();
+            if( $currentStatus && strtolower($currentStatus->getName()) == 'completed' ) {
+                $logger->notice('findCreateTransferData: TransferData ID='.$transferData->getId().' already Completed - not re-queueing');
+                return $transferData;
+            }
             //set status to 'Ready'
             $statusReady = $this->em->getRepository(TransferStatusList::class)->findOneByName('Ready');
             $transferData->setTransferStatus($statusReady);
@@ -1452,7 +1458,7 @@ class InterfaceTransferUtil {
 
 
     //TODO: create transfer interface page and call this function getTransfer
-    //Run on internal (master)
+    //Run on internal (master or local)
     //Send request to the external asking to send back all new/updated projects
     //Handle the response from the slave server (external) and add/update the project on the master server (internal)
     public function getSlaveToMasterTransfer() {
@@ -1468,17 +1474,30 @@ class InterfaceTransferUtil {
             $instanceId = 'NA';
         }
 
-        //1) send CURL request to slave to transfer data and receive projects as $transferDatas
+        //Prevent concurrent runs (cron + manual trigger can overlap)
+        $projectDir = $this->container->get('kernel')->getProjectDir();
+        $lockHandle = fopen($projectDir.'/var/project-sync.lock','c');
+        if( $lockHandle === false || !flock($lockHandle, LOCK_EX|LOCK_NB) ) {
+            return "Get transfer not completed: another project sync is already running";
+        }
+
+        //1) send CURL request to slave/remote to transfer data and receive projects as $transferDatas
         $transferDatas = $this->getSlaveToMasterTransferCurl('App\TranslationalResearchBundle\Entity\Project');
 
-        if( !$transferDatas ) {
-            //$resStr = "Get transfer not completed: response is null";
-            $resStr = "Nothing to transfer";
-            return $resStr;
+        if( !is_array($transferDatas) ) {
+            flock($lockHandle, LOCK_UN);
+            fclose($lockHandle);
+            return "Get transfer not completed: ".$transferDatas;
         }
 
         //Array of new/updated projects
         $jsonRes = $transferDatas['transferResult'];
+
+        if( count($jsonRes) == 0 ) {
+            flock($lockHandle, LOCK_UN);
+            fclose($lockHandle);
+            return "Nothing to transfer";
+        }
         //dump($jsonRes);
         //exit('getSlaveToMasterTransfer: jsonRes');
 
@@ -1562,7 +1581,8 @@ class InterfaceTransferUtil {
 
             //dump($jsonObject);
             //exit('deserialize');
-            $transferableEntity = $this->deserializeObject($jsonObject,$className,$serializer,$transferableEntity);
+            $fileResults = array();
+            $transferableEntity = $this->deserializeObject($jsonObject,$className,$serializer,$transferableEntity,$fileResults);
             if( $transferableEntity ) {
                 //echo "PrePersist: transferableEntity ID=".$transferableEntity->getId().", title=".$transferableEntity->getTitle()."<br>";
 
@@ -1602,14 +1622,28 @@ class InterfaceTransferUtil {
                         $this->em->flush(); //disable for testing
                     }
 
-                    $confirmationResponse[] = array(
-                        'instanceId' => $instanceId,
-                        'className' => $className,
-                        'localId' => $localId,      //id on the external (slave)
-                        'sourceId' => $sourceId,    //source id on the external (slave)
-                        'oid' => $oid,              //oid on the internal (master)
-                        'globalId' => $globalId     //global id on the internal (master) for newly created, or updated objects
-                    );
+                    //Acknowledge only if the entity AND all its files transferred:
+                    //on any file failure the slave keeps the item 'Ready' and it
+                    //is retried on the next sync (idempotent via globalId/uniquename)
+                    $failedFiles = array();
+                    foreach($fileResults as $fileField=>$results) {
+                        foreach($results as $r) {
+                            if( empty($r['ok']) ) {
+                                $failedFiles[] = $fileField.'/'.$r['uniquename'].' ('.$r['error'].')';
+                            }
+                        }
+                    }
+
+                    if( count($failedFiles) == 0 ) {
+                        $confirmationResponse[] = array(
+                            'instanceId' => $instanceId,
+                            'className' => $className,
+                            'localId' => $localId,      //id on the external (slave)
+                            'sourceId' => $sourceId,    //source id on the external (slave)
+                            'oid' => $oid,              //oid on the internal (master)
+                            'globalId' => $globalId     //global id on the internal (master) for newly created, or updated objects
+                        );
+                    }
 
                     $resStr = $actionStr." "
                         . "ID=". $transferableEntity->getId()
@@ -1617,6 +1651,10 @@ class InterfaceTransferUtil {
                         . "; oid=" . $transferableEntity->getOid()
                         . "; globalId=" . $transferableEntity->getGlobalId()
                         . ", title " . $transferableEntity->getTitle();
+
+                    if( count($failedFiles) > 0 ) {
+                        $resStr .= "; WARNING: ".count($failedFiles)." file(s) failed to download and will be retried on next sync: ".implode(", ",$failedFiles);
+                    }
 
                     //Event Log
                     $eventType = "Project Transferred";
@@ -1640,12 +1678,15 @@ class InterfaceTransferUtil {
                     if( $transferableEntity->sendComputationalEmail() ) {
                         $transresUtil = $this->container->get('transres_util');
                         $compEmailRes = $transresUtil->sendComputationalEmail($transferableEntity);
-                        $session->getFlashBag()->add(
-                            'notice',
-                            "Notification emails for projects involving Computational Pathology".
-                            " or a request for a bioinformatician".
-                            " have been sent: " . $compEmailRes
-                        );
+                        //$session is NULL under cron/CLI
+                        if( $session ) {
+                            $session->getFlashBag()->add(
+                                'notice',
+                                "Notification emails for projects involving Computational Pathology".
+                                " or a request for a bioinformatician".
+                                " have been sent: " . $compEmailRes
+                            );
+                        }
                     }
                 }
             } //if( $transferableEntity )
@@ -1660,6 +1701,9 @@ class InterfaceTransferUtil {
         //send Global IDs (“Global ID” of “101@WCMINT”) to slave as confirmation
         $this->sendConfirmationToSourceServer($confirmationResponse); //$transferableEntity,$jsonObject['localId']);
 
+        flock($lockHandle, LOCK_UN);
+        fclose($lockHandle);
+
         $resStr = NULL;
         if( count($resArr) > 0 ) {
             $resStr = "Get transfer completed: " . implode("; ",$resArr);
@@ -1673,7 +1717,9 @@ class InterfaceTransferUtil {
         return $resStr;
     }
 
-    public function deserializeObject( $jsonObject, $className, $serializer, $objectToPopulate=null ) {
+    //$fileResults (by reference): per file field, an array of
+    // ['uniquename'=>..., 'ok'=>bool, 'error'=>...] download results
+    public function deserializeObject( $jsonObject, $className, $serializer, $objectToPopulate=null, &$fileResults=null ) {
         $transferableEntity = NULL;
         $serilizeFormat = 'xml';
 
@@ -1687,6 +1733,13 @@ class InterfaceTransferUtil {
 
             //IGNORED_ATTRIBUTES
             $contextIGNOREDArr = [
+                //id must be ignored: the slave's PK must never be applied to the
+                // master's new entity (pk__transres duplicate key violation).
+                //Linkage between copies is via globalId/sourceId only.
+                'id',
+                //state is set manually only on new entities; on update the
+                // master's (further progressed) state must be preserved
+                'state',
                 'submitter',
                 'createDate',
                 'updateUser',
@@ -1753,6 +1806,11 @@ class InterfaceTransferUtil {
                             AbstractNormalizer::IGNORED_ATTRIBUTES => $contextIGNOREDArr
                         ]
                     );
+                    //state is ignored during denormalize (see $contextIGNOREDArr);
+                    //set it only for newly created entities
+                    if( $transferableEntity && isset($jsonObject['state']) ) {
+                        $transferableEntity->setState($jsonObject['state']);
+                    }
                 }
             }
 
@@ -1942,17 +2000,18 @@ class InterfaceTransferUtil {
                 //"irbApprovalLetters":[{"originalname":"sample.pdf","uniqueid":null,"uploadDirectory":"Uploaded\/transres\/documents"}],
                 //"humanTissueForms":[]"
                 //uploadDirectory='Uploaded/transres/documents'
+                $fileResults = is_array($fileResults) ? $fileResults : array();
                 //'documents',
                 if (isset($jsonObject['documents'])) {
-                    $this->downloadFile($jsonObject, $transferableEntity, 'documents','addDocument');
+                    $fileResults['documents'] = $this->downloadFile($jsonObject, $transferableEntity, 'documents','addDocument');
                 }
                 //'irbApprovalLetters',
                 if (isset($jsonObject['irbApprovalLetters'])) {
-                    $this->downloadFile($jsonObject, $transferableEntity, 'irbApprovalLetters','addIrbApprovalLetter');
+                    $fileResults['irbApprovalLetters'] = $this->downloadFile($jsonObject, $transferableEntity, 'irbApprovalLetters','addIrbApprovalLetter');
                 }
                 //'humanTissueForms'
                 if (isset($jsonObject['humanTissueForms'])) {
-                    $this->downloadFile($jsonObject, $transferableEntity, 'humanTissueForms','addHumanTissueForm');
+                    $fileResults['humanTissueForms'] = $this->downloadFile($jsonObject, $transferableEntity, 'humanTissueForms','addHumanTissueForm');
                 }
             }
             //exit('exit after downloadFile');
@@ -1990,8 +2049,8 @@ class InterfaceTransferUtil {
         $username = $jsonObject[$fieldName]['username'];
 
         $userInfos = NULL;
-        if( isset($singleUser['infos']) ) {
-            $userInfos = $singleUser['infos'][0];
+        if( isset($jsonObject[$fieldName]['infos']) ) {
+            $userInfos = $jsonObject[$fieldName]['infos'][0];
         }
 
         //echo "convertUser: $username, $email"."<br>";
@@ -2019,7 +2078,7 @@ class InterfaceTransferUtil {
             $user = $userSecUtil->constractNewUser($username);
 
             //$systemEmail = $userSecUtil->getSiteSettingParameter('siteEmail');
-            $user->setEmail($username);
+            $user->setEmail($email);
             $user->setEmailCanonical($email);
             $user->setCreatedby('system');
             $user->addRole('ROLE_USERDIRECTORY_OBSERVER');
@@ -2252,73 +2311,125 @@ class InterfaceTransferUtil {
     }
 
     //$jsonObject, $transferableEntity, 'humanTissueForms'
+    //Downloads all files of the given field from the slave via the HMAC-protected
+    //HTTPS endpoint (/directory/transfer-interface/download-file/{uniquename}).
+    //Returns per-file results: [ ['uniquename'=>..., 'ok'=>bool, 'error'=>...], ... ]
     public function downloadFile( $jsonObject, $transferableEntity, $field, $adder ) {
-        //$sshConnection = $this->connectByPublicKey($transferableEntity,'SSH');
-        //$output = $sshConnection->exec('pwd');
+        $logger = $this->container->get('logger');
+        $results = array();
 
-        try {
-            $sftpConnection = $this->connectByPublicKey($transferableEntity,'SFTP');
-        } catch( \Exception $e ) {
-            //echo 'Caught connection exception: ', $e->getMessage(), "\n";
-            return false;
+        $mapper = $this->classListMapper($transferableEntity);
+        $interfaceTransfer = $this->getInterfaceTransferByName($mapper['entityName']);
+        if( !$interfaceTransfer ) {
+            $results[] = array('uniquename'=>'*','ok'=>false,'error'=>'transfer interface not configured');
+            return $results;
         }
-
-        $sftpConnection->enableDatePreservation(); //preserver original file last modified date
-
-        //dump($jsonObject);
-        //exit('111');
-
-        $transferRes = array();
+        $strServer = $interfaceTransfer->getTransferSource();
+        $remoteCertificate = $interfaceTransfer->getRemoteCertificate();
 
         $instanceId = $jsonObject['instanceId'];
-        $apppath = $jsonObject['apppath'];
         $jsonDocuments = $jsonObject[$field];
-        //echo $field.": jsonDocuments count=".count($jsonDocuments)."<br>";
+        $projectRoot = $this->container->get('kernel')->getProjectDir();
 
         foreach($jsonDocuments as $jsonDocument) {
-            //Example $jsonObject: "irbApprovalLetters":[{"originalname":"sample.pdf","uniqueid":null,
-            //"uniquename" => "668c329c96a32.pdf","uploadDirectory":"Uploaded\/transres\/documents"},
-            //"type" => array:1 ["name" => "IRB Approval Letter"]],
-            //$originalname = $jsonDocument['originalname'];
-            //$uniqueid = $jsonDocument['uniqueid'];
-//            $type = $jsonDocument['type'];
-//            $typeName = NULL;
-//            if( isset($type['type']['name']) ) {
-//                $typeName = $type['type']['name'];
-//            }
+            //Example $jsonDocument: {"originalname":"sample.pdf","uniqueid":null,
+            //"uniquename":"668c329c96a32.pdf","uploadDirectory":"Uploaded/transres/documents",
+            //"type":{"name":"IRB Approval Letter"},"size":12345,"sha256":"abc..."}
             $uniquename = $jsonDocument['uniquename'];
-            $uploadDirectory = $jsonDocument['uploadDirectory']; //add additional check if upload directory on this server the same
+            $expectedSha256 = isset($jsonDocument['sha256']) ? $jsonDocument['sha256'] : null;
 
-            //TODO: transfer file with the same name and add to the project
-            //source file
-            $sourceFile = $apppath.'/'.'private'.'/'.$uploadDirectory.'/'.$uniquename;
-
-            //copy file to private/Uploaded/transres/documents
-            $projectRoot = $this->container->get('kernel')->getProjectDir();
             $destinationFileName = $instanceId.'-'.$uniquename;
             $destinationFile = $projectRoot.'/private/Uploaded/transres/documents/'.$destinationFileName;
-            //$testFile = '/usr/local/bin/order-lab-tenantapp1/orderflex/public/Uploaded/transres/documents/668c329c96a32.pdf';
 
-            //echo "sourceFile=".$sourceFile.", destinationFile=".$destinationFile."<br>";
-
-            $output = $sftpConnection->get($sourceFile, $destinationFile);
-
-            if( $output ) {
-                //echo "Transfer file success <br>";
+            //If the document was already transferred (e.g. retry after partial sync), just attach it
+            $document = $this->em->getRepository(Document::class)->findOneByUniquename($destinationFileName);
+            if( !$document ) {
+                $error = $this->downloadRemoteFile($strServer,$remoteCertificate,$uniquename,$destinationFile,$expectedSha256);
+                if( $error !== true ) {
+                    $logger->warning("downloadFile: $field/$uniquename failed: $error");
+                    $results[] = array('uniquename'=>$uniquename,'ok'=>false,'error'=>$error);
+                    continue;
+                }
                 $document = $this->createNewDocumentFromJson($jsonDocument,$destinationFileName,$destinationFile);
                 if( $document ) {
                     $this->em->persist($document);
-                    $transferableEntity->$adder($document);
                 }
-            } else {
-                //echo "Transfer file fail <br>";
             }
 
-            $transferRes[] = $output;
+            if( $document ) {
+                $transferableEntity->$adder($document);
+                $results[] = array('uniquename'=>$uniquename,'ok'=>true);
+            } else {
+                $results[] = array('uniquename'=>$uniquename,'ok'=>false,'error'=>'document record was not created');
+            }
         }
 
-        //echo $field.': downloadFile='.implode(', ',$transferRes);
-        return true;
+        return $results;
+    }
+
+    //Download one file from the slave's HMAC-protected HTTPS endpoint.
+    //Returns true on success or an error string. Retries once on sha256 mismatch.
+    public function downloadRemoteFile( $strServer, $remoteCertificate, $uniquename, $destinationFile, $expectedSha256=null ) {
+        $logger = $this->container->get('logger');
+        $url = 'https://'.$strServer.'/directory/transfer-interface/download-file/'.rawurlencode($uniquename);
+
+        $timestamp = time();
+        $hmac = $this->generateTransferHmac($timestamp);
+        if( !$hmac ) {
+            return 'secretKey is not configured';
+        }
+
+        $lastError = 'unknown error';
+        for( $attempt=0; $attempt<2; $attempt++ ) {
+            $fp = fopen($destinationFile,'wb');
+            if( !$fp ) {
+                return 'cannot open destination file for writing';
+            }
+
+            $ch = curl_init($url);
+            curl_setopt($ch, CURLOPT_FILE, $fp);
+            curl_setopt($ch, CURLOPT_HEADER, 0);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                'X-HMAC: ' . $hmac,
+                'X-Timestamp: ' . $timestamp
+            ));
+            if( $this->verifyPeer ) {
+                //fail closed: without the pinned certificate we cannot verify the server
+                if( !$remoteCertificate || !file_exists($remoteCertificate) ) {
+                    fclose($fp);
+                    @unlink($destinationFile);
+                    return 'remote certificate '.$remoteCertificate.' does not exist';
+                }
+                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+                curl_setopt($ch, CURLOPT_CAINFO, $remoteCertificate);
+            } else {
+                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            }
+
+            curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $curlError = curl_error($ch);
+            curl_close($ch);
+            fclose($fp);
+
+            if( $httpCode == 200 ) {
+                if( !$expectedSha256 || hash_file('sha256',$destinationFile) === $expectedSha256 ) {
+                    return true;
+                }
+                //integrity check failed -> delete partial file and retry once
+                @unlink($destinationFile);
+                $lastError = 'sha256 checksum mismatch';
+                $logger->warning("downloadRemoteFile: $uniquename sha256 mismatch, attempt $attempt");
+                continue;
+            }
+
+            @unlink($destinationFile);
+            $lastError = 'http_code='.$httpCode.($curlError ? '; '.$curlError : '');
+            break;
+        }
+
+        return $lastError;
     }
 
     public function createNewDocumentFromJson( $jsonDocument, $fileUniqueName, $filePath ) {
@@ -2336,13 +2447,13 @@ class InterfaceTransferUtil {
         $systemUser = $userSecUtil->findSystemUser();
 
         $originalname = $jsonDocument['originalname'];
-        $uniqueid = $jsonDocument['uniqueid'];
+        $uniqueid = isset($jsonDocument['uniqueid']) ? $jsonDocument['uniqueid'] : null;
         //$uniquename = $jsonDocument['uniquename'];
         $uploadDirectory = $jsonDocument['uploadDirectory'];
-        $type = $jsonDocument['type'];
+        //serialized shape: 'type' => ['name' => 'IRB Approval Letter']
         $documentTypeName = NULL;
-        if( isset($type['type']['name']) ) {
-            $documentTypeName = $type['type']['name'];
+        if( isset($jsonDocument['type']) && isset($jsonDocument['type']['name']) ) {
+            $documentTypeName = $jsonDocument['type']['name'];
         }
 
         $filesize = NULL;
@@ -2366,11 +2477,13 @@ class InterfaceTransferUtil {
         //clean originalname
         $object->setCleanOriginalname($originalname);
 
-        $transformer = new GenericTreeTransformer($this->em, $systemUser, "DocumentTypeList", "UserdirectoryBundle");
         $documentTypeName = trim((string)$documentTypeName);
-        $documentTypeObject = $transformer->reverseTransform($documentTypeName);
-        if( $documentTypeObject ) {
-            $object->setType($documentTypeObject);
+        if( $documentTypeName ) {
+            $transformer = new GenericTreeTransformer($this->em, $systemUser, "DocumentTypeList", "UserdirectoryBundle");
+            $documentTypeObject = $transformer->reverseTransform($documentTypeName);
+            if( $documentTypeObject ) {
+                $object->setType($documentTypeObject);
+            }
         }
 
         return $object;
@@ -2743,114 +2856,116 @@ class InterfaceTransferUtil {
 //
 //    }
 
-    //Run on internal (master) server
+    //Run on internal (master/local) server
     //send request to remote server to send all transferable in the response
+    //Shared-secret HMAC authentication for server-to-server transfer requests
+    // (same pattern as FellAppImportPopulateHubUtil).
+    //Caller sends headers:
+    //  X-Timestamp = time()
+    //  X-HMAC      = hash_hmac('sha256', 'transres-api:' . X-Timestamp, sha256(secretKey))
+    //The shared secretKey site setting must be identical on master and slave.
+    public function generateTransferHmac( $timestamp ) {
+        $userSecUtil = $this->container->get('user_security_utility');
+        $secretKey = $userSecUtil->getSiteSettingParameter('secretKey');
+        if( !$secretKey ) {
+            return null;
+        }
+        $hashKey = hash('sha256', $secretKey);
+        return hash_hmac('sha256', 'transres-api:' . $timestamp, $hashKey);
+    }
+
+    //Verify X-HMAC/X-Timestamp headers on the receiving side.
+    //Constant-time comparison + 300s replay window. Returns true if authenticated.
+    public function verifyTransferHmac( $hmacHeader, $timestampHeader ) {
+        $logger = $this->container->get('logger');
+        if( !$hmacHeader || !$timestampHeader || !is_numeric($timestampHeader) ) {
+            $logger->warning('verifyTransferHmac: missing or invalid X-HMAC/X-Timestamp headers');
+            return false;
+        }
+        if( abs(time() - (int)$timestampHeader) > 300 ) {
+            $logger->warning('verifyTransferHmac: timestamp outside 300s window');
+            return false;
+        }
+        $expectedHmac = $this->generateTransferHmac($timestampHeader);
+        if( !$expectedHmac ) {
+            $logger->warning('verifyTransferHmac: secretKey is not configured');
+            return false;
+        }
+        return hash_equals($expectedHmac, $hmacHeader);
+    }
+
+    //Returns the decoded response array on success, or an error string on failure
     public function getSlaveToMasterTransferCurl($className) {
-        $userUtil = $this->container->get('user_utility');
-        $session = $userUtil->getSession();
+        $logger = $this->container->get('logger');
         $userSecUtil = $this->container->get('user_security_utility');
 
         //TODO: move secret key to the Transfer Interface for each source or destination server
         $secretKey = $userSecUtil->getSiteSettingParameter('secretKey');
         if( !$secretKey ) {
-            $session->getFlashBag()->add(
-                'warning',
-                "Please set a Secret Key in the site settings"
-            );
-            //return "Please set a Secret Key in the site settings";
-            return false;
+            $msg = "Please set a Secret Key in the site settings";
+            $logger->warning("getSlaveToMasterTransferCurl: ".$msg);
+            return $msg;
         }
 
         $entityName = $this->getEntityName($className);
         $interfaceTransfer = $this->getInterfaceTransferByName($entityName);
 
         if( !$interfaceTransfer ) {
-            $session->getFlashBag()->add(
-                'warning',
-                "Please create a transfer interface with the source and destination information"
-            );
-            //return "Please create a transfer interface with the source and destination information";
-            return false;
+            $msg = "Please create a transfer interface with the source and destination information";
+            $logger->warning("getSlaveToMasterTransferCurl: ".$msg);
+            return $msg;
         }
 
         //Check if $instanceId is set
-        $userSecUtil = $this->container->get('user_security_utility');
-        $instanceId = $uploadPath = $userSecUtil->getSiteSettingParameter('instanceId');
+        $instanceId = $userSecUtil->getSiteSettingParameter('instanceId');
         if( !$instanceId ) {
-            $session->getFlashBag()->add(
-                'warning',
-                "Please set an Instance ID in the site settings"
-            );
-            //return "Please set an Instance ID in the site settings";
-            return false;
+            $msg = "Please set an Instance ID in the site settings";
+            $logger->warning("getSlaveToMasterTransferCurl: ".$msg);
+            return $msg;
         }
 
-        //Add hash and security key
         $jsonFile = array();
         $jsonFile['className'] = $className;
-
-        $hash = hash('sha512', $secretKey . serialize($jsonFile));
-        $jsonFile['hash'] = $hash;
 
         $data_string = json_encode($jsonFile);
         $strServer = $interfaceTransfer->getTransferSource();  //view.online
         $remoteCertificate = $interfaceTransfer->getRemoteCertificate();  //path to crt or pem file
 
-        if( !file_exists($remoteCertificate) ) {
-            $session->getFlashBag()->add(
-                'warning',
-                "Remote certificate $remoteCertificate for curl does not exists"
-            );
-            return false;
-        } else {
-//            $session->getFlashBag()->add(
-//                'notice',
-//                "Remote certificate $remoteCertificate for curl exists"
-//            );
+        if( $this->verifyPeer && !file_exists($remoteCertificate) ) {
+            $msg = "Remote certificate $remoteCertificate for curl does not exist";
+            $logger->warning("getSlaveToMasterTransferCurl: ".$msg);
+            return $msg;
         }
 
-        //http://view.online/directory/transfer-interface/slave-to-master-transfer
+        //https://view.online/directory/transfer-interface/slave-to-master-transfer
         $url = 'https://'.$strServer.'/directory/transfer-interface/slave-to-master-transfer';
         //$url = 'https://'.'view-test.med.cornell.edu'.'/directory/transfer-interface/slave-to-master-transfer';
 
-        //echo "url=$url <br>";
-        //exit('111');
+        //HMAC authentication headers (replaces the body checksum; adds replay protection)
+        $timestamp = time();
+        $hmac = $this->generateTransferHmac($timestamp);
+
         $ch = curl_init($url);
-        //exit('111');
 
-        if(1) {
-            curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
-            curl_setopt($ch, CURLOPT_POSTFIELDS, $data_string);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_HEADER, 0);
-            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-                'Content-Type: application/json',
-                'Content-Length: ' . strlen($data_string)
-            ));
+        curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $data_string);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_HEADER, 0);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+            'Content-Type: application/json',
+            'Content-Length: ' . strlen($data_string),
+            'X-HMAC: ' . $hmac,
+            'X-Timestamp: ' . $timestamp
+        ));
 
-            //$this->verifyPeer = true;
-            if( $this->verifyPeer ) {
-                //https://stackoverflow.com/questions/4372710/php-curl-https
-                //curl_setopt($ch,CURLOPT_SSL_VERIFYPEER, false); is a quick fix
-                //The proper way is: curl_setopt($ch, CURLOPT_CAINFO, $_SERVER['DOCUMENT_ROOT'] .  "/../cacert-2017-09-20.pem");
-                //Fix: https://unitstep.net/blog/2009/05/05/using-curl-in-php-to-access-https-ssltls-protected-sites/
-                //1) visit remote site view.online
-                //2) view certificate => export/download as pem or crt
-                //3) use this remote certificate in CURLOPT_CAINFO
-                //Install: yum install ca-certificates
-                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
-                curl_setopt($ch,CURLOPT_SSL_VERIFYHOST, 2);
-                curl_setopt($ch, CURLOPT_CAINFO, $remoteCertificate);
-                curl_setopt($ch, CURLOPT_VERBOSE, true);
-
-                //$projectDir = $this->container->get('kernel')->getProjectDir(); //order-lab\orderflex
-                //exit("__FILE__: ".$projectDir.'/var');
-                //$fp = fopen($projectDir.'/var'.'/curlerrorlog.txt', 'w');
-                //curl_setopt($ch, CURLOPT_STDERR, $fp);
-                //curl_setopt($ch, CURLOPT_CAINFO, 'C:\Users\cinav\Documents\WCMC\Certificate\view-online\view-online.pem');
-            } else {
-                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); //This is dangerous - remove it. use CURLOPT_CAINFO
-            }
+        //$this->verifyPeer = true;
+        if( $this->verifyPeer ) {
+            //Export the remote site's certificate as pem/crt and use it in CURLOPT_CAINFO
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+            curl_setopt($ch,CURLOPT_SSL_VERIFYHOST, 2);
+            curl_setopt($ch, CURLOPT_CAINFO, $remoteCertificate);
+        } else {
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); //This is dangerous - remove it. use CURLOPT_CAINFO
         }
 
         $result = curl_exec($ch);
@@ -2858,52 +2973,23 @@ class InterfaceTransferUtil {
         $error = curl_error($ch);
         curl_close($ch);
 
-        //dump($error);
-        //dump($status);
-        //dump($result);
-        //exit('111');
-
         if( $status['http_code'] != 200 || $error ) {
-            $session->getFlashBag()->add(
-                'warning',
-                "Curl failed: "." url=".$url." => http_code=".$status['http_code']."; error=".$error
-            );
+            $msg = "Curl failed: url=".$url." => http_code=".$status['http_code']."; error=".$error;
+            $logger->warning("getSlaveToMasterTransferCurl: ".$msg);
+            return $msg;
         }
 
-        if( $status['http_code'] == 200 && $result ) {
-            $result = json_decode($result, true);
-            //if( !$result ) {
-            //    return false;
-            //}
-            $checksum = $result['checksum'];
-            $valid = $result['valid'];
-            //$transferResult = $result['transferResult'];
-
-            //dump($result);
-            //echo 'hash='.$hash.'<br>';
-            //exit('222');
-
-            //&& $transferResult
-            if ($checksum === $hash && $valid === true ) {
-                //echo "Successfully sent: " . $jsonFile['className'] . " <br>";
-                return $result;
-            } else {
-                //return "Curl is not valid";
-                $session->getFlashBag()->add(
-                    'warning',
-                    "Curl: invalid handshake: ".
-                    "Hash: [".$checksum . "]?=[" . $hash . "]".
-                    ", valid=".$valid
-                    //.", transferResult=".var_dump($transferResult)
-                );
-            }
+        $result = json_decode($result, true);
+        if( !is_array($result) || !isset($result['transferResult']) ) {
+            $msg = "Invalid response from ".$url." (no transferResult)";
+            $logger->warning("getSlaveToMasterTransferCurl: ".$msg);
+            return $msg;
         }
 
-        //exit('get SlaveToMasterTransferCurl false');
-        return false;
+        return $result;
     }
 
-    //Run on external (slave)
+    //Run on external/remote (slave)
     public function sendSlavetoMasterTransfer( $jsonFile ) {
         $logger = $this->container->get('logger');
 
@@ -2925,6 +3011,8 @@ class InterfaceTransferUtil {
         //$jsonRes['count'] = count($transferDatas);
         $logger->notice('$transferableEntity count='.count($transferDatas));
 
+        $projectDir = $this->container->get('kernel')->getProjectDir();
+
         foreach($transferDatas as $transferData) {
             $localId = $transferData->getLocalId();
             //$globalId = $transferData->getGlobalId();
@@ -2932,6 +3020,22 @@ class InterfaceTransferUtil {
             $sourceId = $localId."@".$instanceId;
 
             $transferableEntity = $this->em->getRepository($className)->find($localId);
+            if( !$transferableEntity ) {
+                $logger->warning('sendSlavetoMasterTransfer: '.$className.' id='.$localId.' not found (deleted?) - skipping');
+                continue;
+            }
+
+            //Only newly submitted projects may be sent: regular (irb_review)
+            // and INQUIRY specialty projects (final_review)
+            if( $className == 'App\TranslationalResearchBundle\Entity\Project' ) {
+                $state = $transferableEntity->getState();
+                $isInquiry = $transferableEntity->getProjectSpecialtyStr() === 'INQUIRY';
+                if( !($state === 'irb_review' || ($isInquiry && $state === 'final_review')) ) {
+                    $logger->notice('sendSlavetoMasterTransfer: Project id='.$localId.' state='.$state.' is not transferable - skipping');
+                    continue;
+                }
+            }
+
             $globalId = $transferableEntity->getGlobalId();
             $logger->notice('$transferableEntity ID='.$transferableEntity->getId()."; globalId=".$globalId);
 
@@ -3062,7 +3166,20 @@ class InterfaceTransferUtil {
             //$json['globalId'] = $globalId; //if transfer is the first time, than $globalId is NULL
             $json['instanceId'] = $instanceId;
             $json['className'] = $className;
-            $json['apppath'] = $this->container->get('kernel')->getProjectDir(); ///usr/local/bin/order-lab/orderflex
+            $json['apppath'] = $projectDir; ///usr/local/bin/order-lab/orderflex
+
+            //Add file size + sha256 checksum so the master can verify downloaded files
+            foreach(['documents','irbApprovalLetters','humanTissueForms'] as $fileField) {
+                if( isset($json[$fileField]) && is_array($json[$fileField]) ) {
+                    foreach($json[$fileField] as $i=>$jsonDocument) {
+                        $filePath = $projectDir.'/private/'.$jsonDocument['uploadDirectory'].'/'.$jsonDocument['uniquename'];
+                        if( is_file($filePath) ) {
+                            $json[$fileField][$i]['size'] = filesize($filePath);
+                            $json[$fileField][$i]['sha256'] = hash_file('sha256',$filePath);
+                        }
+                    }
+                }
+            }
 
             //dump($json);
             //exit('sendSlavetoMasterTransfer');
@@ -3083,105 +3200,67 @@ class InterfaceTransferUtil {
             return null;
         }
 
-        $userUtil = $this->container->get('user_utility');
-        $session = $userUtil->getSession();
+        $logger = $this->container->get('logger');
 
         $className = $confirmationResponse[0]['className'];
         $entityName = $this->getEntityName($className);
         //echo "send ConfirmationToSourceServer: className=$className, $entityName <br>";
 
-        $userSecUtil = $this->container->get('user_security_utility');
-        $secretKey = $userSecUtil->getSiteSettingParameter('secretKey');
-
         $interfaceTransfer = $this->getInterfaceTransferByName($entityName);
 
-        //Add hash and security key
         $jsonFile = array();
         $jsonFile['className'] = $className;
-
-        $hash = hash('sha512', $secretKey . serialize($confirmationResponse));
-        $jsonFile['hash'] = $hash;
-
-        //$jsonFile['localId'] = $transferableEntity->getGlobalId(); //original source id
-        //$jsonFile['globalId'] = $transferableEntity->getGlobalId();
         $jsonFile['confirmationResponse'] = $confirmationResponse;
 
         $data_string = json_encode($jsonFile);
-        //dump($data_string);
-        //exit('111');
 
         $strServer = $interfaceTransfer->getTransferSource();  //view.online
         $remoteCertificate = $interfaceTransfer->getRemoteCertificate();  //path to crt or pem file
 
-        //http://view.online/directory/transfer-interface/slave-to-master-transfer
         //Send back to slave (external) global ID of newly generated Project
         $url = 'https://'.$strServer.'/directory/transfer-interface/confirmation-master-to-slave';
 
-        //echo "url=$url <br>";
+        //HMAC authentication headers
+        $timestamp = time();
+        $hmac = $this->generateTransferHmac($timestamp);
+
         $ch = curl_init($url);
 
-        if(1) {
-            curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
-            curl_setopt($ch, CURLOPT_POSTFIELDS, $data_string);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_HEADER, 0);
-            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-                'Content-Type: application/json',
-                'Content-Length: ' . strlen($data_string)
-            ));
+        curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $data_string);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_HEADER, 0);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+            'Content-Type: application/json',
+            'Content-Length: ' . strlen($data_string),
+            'X-HMAC: ' . $hmac,
+            'X-Timestamp: ' . $timestamp
+        ));
 
-            if( $this->verifyPeer ) {
-                //https://stackoverflow.com/questions/4372710/php-curl-https
-                //curl_setopt($ch,CURLOPT_SSL_VERIFYPEER, false); is a quick fix
-                //The proper way is: curl_setopt($ch, CURLOPT_CAINFO, $_SERVER['DOCUMENT_ROOT'] .  "/../cacert-2017-09-20.pem");
-                //Fix: https://unitstep.net/blog/2009/05/05/using-curl-in-php-to-access-https-ssltls-protected-sites/
-                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
-                curl_setopt($ch,CURLOPT_SSL_VERIFYHOST, 2);
-                curl_setopt($ch, CURLOPT_CAINFO, $remoteCertificate);
-            } else {
-                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); //Danger TODO: use CURLOPT_CAINFO
+        if( $this->verifyPeer ) {
+            //fail closed: without the pinned certificate we cannot verify the server
+            if( !$remoteCertificate || !file_exists($remoteCertificate) ) {
+                $logger->warning("sendConfirmationToSourceServer: remote certificate ".$remoteCertificate." does not exist");
+                return false;
             }
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+            curl_setopt($ch,CURLOPT_SSL_VERIFYHOST, 2);
+            curl_setopt($ch, CURLOPT_CAINFO, $remoteCertificate);
+        } else {
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); //Danger TODO: use CURLOPT_CAINFO
         }
-
 
         $result = curl_exec($ch);
         $status = curl_getinfo($ch);
         $error = curl_error($ch);
         curl_close($ch);
 
-        //dump($status);
-        //dump($result);
-        //exit('111');
-
         if( $status['http_code'] != 200 || $error ) {
-            $session->getFlashBag()->add(
-                'warning',
-                "Curl failed: "." url=".$url." => ".$error
-            );
+            $logger->warning("sendConfirmationToSourceServer: curl failed: url=".$url." => http_code=".$status['http_code']."; ".$error);
             return false;
         }
 
-        if( $status['http_code'] == 200 && $result ) {
-            $result = json_decode($result, true);
-            //if( !$result ) {
-            //    return false;
-            //}
-            $checksum = $result['checksum'];
-            $valid = $result['valid'];
-            $transferResult = $result['transferResult'];
-
-            //dump($result);
-            //echo 'hash='.$hash.'<br>';
-            //exit('222');
-
-            if ($checksum === $hash && $valid === true && $transferResult) {
-                //echo "Successefully sent: " . $jsonFile['className'] . " <br>";
-                return $result;
-            }
-        }
-
-        //exit('get SlaveToMasterTransferCurl false');
-        return false;
+        return json_decode($result, true);
     }
 
     //Run on external (slave)
@@ -3205,12 +3284,7 @@ class InterfaceTransferUtil {
         foreach($confirmationJsonFile as $singleConfirmationJsonFile) {
             $className = $singleConfirmationJsonFile['className'];
             $localId = $singleConfirmationJsonFile['localId'];
-            $globalId = $singleConfirmationJsonFile['globalId'];
-            $instanceId = $singleConfirmationJsonFile['instanceId'];
-
-            if( $instanceId != 'WCMINT' ) {
-                continue; //remove for testing to allow transfer by test or dev servers
-            }
+            $globalId = isset($singleConfirmationJsonFile['globalId']) ? $singleConfirmationJsonFile['globalId'] : null;
 
             $transferableEntity = $this->em->getRepository($className)->find($localId);
             if ($transferableEntity) {
@@ -3218,8 +3292,12 @@ class InterfaceTransferUtil {
 
                     //set TransferData status to "Completed"
                     $transferData = $this->findTransferDataByLocalId($localId, $className);
-                    $status = $this->em->getRepository(TransferStatusList::class)->findOneByName("Completed");
-                    $transferData->setTransferStatus($status);
+                    if( $transferData ) {
+                        $status = $this->em->getRepository(TransferStatusList::class)->findOneByName("Completed");
+                        if( $status ) {
+                            $transferData->setTransferStatus($status);
+                        }
+                    }
 
                     if (!$transferableEntity->getGlobalId()) {
                         $transferableEntity->setGlobalId($globalId);

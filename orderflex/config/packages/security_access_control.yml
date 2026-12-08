@@ -36,6 +36,7 @@ security:
        - { path: ^.*/directory/transfer-interface/get-backup-path, role: PUBLIC_ACCESS }
        - { path: ^.*/directory/transfer-interface/slave-to-master-transfer, role: PUBLIC_ACCESS }
        - { path: ^.*/directory/transfer-interface/confirmation-master-to-slave, role: PUBLIC_ACCESS }
+       - { path: ^.*/directory/transfer-interface/download-file, role: PUBLIC_ACCESS }
 
        - { path: ^.*/access-requests/change-status/, role: ROLE_EDITOR }
 

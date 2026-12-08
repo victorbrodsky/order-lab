@@ -92,7 +92,7 @@ class DoctrineListener {
 //            $fellappRepGen->addFellAppReportToQueue( $entity->getId() );
 //        }
 
-        if( $this->setTrabsferable($entity,$event='create') ) {
+        if( $this->setTransferable($entity,$event='create') ) {
             //exit('postPersist');
             $em->flush();
         }
@@ -113,10 +113,10 @@ class DoctrineListener {
 
         $this->setMetaphoneField($entity);
 
-//        if( $this->setTrabsferable($entity) ) {
+//        if( $this->setTransferable($entity) ) {
 //            $em = $args->getObjectManager();
 //            $em->flush();
-//            //exit('preUpdate: setTrabsferable yes');
+//            //exit('preUpdate: setTransferable yes');
 //        }
     }
 
@@ -131,7 +131,7 @@ class DoctrineListener {
         //$logger = $this->container->get('logger');
         //$logger->notice("doctrine listener postUpdate: ".get_class($entity));
 
-        if( $this->setTrabsferable($entity, $event='update') ) {
+        if( $this->setTransferable($entity, $event='update') ) {
             $em->flush();
             //exit('postUpdate');
         }
@@ -142,7 +142,7 @@ class DoctrineListener {
 //        $em = $args->getObjectManager();
 //        //exit("DoctrineListener->postFlush: "."classname=".get_class($entity));
 //
-//        if( $this->setTrabsferable($entity) ) {
+//        if( $this->setTransferable($entity) ) {
 //            $em->flush();
 //            exit('postFlush');
 //        }
@@ -173,7 +173,7 @@ class DoctrineListener {
         return false;
     }
 
-    public function setTrabsferable( $entity, $event ) {
+    public function setTransferable( $entity, $event ) {
         //return false;
 
         //echo "classname=".get_class($entity)."<br>";
@@ -181,15 +181,15 @@ class DoctrineListener {
         //$logger->notice("classname=".get_class($entity));
 
         if( $entity instanceof AntibodyList ) {
-            //exit('setTrabsferable, ID='.$entity->getId());
-            $logger->notice('setTrabsferable, AntibodyList ID='.$entity->getId());
+            //exit('setTransferable, ID='.$entity->getId());
+            $logger->notice('setTransferable, AntibodyList ID='.$entity->getId());
 
             $interfaceTransferUtil = $this->container->get('interface_transfer_utility');
 
             //make sure it does not fired on the slave (remote) server
             $masterTransferServer = $interfaceTransferUtil->isMasterTransferServer($entity);
             if( !$masterTransferServer ) {
-                $logger->notice('setTrabsferable: AntibodyList: is not masterTransferServer');
+                $logger->notice('setTransferable: AntibodyList: is not masterTransferServer');
                 return false;
             }
 
@@ -218,16 +218,26 @@ class DoctrineListener {
 
             //TODO: add project to TransferData if status changed from draft to irb_review
 //            if( $event !== 'create' ) {
-//                $logger->notice('setTrabsferable: Project is not newly created');
+//                $logger->notice('setTransferable: Project is not newly created');
 //                return false;
 //            }
 
-            //exit('setTrabsferable, ID='.$entity->getId());
-            $logger->notice('setTrabsferable, Project ID='.$entity->getId());
+            //exit('setTransferable, ID='.$entity->getId());
+            $logger->notice('setTransferable, Project ID='.$entity->getId());
 
-            //if not 'irb_review'
-            if( $entity->getState() != 'irb_review' ) {
-                $logger->notice('setTrabsferable: Project is not in IRB review state');
+            //if not 'irb_review' or 'final_review' for inquiry
+            $state = $entity->getState();
+            $isInquiry = $entity->getProjectSpecialtyStr() === 'INQUIRY';
+            $isTransferable =
+                $state === 'irb_review' ||
+                ($isInquiry && $state === 'final_review');
+
+            if (!$isTransferable) {
+                $logger->notice(
+                    'setTransferable: Project must be in IRB review state,'.
+                    ' or an Inquiry project must be in final review state.'
+                );
+
                 return false;
             }
 //            if( $entity->getState() == 'draft' ) {
@@ -240,14 +250,14 @@ class DoctrineListener {
             //1) make sure it does not fired on the internal (master) server
 //            $masterTransferServer = $interfaceTransferUtil->isMasterTransferServer($entity);
 //            if( $masterTransferServer ) {
-//                $logger->notice('setTrabsferable: Project: is masterTransferServer, however, for now, Project should be transferred from Slave to Master');
+//                $logger->notice('setTransferable: Project: is masterTransferServer, however, for now, Project should be transferred from Slave to Master');
 //                return false;
 //            }
             $interfaceTransfer = $interfaceTransferUtil->getInterfaceTransferByEntity($entity);
             if( $interfaceTransfer ) {
                 if( $interfaceTransfer->getTransferSource() ) {
                     $logger->notice(
-                        'setTrabsferable: Project should be transferred from external (slave, source) to internal (master, destination),'.
+                        'setTransferable: Project should be transferred from external (slave, source) to internal (master, destination),'.
                         ' therefore, do not add to TransferData if the source is set');
                     return false;
                 }
@@ -264,26 +274,26 @@ class DoctrineListener {
             }
         }
 
-        //exit('EOF setTrabsferable');
+        //exit('EOF setTransferable');
         return false;
     }
 
-    public function setTrabsferable_ORIG($entity) {
+    public function setTransferable_ORIG($entity) {
 
         //echo "classname=".get_class($entity)."<br>";
         $logger = $this->container->get('logger');
         //$logger->notice("classname=".get_class($entity));
 
         if( $entity instanceof AntibodyList ) {
-            //exit('setTrabsferable, ID='.$entity->getId());
-            $logger->notice('setTrabsferable, ID='.$entity->getId());
+            //exit('setTransferable, ID='.$entity->getId());
+            $logger->notice('setTransferable, ID='.$entity->getId());
 
             $interfaceTransferUtil = $this->container->get('interface_transfer_utility');
 
             //make sure it does not fired on the slave (remote) server
             $masterTransferServer = $interfaceTransferUtil->isMasterTransferServer($entity);
             if( !$masterTransferServer ) {
-                $logger->notice('setTrabsferable: Is not masterTransferServer');
+                $logger->notice('setTransferable: Is not masterTransferServer');
                 return false;
             }
 
@@ -298,7 +308,7 @@ class DoctrineListener {
             //1) find if TransferData has this antibody with status 'Ready'
             if( $interfaceTransferUtil->findTransferData($entity,'Ready') ) {
                 //exit('Already in TransferData');
-                $logger->notice('setTrabsferable: Already in TransferData');
+                $logger->notice('setTransferable: Already in TransferData');
                 return false; //do nothing
             }
 
@@ -317,8 +327,8 @@ class DoctrineListener {
         }
 
         if( $entity instanceof Project ) {
-            //exit('setTrabsferable, ID='.$entity->getId());
-            $logger->notice('setTrabsferable, ID='.$entity->getId());
+            //exit('setTransferable, ID='.$entity->getId());
+            $logger->notice('setTransferable, ID='.$entity->getId());
 
             $interfaceTransferUtil = $this->container->get('interface_transfer_utility');
 
@@ -326,14 +336,14 @@ class DoctrineListener {
             //make sure it does not fired on the slave (remote) server
 //            $masterTransferServer = $interfaceTransferUtil->isMasterTransferServer($entity);
 //            if( $masterTransferServer ) {
-//                $logger->notice('setTrabsferable: is masterTransferServer, however, for now, Project should be transferred from Slave to Master');
+//                $logger->notice('setTransferable: is masterTransferServer, however, for now, Project should be transferred from Slave to Master');
 //                return false;
 //            }
             $interfaceTransfer = $interfaceTransferUtil->getInterfaceTransferByEntity($entity);
             if( $interfaceTransfer ) {
                 if( $interfaceTransfer->getTransferSource() ) {
                     $logger->notice(
-                        'setTrabsferable: Project should be transferred from external (slave, source) to internal (master, destination),'.
+                        'setTransferable: Project should be transferred from external (slave, source) to internal (master, destination),'.
                         ' therefore, do not add to TransferData if the source is set');
                     return false;
                 }
@@ -343,7 +353,7 @@ class DoctrineListener {
             //1) find if TransferData has this antibody with status 'Ready'
             if( $interfaceTransferUtil->findTransferData($entity,'Ready') ) {
                 //exit('Already in TransferData');
-                $logger->notice('setTrabsferable: Already in TransferData');
+                $logger->notice('setTransferable: Already in TransferData');
                 return false; //do nothing
             }
 
@@ -359,7 +369,7 @@ class DoctrineListener {
             }
         }
 
-        //exit('EOF setTrabsferable');
+        //exit('EOF setTransferable');
         return false;
     }
 
