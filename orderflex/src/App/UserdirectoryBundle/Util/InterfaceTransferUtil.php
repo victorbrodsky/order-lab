@@ -2393,6 +2393,18 @@ class InterfaceTransferUtil {
                 'X-HMAC: ' . $hmac,
                 'X-Timestamp: ' . $timestamp
             ));
+
+            $responseHeaders = array();
+            curl_setopt($ch, CURLOPT_HEADERFUNCTION, function($ch,$header) use (&$responseHeaders) {
+                $len = strlen($header);
+                $header = trim($header);
+                if( $header && str_contains($header,':') ) {
+                    list($k,$v) = explode(':',$header,2);
+                    $responseHeaders[strtolower(trim($k))] = trim($v);
+                }
+                return $len;
+            });
+
             if( $this->verifyPeer ) {
                 //fail closed: without the pinned certificate we cannot verify the server
                 if( !$remoteCertificate || !file_exists($remoteCertificate) ) {
@@ -2414,7 +2426,19 @@ class InterfaceTransferUtil {
             fclose($fp);
 
             if( $httpCode == 200 ) {
-                if( !$expectedSha256 || hash_file('sha256',$destinationFile) === $expectedSha256 ) {
+                //Verify the signed response: HMAC covers the X-SHA256 header value
+                $serverSha256 = isset($responseHeaders['x-sha256']) ? $responseHeaders['x-sha256'] : null;
+                if( !$this->verifyResponseHmac(
+                        isset($responseHeaders['x-response-hmac']) ? $responseHeaders['x-response-hmac'] : null,
+                        isset($responseHeaders['x-response-timestamp']) ? $responseHeaders['x-response-timestamp'] : null,
+                        (string)$serverSha256) ) {
+                    @unlink($destinationFile);
+                    return 'invalid response signature';
+                }
+                //verify file bytes against the payload's sha256 (already signed),
+                //falling back to the server's signed X-SHA256 header
+                $sha256ToCheck = $expectedSha256 ? $expectedSha256 : $serverSha256;
+                if( !$sha256ToCheck || hash_file('sha256',$destinationFile) === $sha256ToCheck ) {
                     return true;
                 }
                 //integrity check failed -> delete partial file and retry once
@@ -2864,14 +2888,56 @@ class InterfaceTransferUtil {
     //  X-Timestamp = time()
     //  X-HMAC      = hash_hmac('sha256', 'transres-api:' . X-Timestamp, sha256(secretKey))
     //The shared secretKey site setting must be identical on master and slave.
-    public function generateTransferHmac( $timestamp ) {
+    //sha256(secretKey): the HMAC key used for both request and response signing.
+    //secretKey is never transmitted and cannot be recovered from the hash key.
+    private function getTransferHashKey() {
         $userSecUtil = $this->container->get('user_security_utility');
         $secretKey = $userSecUtil->getSiteSettingParameter('secretKey');
         if( !$secretKey ) {
             return null;
         }
-        $hashKey = hash('sha256', $secretKey);
+        return hash('sha256', $secretKey);
+    }
+
+    public function generateTransferHmac( $timestamp ) {
+        $hashKey = $this->getTransferHashKey();
+        if( !$hashKey ) {
+            return null;
+        }
         return hash_hmac('sha256', 'transres-api:' . $timestamp, $hashKey);
+    }
+
+    //Response signing (defense in depth on top of TLS):
+    //  X-Response-HMAC = hash_hmac('sha256', 'transres-api-resp:' . ts . '.' . sha256(content), key)
+    //Binds the timestamp to the exact response content, so a tampered or replayed
+    //body is rejected even if TLS verification is off/broken.
+    //$content is the raw response body, or for file downloads the X-SHA256 hex.
+    public function generateResponseHmac( $timestamp, $content ) {
+        $hashKey = $this->getTransferHashKey();
+        if( !$hashKey ) {
+            return null;
+        }
+        return hash_hmac('sha256', 'transres-api-resp:' . $timestamp . '.' . hash('sha256',$content), $hashKey);
+    }
+
+    //Verify X-Response-HMAC/X-Response-Timestamp against $content.
+    //Constant-time comparison + 300s replay window. Returns true if authentic.
+    public function verifyResponseHmac( $hmacHeader, $timestampHeader, $content ) {
+        $logger = $this->container->get('logger');
+        if( !$hmacHeader || !$timestampHeader || !is_numeric($timestampHeader) ) {
+            $logger->warning('verifyResponseHmac: missing X-Response-HMAC/X-Response-Timestamp headers');
+            return false;
+        }
+        if( abs(time() - (int)$timestampHeader) > 300 ) {
+            $logger->warning('verifyResponseHmac: timestamp outside 300s window');
+            return false;
+        }
+        $expectedHmac = $this->generateResponseHmac($timestampHeader,$content);
+        if( !$expectedHmac ) {
+            $logger->warning('verifyResponseHmac: secretKey is not configured');
+            return false;
+        }
+        return hash_equals($expectedHmac, $hmacHeader);
     }
 
     //Verify X-HMAC/X-Timestamp headers on the receiving side.
@@ -2958,6 +3024,17 @@ class InterfaceTransferUtil {
             'X-Timestamp: ' . $timestamp
         ));
 
+        $responseHeaders = array();
+        curl_setopt($ch, CURLOPT_HEADERFUNCTION, function($ch,$header) use (&$responseHeaders) {
+            $len = strlen($header);
+            $header = trim($header);
+            if( $header && str_contains($header,':') ) {
+                list($k,$v) = explode(':',$header,2);
+                $responseHeaders[strtolower(trim($k))] = trim($v);
+            }
+            return $len;
+        });
+
         //$this->verifyPeer = true;
         if( $this->verifyPeer ) {
             //Export the remote site's certificate as pem/crt and use it in CURLOPT_CAINFO
@@ -2975,6 +3052,16 @@ class InterfaceTransferUtil {
 
         if( $status['http_code'] != 200 || $error ) {
             $msg = "Curl failed: url=".$url." => http_code=".$status['http_code']."; error=".$error;
+            $logger->warning("getSlaveToMasterTransferCurl: ".$msg);
+            return $msg;
+        }
+
+        //Verify the signed response (end-to-end integrity beyond TLS)
+        if( !$this->verifyResponseHmac(
+                isset($responseHeaders['x-response-hmac']) ? $responseHeaders['x-response-hmac'] : null,
+                isset($responseHeaders['x-response-timestamp']) ? $responseHeaders['x-response-timestamp'] : null,
+                $result) ) {
+            $msg = "Invalid response signature from ".$url;
             $logger->warning("getSlaveToMasterTransferCurl: ".$msg);
             return $msg;
         }
@@ -3237,6 +3324,17 @@ class InterfaceTransferUtil {
             'X-Timestamp: ' . $timestamp
         ));
 
+        $responseHeaders = array();
+        curl_setopt($ch, CURLOPT_HEADERFUNCTION, function($ch,$header) use (&$responseHeaders) {
+            $len = strlen($header);
+            $header = trim($header);
+            if( $header && str_contains($header,':') ) {
+                list($k,$v) = explode(':',$header,2);
+                $responseHeaders[strtolower(trim($k))] = trim($v);
+            }
+            return $len;
+        });
+
         if( $this->verifyPeer ) {
             //fail closed: without the pinned certificate we cannot verify the server
             if( !$remoteCertificate || !file_exists($remoteCertificate) ) {
@@ -3257,6 +3355,15 @@ class InterfaceTransferUtil {
 
         if( $status['http_code'] != 200 || $error ) {
             $logger->warning("sendConfirmationToSourceServer: curl failed: url=".$url." => http_code=".$status['http_code']."; ".$error);
+            return false;
+        }
+
+        //Verify the signed response
+        if( !$this->verifyResponseHmac(
+                isset($responseHeaders['x-response-hmac']) ? $responseHeaders['x-response-hmac'] : null,
+                isset($responseHeaders['x-response-timestamp']) ? $responseHeaders['x-response-timestamp'] : null,
+                $result) ) {
+            $logger->warning("sendConfirmationToSourceServer: invalid response signature from ".$url);
             return false;
         }
 

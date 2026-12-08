@@ -378,7 +378,8 @@ class InterfaceController extends OrderAbstractController
 
         $transferResult = $interfaceTransferUtil->sendSlavetoMasterTransfer($post_data);
 
-        return new JsonResponse(['transferResult'=>$transferResult]);
+        $response = new JsonResponse(['transferResult'=>$transferResult]);
+        return $this->signTransferResponse($response, $response->getContent());
     }
 
     //Run on external (slave)
@@ -404,7 +405,8 @@ class InterfaceController extends OrderAbstractController
 
         $transferResult = $interfaceTransferUtil->receiveConfirmationOnSlave($post_data['confirmationResponse']);
 
-        return new JsonResponse(['success'=>true,'transferResult'=>$transferResult]);
+        $response = new JsonResponse(['success'=>true,'transferResult'=>$transferResult]);
+        return $this->signTransferResponse($response, $response->getContent());
     }
 
     //Run on external (slave). Serves a single uploaded file to the master,
@@ -435,12 +437,28 @@ class InterfaceController extends OrderAbstractController
             return new JsonResponse(['success'=>false,'message'=>'File not found on disk'],Response::HTTP_NOT_FOUND);
         }
 
+        $fileSha256 = hash_file('sha256',$filePath);
         $response = new BinaryFileResponse($filePath);
-        $response->headers->set('X-SHA256', hash_file('sha256',$filePath));
+        $response->headers->set('X-SHA256', $fileSha256);
         $response->setContentDisposition(
             ResponseHeaderBag::DISPOSITION_ATTACHMENT,
             $document->getOriginalname() ? $document->getOriginalname() : $uniquename
         );
+        //sign the file's sha256 (not the body itself - files can be large)
+        return $this->signTransferResponse($response, $fileSha256);
+    }
+
+    //Sign a response for the transfer endpoints: X-Response-HMAC over the
+    //content binds timestamp+body, giving integrity even without TLS verification.
+    //$content: raw body for JSON responses, the sha256 hex for file downloads.
+    private function signTransferResponse( $response, $content ) {
+        $interfaceTransferUtil = $this->container->get('interface_transfer_utility');
+        $timestamp = time();
+        $responseHmac = $interfaceTransferUtil->generateResponseHmac($timestamp,$content);
+        if( $responseHmac ) {
+            $response->headers->set('X-Response-Timestamp', $timestamp);
+            $response->headers->set('X-Response-HMAC', $responseHmac);
+        }
         return $response;
     }
 
