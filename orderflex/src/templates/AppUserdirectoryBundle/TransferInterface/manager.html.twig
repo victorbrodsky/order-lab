@@ -36,14 +36,14 @@
     <table class="table table-hover table-condensed text-left">
         <thead>
         <tr>
-            <th>{{ knp_pagination_sortable(entities, 'ID', 'ent.id') }}</th>
-            <th>{{ knp_pagination_sortable(entities, 'Created', 'ent.creator') }}</th>
-            <th>{{ knp_pagination_sortable(entities, 'Updated', 'ent.updatedate') }}</th>
-            <th>{{ knp_pagination_sortable(entities, 'Status', 'ent.transferStatus') }}</th>
-            <th>{{ knp_pagination_sortable(entities, 'Local ID', 'ent.localId') }}</th>
-            {#<th>{{ knp_pagination_sortable(entities, 'Source ID', 'ent.sourceId') }}</th>#}
-            {#<th>{{ knp_pagination_sortable(entities, 'Global ID', 'ent.globalId') }}</th>#}
-            <th>{{ knp_pagination_sortable(entities, 'Object Class Name', 'ent.className') }}</th>
+            <th>{{ knp_pagination_sortable(entities, 'ID', 'transfer.id') }}</th>
+            <th>{{ knp_pagination_sortable(entities, 'Created', 'transfer.creator') }}</th>
+            <th>{{ knp_pagination_sortable(entities, 'Updated', 'transfer.updatedate') }}</th>
+            <th>{{ knp_pagination_sortable(entities, 'Status', 'transferStatus.name') }}</th>
+            <th>{{ knp_pagination_sortable(entities, 'Local ID', 'transfer.localId') }}</th>
+            {#<th>{{ knp_pagination_sortable(entities, 'Source ID', 'transfer.sourceId') }}</th>#}
+            {#<th>{{ knp_pagination_sortable(entities, 'Global ID', 'transfer.globalId') }}</th>#}
+            <th>{{ knp_pagination_sortable(entities, 'Object Class Name', 'transfer.className') }}</th>
             <th>Actions</th>
         </tr>
         </thead>
