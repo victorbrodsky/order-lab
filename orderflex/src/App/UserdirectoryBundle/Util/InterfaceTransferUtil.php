@@ -1622,19 +1622,27 @@ class InterfaceTransferUtil {
                         $this->em->flush(); //disable for testing
                     }
 
-                    //Acknowledge only if the entity AND all its files transferred:
-                    //on any file failure the slave keeps the item 'Ready' and it
-                    //is retried on the next sync (idempotent via globalId/uniquename)
-                    $failedFiles = array();
+                    //Acknowledge only if the entity AND all its files transferred.
+                    //Transient file failures (network, auth, missing route) keep the
+                    //item 'Ready' on the slave -> retried on the next sync.
+                    //Permanent failures (file does not exist on the slave) are
+                    //acknowledged anyway - retrying would loop forever.
+                    $transientFailures = array();
+                    $permanentFailures = array();
                     foreach($fileResults as $fileField=>$results) {
                         foreach($results as $r) {
                             if( empty($r['ok']) ) {
-                                $failedFiles[] = $fileField.'/'.$r['uniquename'].' ('.$r['error'].')';
+                                $entry = $fileField.'/'.$r['uniquename'].' ('.$r['error'].')';
+                                if( !empty($r['permanent']) ) {
+                                    $permanentFailures[] = $entry;
+                                } else {
+                                    $transientFailures[] = $entry;
+                                }
                             }
                         }
                     }
 
-                    if( count($failedFiles) == 0 ) {
+                    if( count($transientFailures) == 0 ) {
                         $confirmationResponse[] = array(
                             'instanceId' => $instanceId,
                             'className' => $className,
@@ -1652,8 +1660,11 @@ class InterfaceTransferUtil {
                         . "; globalId=" . $transferableEntity->getGlobalId()
                         . ", title " . $transferableEntity->getTitle();
 
-                    if( count($failedFiles) > 0 ) {
-                        $resStr .= "; WARNING: ".count($failedFiles)." file(s) failed to download and will be retried on next sync: ".implode(", ",$failedFiles);
+                    if( count($transientFailures) > 0 ) {
+                        $resStr .= "; WARNING: ".count($transientFailures)." file(s) failed to download and will be retried on next sync: ".implode(", ",$transientFailures);
+                    }
+                    if( count($permanentFailures) > 0 ) {
+                        $resStr .= "; WARNING: ".count($permanentFailures)." file(s) do not exist on the source server and were skipped: ".implode(", ",$permanentFailures);
                     }
 
                     //Event Log
@@ -2344,10 +2355,16 @@ class InterfaceTransferUtil {
             //If the document was already transferred (e.g. retry after partial sync), just attach it
             $document = $this->em->getRepository(Document::class)->findOneByUniquename($destinationFileName);
             if( !$document ) {
-                $error = $this->downloadRemoteFile($strServer,$remoteCertificate,$uniquename,$destinationFile,$expectedSha256);
-                if( $error !== true ) {
-                    $logger->warning("downloadFile: $field/$uniquename failed: $error");
-                    $results[] = array('uniquename'=>$uniquename,'ok'=>false,'error'=>$error);
+                $download = $this->downloadRemoteFile($strServer,$remoteCertificate,$uniquename,$destinationFile,$expectedSha256);
+                if( $download !== true ) {
+                    $errStr = is_array($download) ? $download['error'] : $download;
+                    $logger->warning("downloadFile: $field/$uniquename failed: $errStr");
+                    $results[] = array(
+                        'uniquename'=>$uniquename,
+                        'ok'=>false,
+                        'error'=>$errStr,
+                        'permanent'=>is_array($download) && !empty($download['permanent'])
+                    );
                     continue;
                 }
                 $document = $this->createNewDocumentFromJson($jsonDocument,$destinationFileName,$destinationFile);
@@ -2368,7 +2385,9 @@ class InterfaceTransferUtil {
     }
 
     //Download one file from the slave's HMAC-protected HTTPS endpoint.
-    //Returns true on success or an error string. Retries once on sha256 mismatch.
+    //Returns true on success or array('error'=>..., 'permanent'=>bool) on failure.
+    //'permanent' = the document/file does not exist on the slave; retrying won't help.
+    //Retries once on sha256 mismatch.
     public function downloadRemoteFile( $strServer, $remoteCertificate, $uniquename, $destinationFile, $expectedSha256=null ) {
         $logger = $this->container->get('logger');
         $url = 'https://'.$strServer.'/directory/transfer-interface/download-file/'.rawurlencode($uniquename);
@@ -2376,14 +2395,14 @@ class InterfaceTransferUtil {
         $timestamp = time();
         $hmac = $this->generateTransferHmac($timestamp);
         if( !$hmac ) {
-            return 'secretKey is not configured';
+            return array('error'=>'secretKey is not configured','permanent'=>false);
         }
 
-        $lastError = 'unknown error';
+        $lastError = array('error'=>'unknown error','permanent'=>false);
         for( $attempt=0; $attempt<2; $attempt++ ) {
             $fp = fopen($destinationFile,'wb');
             if( !$fp ) {
-                return 'cannot open destination file for writing';
+                return array('error'=>'cannot open destination file for writing','permanent'=>false);
             }
 
             $ch = curl_init($url);
@@ -2410,7 +2429,7 @@ class InterfaceTransferUtil {
                 if( !$remoteCertificate || !file_exists($remoteCertificate) ) {
                     fclose($fp);
                     @unlink($destinationFile);
-                    return 'remote certificate '.$remoteCertificate.' does not exist';
+                    return array('error'=>'remote certificate '.$remoteCertificate.' does not exist','permanent'=>false);
                 }
                 curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
                 curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
@@ -2433,7 +2452,7 @@ class InterfaceTransferUtil {
                         isset($responseHeaders['x-response-timestamp']) ? $responseHeaders['x-response-timestamp'] : null,
                         (string)$serverSha256) ) {
                     @unlink($destinationFile);
-                    return 'invalid response signature';
+                    return array('error'=>'invalid response signature','permanent'=>false);
                 }
                 //verify file bytes against the payload's sha256 (already signed),
                 //falling back to the server's signed X-SHA256 header
@@ -2443,13 +2462,27 @@ class InterfaceTransferUtil {
                 }
                 //integrity check failed -> delete partial file and retry once
                 @unlink($destinationFile);
-                $lastError = 'sha256 checksum mismatch';
+                $lastError = array('error'=>'sha256 checksum mismatch','permanent'=>false);
                 $logger->warning("downloadRemoteFile: $uniquename sha256 mismatch, attempt $attempt");
                 continue;
             }
 
+            //the error body was streamed to $destinationFile - read it for diagnostics
+            // (distinguishes our JSON "Document not found"/"File not found on disk"
+            // from a generic HTML 404 e.g. route missing on an outdated slave)
+            $permanent = false;
+            $detail = '';
+            if( is_file($destinationFile) ) {
+                $errorJson = json_decode(file_get_contents($destinationFile),true);
+                if( is_array($errorJson) && isset($errorJson['success']) && $errorJson['success'] === false ) {
+                    $detail = ' ('.(isset($errorJson['message']) ? $errorJson['message'] : '').')';
+                    if( $httpCode == 404 ) {
+                        $permanent = true; //does not exist on slave - retrying will never succeed
+                    }
+                }
+            }
             @unlink($destinationFile);
-            $lastError = 'http_code='.$httpCode.($curlError ? '; '.$curlError : '');
+            $lastError = array('error'=>'http_code='.$httpCode.$detail.($curlError ? '; '.$curlError : ''),'permanent'=>$permanent);
             break;
         }
 
@@ -3259,7 +3292,9 @@ class InterfaceTransferUtil {
             foreach(['documents','irbApprovalLetters','humanTissueForms'] as $fileField) {
                 if( isset($json[$fileField]) && is_array($json[$fileField]) ) {
                     foreach($json[$fileField] as $i=>$jsonDocument) {
-                        $filePath = $projectDir.'/private/'.$jsonDocument['uploadDirectory'].'/'.$jsonDocument['uniquename'];
+                        //uploadDirectory can be stored with or without the 'private/' prefix
+                        $uploadDirectory = preg_replace('#^private/#','',(string)$jsonDocument['uploadDirectory']);
+                        $filePath = $projectDir.'/private/'.$uploadDirectory.'/'.$jsonDocument['uniquename'];
                         if( is_file($filePath) ) {
                             $json[$fileField][$i]['size'] = filesize($filePath);
                             $json[$fileField][$i]['sha256'] = hash_file('sha256',$filePath);

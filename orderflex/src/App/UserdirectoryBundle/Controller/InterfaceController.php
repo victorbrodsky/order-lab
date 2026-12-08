@@ -430,7 +430,9 @@ class InterfaceController extends OrderAbstractController
             return new JsonResponse(['success'=>false,'message'=>'Document not found'],Response::HTTP_NOT_FOUND);
         }
 
-        $uploadDirectory = $document->getUploadDirectory(); //e.g. 'Uploaded/transres/documents'
+        //uploadDirectory can be stored with or without the 'private/' prefix
+        // (e.g. 'private/Uploaded/transres/documents') - normalize to avoid private/private
+        $uploadDirectory = preg_replace('#^private/#','',(string)$document->getUploadDirectory());
         $filePath = $this->getParameter('kernel.project_dir').'/private/'.$uploadDirectory.'/'.$uniquename;
         if( !is_file($filePath) ) {
             $logger->warning('downloadTransferFileAction: file missing on disk: '.$filePath);
