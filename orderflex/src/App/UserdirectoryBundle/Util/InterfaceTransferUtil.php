@@ -1465,6 +1465,7 @@ class InterfaceTransferUtil {
         //$testing = true;
         $testing = false;
 
+        $transresUtil = $this->container->get('transres_util');
         $userUtil = $this->container->get('user_utility');
         $session = $userUtil->getSession();
 
@@ -1682,12 +1683,12 @@ class InterfaceTransferUtil {
                     //send email when project transfered
                     $emailUtil = $this->container->get('user_mailer_utility');
                     $systemEmail = $userSecUtil->getSiteSettingParameter('siteEmail');
+                    //$adminsCcs = $transresUtil->getTransResAdminEmails($transferableEntity,true,true);
                     $subject = $eventType.' ID '.$transferableEntity->getId().': '.$actionStr;
                     $emailUtil->sendEmail($systemEmail,$subject,$resStr );
 
                     //Send Notification emails for projects involving Computational Pathology or a request for a bioinformatician
                     if( $transferableEntity->sendComputationalEmail() ) {
-                        $transresUtil = $this->container->get('transres_util');
                         $compEmailRes = $transresUtil->sendComputationalEmail($transferableEntity);
                         //$session is NULL under cron/CLI
                         if( $session ) {

@@ -309,8 +309,12 @@ class DefaultController extends OrderAbstractController
 
             $inquirySummary = array();
             $inquirySummary[] = 'Inquiry Type: '.($inquiryType === 'external' ? 'External Collaboration Project Inquiry' : 'WCM Investigator Project Inquiry');
+            $inquirySummary[] = 'Submission Date: '.(new \DateTime())->format('m/d/Y');
+            $inquirySummary[] = 'Project Title: '.$project->getTitle();
 
-            $inquirySummary[] = "Department: ".$department;
+            if( $department ) {
+                $inquirySummary[] = "Department: ".$department;
+            }
 
             if( $inquiryType === 'external' ) {
                 $externalContactName = $this->getTrimmedRequestValue($request, 'externalContactName');
@@ -397,6 +401,17 @@ class DefaultController extends OrderAbstractController
                 }
             } //EOF wcm or external
 
+            //Content fields common to both inquiry types
+            if( $background ) {
+                $inquirySummary[] = 'Background: '.$background;
+            }
+            if( $experimentalPlanSummary ) {
+                $inquirySummary[] = 'Experimental Plan Summary: '.$experimentalPlanSummary;
+            }
+            if( $fundingSource ) {
+                $inquirySummary[] = 'Funding Source: '.$fundingSource;
+            }
+
             if( count($inquirySummary) > 0 ) {
                 $project->setOtherResource(implode("\n", $inquirySummary));
             }
@@ -423,11 +438,18 @@ class DefaultController extends OrderAbstractController
                 $currentUserId
             );
 
+            $inquiryTypeLabel = ($inquiryType === 'external' ? 'External Collaboration' : 'WCM Investigator');
+
             $projectUrl = $transresUtil->getProjectShowUrl($project);
-            $projectInquiryMessage = "New project inquiry '".$project->getTitle().
-                "' has been submitted with ID ".$project->getId() .
-                ', OID ' . $project->getOid() . '.' .
+            $projectInquiryMessage = "New $inquiryTypeLabel project inquiry '".$project->getTitle().
+                "' has been submitted with ID ".$project->getOid() . '.' .
                 ' You can access the project here '. $projectUrl;
+            /*  $projectInquiryMessage=
+                New project inquiry 'Project inquiry test 4 on view.online'
+                has been submitted with ID 9, OID INQUIRY9. You can access
+                the project here
+                http://view.online/c/wcm/pathology/translational-research/project/show/9
+            */
 
             $this->addFlash(
                 'notice',
@@ -440,12 +462,36 @@ class DefaultController extends OrderAbstractController
             //same confirmation email as newProjectAction's startProjectReview block
             if( $startProjectReview ) {
                 $break = "<br>";
-                $msg = "Thank you for your submission! Your project request '".$project->getTitle().
+                $msg = "Thank you for your submission! Your $inquiryTypeLabel project request '".$project->getTitle().
                     "' has been received and assigned the following ID of ".$project->getOid().".".
                     " It will be reviewed and you should receive notifications regarding its approval status by email.";
                 $emailSubject = "Your project request has been received and assigned the following ID: ".$project->getOid();
                 $projectUrl = $transresUtil->getProjectShowUrl($project);
-                $emailBody = $msg . $break.$break. "To view this project request, please visit the link below:".$break.$projectUrl;
+                $emailBody = $msg . $break.$break.
+                    "To view this project inquiry, please visit the link below:".
+                    $break.$projectUrl;
+
+                //For INQUIRY specialty projects, include the submitted inquiry content fields
+                if( $project->getProjectSpecialtyStr() === 'INQUIRY' ) {
+//                    $inquiryFields = array(
+//                        'Submission Date' => $project->getCreateDate() ? $project->getCreateDate()->format('m/d/Y') : null,
+//                        'Project Title' => $project->getTitle(),
+//                        'Principal Investigator' => $project->getInquiryPiName(),
+//                        'Department' => $project->getInquiryOrgName(),
+//                        'Phone' => $project->getInquiryPhone(),
+//                        'Contact Name' => $project->getInquiryContactName(),
+//                        'Contact Email Address' => $project->getInquiryContactEmail(),
+//                        'Background' => $project->getDescription(),
+//                        'Experimental Plan Summary' => $project->getInquiryPlanSummary(),
+//                        'Funding Source' => $project->getInquiryFundingSource(),
+//                    );
+//                    $emailBody .= $break.$break."Submitted inquiry details:".$break;
+//                    foreach( $inquiryFields as $label=>$value ) {
+//                        $emailBody .= $label.": ".htmlspecialchars((string)$value).$break;
+//                    }
+                    $emailBody .= $break.$break."Submitted inquiry details:".$break;
+                    $emailBody .= implode($break, array_map('htmlspecialchars', $inquirySummary));
+                }
 
                 $emailUtil = $this->container->get('user_mailer_utility');
                 $senderEmail = $transresUtil->getTransresSiteProjectParameter('fromEmail',$project);
@@ -462,6 +508,20 @@ class DefaultController extends OrderAbstractController
                 $adminsCcs = $transresUtil->getTransResAdminEmails($project,true,true);
                 if( $requesterEmails || $adminsCcs ) {
                     $emailUtil->sendEmail($requesterEmails,$emailSubject,$emailBody,$adminsCcs,$senderEmail);
+                }
+
+                if( $project->getProjectSpecialtyStr() === 'INQUIRY' ) {
+                    //send a new email to the admin and ctp intake email (use $senderEmail)
+                    $emailSubject = "New $inquiryTypeLabel project inquiry ".
+                        "has been submitted and assigned the following ID: ".$project->getOid();
+                    $emailBody = $msg . $break.$break.
+                        "To view this project inquiry, please visit the link below:".
+                        $break.$projectUrl;
+                    $emailBody .= $break.$break."Submitted inquiry details:".$break;
+                    $emailBody .= implode($break, array_map('htmlspecialchars', $inquirySummary));
+                    if( $senderEmail || $adminsCcs ) {
+                        $emailUtil->sendEmail($senderEmail, $emailSubject, $emailBody, $adminsCcs, $senderEmail);
+                    }
                 }
             }
 
