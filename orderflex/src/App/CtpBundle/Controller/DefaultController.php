@@ -137,6 +137,7 @@ class DefaultController extends OrderAbstractController
         $contactEmail = $externalContactEmail = null;
         $validationErrors = array();
 
+        $logger = $this->container->get('logger');
         $userSecUtil = $this->container->get('user_security_utility');
         $captchaSiteKey = null;
         if( $userSecUtil->getSiteSettingParameter('captchaEnabled') === true ) {
@@ -508,6 +509,18 @@ class DefaultController extends OrderAbstractController
                 $adminsCcs = $transresUtil->getTransResAdminEmails($project,true,true);
                 if( $requesterEmails || $adminsCcs ) {
                     $emailUtil->sendEmail($requesterEmails,$emailSubject,$emailBody,$adminsCcs,$senderEmail);
+
+                    //Testing
+                    $requesterEmailsStr = is_array($requesterEmails)
+                        ? implode(', ', $requesterEmails)
+                        : (string) $requesterEmails;
+                    $adminsCcsStr = is_array($adminsCcs)
+                        ? implode(', ', $adminsCcs)
+                        : (string) $adminsCcs;
+                    $logger->notice(
+                        "Project inquiry: email to requester: specialty=".$project->getProjectSpecialtyStr()."; ".
+                        "requesterEmails=$requesterEmailsStr, adminsCcs=$adminsCcsStr"
+                    );
                 }
 
                 if( $project->getProjectSpecialtyStr() === 'INQUIRY' ) {
@@ -521,6 +534,15 @@ class DefaultController extends OrderAbstractController
                     $emailBody .= implode($break, array_map('htmlspecialchars', $inquirySummary));
                     if( $senderEmail || $adminsCcs ) {
                         $emailUtil->sendEmail($senderEmail, $emailSubject, $emailBody, $adminsCcs, $senderEmail);
+
+                        //Testing
+                        $adminsCcsStr = is_array($adminsCcs)
+                            ? implode(', ', $adminsCcs)
+                            : (string) $adminsCcs;
+                        $logger->notice(
+                            "Project inquiry: email to admin and ctp intake: specialty=".$project->getProjectSpecialtyStr()."; ".
+                            "senderEmail=$senderEmail, adminsCcs=$adminsCcsStr"
+                        );
                     }
                 }
             }
