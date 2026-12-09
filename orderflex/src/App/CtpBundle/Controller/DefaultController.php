@@ -528,8 +528,8 @@ class DefaultController extends OrderAbstractController
                     $emailSubject = "New $inquiryTypeLabel project inquiry ".
                         "has been submitted and assigned the following ID: ".$project->getOid();
 
-                    $emailBody = "New $inquiryTypeLabel project inquiry '".$project->getTitle().
-                        "' has been submitted with ID ".$project->getOid();
+                    $emailBody = "A new $inquiryTypeLabel project inquiry '".$project->getTitle().
+                        "' has been submitted with ID ".$project->getOid().".";
                     $emailBody = $emailBody . $break.$break.
                         "To view this project inquiry, please visit the link below:".
                         $break.$projectUrl;
