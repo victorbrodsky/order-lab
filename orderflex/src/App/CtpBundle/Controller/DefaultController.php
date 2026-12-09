@@ -440,6 +440,7 @@ class DefaultController extends OrderAbstractController
             );
 
             $inquiryTypeLabel = ($inquiryType === 'external' ? 'External Collaboration' : 'WCM Investigator');
+            $inquiryTypeLabel = strtolower($inquiryTypeLabel ?? '');
 
             $projectUrl = $transresUtil->getProjectShowUrl($project);
             $projectInquiryMessage = "New $inquiryTypeLabel project inquiry '".$project->getTitle().
