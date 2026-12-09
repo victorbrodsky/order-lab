@@ -519,7 +519,7 @@ class DefaultController extends OrderAbstractController
                         : (string) $adminsCcs;
                     $logger->notice(
                         "Project inquiry: email to requester: specialty=".$project->getProjectSpecialtyStr()."; ".
-                        "requesterEmails=$requesterEmailsStr, adminsCcs=$adminsCcsStr"
+                        "to=$requesterEmailsStr, adminsCcs=$adminsCcsStr, senderEmail=$senderEmail"
                     );
                 }
 
@@ -541,7 +541,7 @@ class DefaultController extends OrderAbstractController
                             : (string) $adminsCcs;
                         $logger->notice(
                             "Project inquiry: email to admin and ctp intake: specialty=".$project->getProjectSpecialtyStr()."; ".
-                            "senderEmail=$senderEmail, adminsCcs=$adminsCcsStr"
+                            "to=$senderEmail, adminsCcs=$adminsCcsStr, senderEmail=$senderEmail"
                         );
                     }
                 }
