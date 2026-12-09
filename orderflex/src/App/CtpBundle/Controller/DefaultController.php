@@ -486,11 +486,11 @@ class DefaultController extends OrderAbstractController
 //                        'Experimental Plan Summary' => $project->getInquiryPlanSummary(),
 //                        'Funding Source' => $project->getInquiryFundingSource(),
 //                    );
-//                    $emailBody .= $break.$break."Submitted inquiry details:".$break;
+//                    $emailBody .= $break.$break."Submitted inquiry details".$break;
 //                    foreach( $inquiryFields as $label=>$value ) {
 //                        $emailBody .= $label.": ".htmlspecialchars((string)$value).$break;
 //                    }
-                    $emailBody .= $break.$break."Submitted inquiry details:".$break;
+                    $emailBody .= $break.$break."Submitted inquiry details".$break;
                     $emailBody .= implode($break, array_map('htmlspecialchars', $inquirySummary));
                 }
 
@@ -523,14 +523,17 @@ class DefaultController extends OrderAbstractController
                     );
                 }
 
+                //send a new email to the admin and ctp intake email (use $senderEmail)
                 if( $project->getProjectSpecialtyStr() === 'INQUIRY' ) {
-                    //send a new email to the admin and ctp intake email (use $senderEmail)
                     $emailSubject = "New $inquiryTypeLabel project inquiry ".
                         "has been submitted and assigned the following ID: ".$project->getOid();
-                    $emailBody = $msg . $break.$break.
+
+                    $emailBody = "New $inquiryTypeLabel project inquiry '".$project->getTitle().
+                        "' has been submitted with ID ".$project->getOid();
+                    $emailBody = $emailBody . $break.$break.
                         "To view this project inquiry, please visit the link below:".
                         $break.$projectUrl;
-                    $emailBody .= $break.$break."Submitted inquiry details:".$break;
+                    $emailBody .= $break.$break."Submitted inquiry details".$break;
                     $emailBody .= implode($break, array_map('htmlspecialchars', $inquirySummary));
                     if( $senderEmail || $adminsCcs ) {
                         $emailUtil->sendEmail($senderEmail, $emailSubject, $emailBody, $adminsCcs, $senderEmail);
