@@ -464,7 +464,7 @@ class DefaultController extends OrderAbstractController
             if( $startProjectReview ) {
                 $break = "<br>";
                 $msg = "Thank you for your submission! Your $inquiryTypeLabel project request '".$project->getTitle().
-                    "' has been received and assigned the following ID of ".$project->getOid().".".
+                    "' has been received and assigned the following ID ".$project->getOid().".".
                     " It will be reviewed and you should receive notifications regarding its approval status by email.";
                 $emailSubject = "Your project request has been received and assigned the following ID: ".$project->getOid();
                 $projectUrl = $transresUtil->getProjectShowUrl($project);
