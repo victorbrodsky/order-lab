@@ -255,9 +255,7 @@ class DefaultController extends OrderAbstractController
             // (submitIrbReview button => 'irb_review')
             //$project->setState('irb_review');
             $project->setState('final_review');
-            $startProjectReview = true;
             //$project->setState('draft');
-            //$startProjectReview = false;
 
             //'Date' => project[createDate]
             if(0) {
@@ -461,8 +459,10 @@ class DefaultController extends OrderAbstractController
             $eventType = "Project Inquiry Created";
             $transresUtil->setEventLog($project,$eventType,$projectInquiryMessage);
 
-            //same confirmation email as newProjectAction's startProjectReview block
-            if( $startProjectReview ) {
+            ///////////// Send notification email if $sendProjectEmail is true /////////////
+            // same confirmation email as newProjectAction's startProjectReview block
+            $sendProjectEmail = $transresUtil->getTransresSiteProjectParameter('sendProjectEmail',$project);
+            if( $sendProjectEmail === true ) {
                 $break = "<br>";
                 $msg = "Thank you for your submission! Your $inquiryTypeLabel project request '".$project->getTitle().
                     "' has been received and assigned the following ID ".$project->getOid().".".

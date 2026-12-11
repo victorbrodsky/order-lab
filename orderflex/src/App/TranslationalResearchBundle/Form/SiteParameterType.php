@@ -701,6 +701,14 @@ class SiteParameterType extends AbstractType
             'attr' => array('class' => 'form-control')
         ));
 
+        //send notification email when project is submitted (yes/no, default to "yes")
+        $builder->add('sendProjectEmail', ChoiceType::class, array(
+            'label' => "Send project submission notification email:",
+            'choices' => $this->booleanChoices,
+            'required' => $this->booleanRequired,
+            'attr' => array('class' => 'form-control')
+        ));
+
     }
     
     /**

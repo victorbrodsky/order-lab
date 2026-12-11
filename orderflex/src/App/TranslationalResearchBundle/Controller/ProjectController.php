@@ -1653,7 +1653,11 @@ class ProjectController extends OrderAbstractController
                 $requesterEmails = $transresUtil->getRequesterMiniEmails($project);
                 $adminsCcs = $transresUtil->getTransResAdminEmails($project,true,true); //new project after save
                 //                    $emails, $subject, $message, $ccs=null, $fromEmail=null
-                $emailUtil->sendEmail($requesterEmails,$emailSubject,$emailBody,$adminsCcs,$senderEmail);
+                //sendProjectEmail site parameter: "yes" by default ("No"/false suppresses the email)
+                $sendProjectEmail = $transresUtil->getTransresSiteProjectParameter('sendProjectEmail',$project);
+                if( $sendProjectEmail !== false ) {
+                    $emailUtil->sendEmail($requesterEmails,$emailSubject,$emailBody,$adminsCcs,$senderEmail);
+                }
                 ///////////// EOF send confirmation email to submitter and contact only ///////////////
 
                 $emailResult = $transresUtil->sendTransitionEmail($project,"draft",$testing);

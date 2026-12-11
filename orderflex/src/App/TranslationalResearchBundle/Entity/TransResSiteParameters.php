@@ -609,8 +609,8 @@ class TransResSiteParameters {
     //send notification email when project is submitted (yes/no, default to “yes) -
     // or use oleg_translationalresearchbundle_siteparameter_fromEmail, do not send if empty
     // or better if $adminsCcs is empty
-    //#[ORM\Column(type: 'boolean', nullable: true)]
-    //private $sendProjectEmail;
+    #[ORM\Column(type: 'boolean', nullable: true)]
+    private $sendProjectEmail;
 
 
 
@@ -2216,6 +2216,22 @@ class TransResSiteParameters {
     public function setRecipientFundNumber($recipientFundNumber)
     {
         $this->recipientFundNumber = $recipientFundNumber;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getSendProjectEmail()
+    {
+        return $this->sendProjectEmail;
+    }
+
+    /**
+     * @param mixed $sendProjectEmail
+     */
+    public function setSendProjectEmail($sendProjectEmail)
+    {
+        $this->sendProjectEmail = $sendProjectEmail;
     }
 
     /**
