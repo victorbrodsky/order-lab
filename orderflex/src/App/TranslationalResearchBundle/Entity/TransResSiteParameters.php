@@ -607,8 +607,8 @@ class TransResSiteParameters {
     //TODO: do we need parameter for 500031 and 700031 used in JV' GL Account?
 
     //send notification email when project is submitted (yes/no, default to “yes) -
-    // or use oleg_translationalresearchbundle_siteparameter_fromEmail, do not send if empty
-    // or better if $adminsCcs is empty
+    //Currently used only when a new project is submitted:
+    //DefaultController.php, InitProjectController.php, ProjectController.php
     #[ORM\Column(type: 'boolean', nullable: true)]
     private $sendProjectEmail;
 

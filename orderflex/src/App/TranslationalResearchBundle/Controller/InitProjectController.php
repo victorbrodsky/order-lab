@@ -193,17 +193,22 @@ class InitProjectController extends OrderAbstractController
                 $msg
             );
 
-            if( $startProjectReview ) {
-                $break = "<br>";
-                $projectUrl = $transresUtil->getProjectShowUrl($project);
-                $emailBody = $msg . $break.$break. "To view this project request, please visit the link below:".$break.$projectUrl;
+            ///////////// Send notification email if $sendProjectEmail is true /////////////
+            // same confirmation email as newProjectAction's startProjectReview block
+            $sendProjectEmail = $transresUtil->getTransresSiteProjectParameter('sendProjectEmail',$project);
+            if( $sendProjectEmail === true ) {
+                if ($startProjectReview) {
+                    $break = "<br>";
+                    $projectUrl = $transresUtil->getProjectShowUrl($project);
+                    $emailBody = $msg . $break . $break . "To view this project request, please visit the link below:" . $break . $projectUrl;
 
-                $emailUtil = $this->container->get('user_mailer_utility');
-                $senderEmail = $transresUtil->getTransresSiteProjectParameter('fromEmail',$project);
-                $requesterEmails = $transresUtil->getRequesterMiniEmails($project);
-                $adminsCcs = $transresUtil->getTransResAdminEmails($project,true,true);
-                if( $requesterEmails ) {
-                    $emailUtil->sendEmail($requesterEmails,$emailSubject,$emailBody,$adminsCcs,$senderEmail);
+                    $emailUtil = $this->container->get('user_mailer_utility');
+                    $senderEmail = $transresUtil->getTransresSiteProjectParameter('fromEmail', $project);
+                    $requesterEmails = $transresUtil->getRequesterMiniEmails($project);
+                    $adminsCcs = $transresUtil->getTransResAdminEmails($project, true, true);
+                    if ($requesterEmails) {
+                        $emailUtil->sendEmail($requesterEmails, $emailSubject, $emailBody, $adminsCcs, $senderEmail);
+                    }
                 }
             }
 
