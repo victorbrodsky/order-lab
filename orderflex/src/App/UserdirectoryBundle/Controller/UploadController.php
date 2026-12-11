@@ -172,6 +172,9 @@ class UploadController extends OrderAbstractController {
             $this->setDownloadEventLog($request,$document,$user,$sitename,$eventtype,$eventDescription);
 
             $count++;
+            //detach the document from every owning collection (e.g. resapp_resapp_formreport);
+            //deleting a Document row while a join row still references it causes a FK violation
+            $em->getRepository(Document::class)->detachDocumentFromHolders($document);
             $em->remove($document);
             $em->flush();
 

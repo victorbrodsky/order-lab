@@ -125,6 +125,39 @@ class DocumentRepository extends EntityRepository {
 
         return $documentHolder;
     }
+
+    //Detach a document from every owning-side ManyToMany collection that references it.
+    //Required before $em->remove($document): deleting a Document row while a join row
+    //(e.g. resapp_resapp_formreport) still references it causes a FK violation.
+    public function detachDocumentFromHolders($document) {
+        $detached = 0;
+        $em = $this->getEntityManager();
+
+        foreach( $em->getMetadataFactory()->getAllMetadata() as $meta ) {
+            foreach( $meta->getAssociationMappings() as $fieldName => $mapping ) {
+                if( $mapping->targetEntity !== Document::class ) {
+                    continue;
+                }
+                if( !$mapping->isManyToMany() || !$mapping->isOwningSide() ) {
+                    continue;
+                }
+
+                $owners = $em->createQuery(
+                    "SELECT o FROM {$meta->getName()} o JOIN o.{$fieldName} d WHERE d = :document"
+                )->setParameter('document', $document)->getResult();
+
+                foreach( $owners as $owner ) {
+                    $collection = $meta->getFieldValue($owner, $fieldName);
+                    if( $collection && $collection->contains($document) ) {
+                        $collection->removeElement($document);
+                        $detached++;
+                    }
+                }
+            }
+        }
+
+        return $detached;
+    }
     //Why new, empty document is created
     public function processDocumentsTest($documentHolder, $docfieldname=null, $docType=null, $attachmentHolder=null) {
 

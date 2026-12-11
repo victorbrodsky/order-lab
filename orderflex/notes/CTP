@@ -164,3 +164,35 @@ oleg_translationalresearchbundle_project_totalCost - 0
 oleg_translationalresearchbundle_project_involveHumanTissue_1 - NO
 oleg_translationalresearchbundle_project_requireTissueProcessing - NO
 oleg_translationalresearchbundle_project_requireArchivalProcessing - NO
+
+
+I think given the time difference is only 10 minutes maximum, please:
+    Configure view.online/c/wcm/pathology internet instance NOT to send out the initial email after initial receipt
+    Configure view.med.cornell.edu intranet to send the notification email upon successful
+    sync / download of the submitted form (with URL links to the submitted form content
+    Configure view.online/c/wcm/pathology internet server with a separate dedicated cron job
+    (or update the existing cron job script) to check if ANY submitted CTP project inquiries or
+    ANY CTP project requests submitted on view.online have not yet been marked as
+    “successfully synced / downloaded by view.med.cornell.edu” within 60 minutes of
+    the timestamp of submission to view.online. For each such CTP project inquiry and
+    each such CTP project request, send out a separate email with the subject line:
+
+”CTP project [inquiry/request] #XXXX has been received by [view.online/c/wcm/pathology]
+but not retrieved via syncing since being received at [HH:MM] on [MM/DD/YYYY]"
+
+And body:
+CTP project [inquiry/request] #XXXX has been received at [HH:MM] on [MM/DD/YYYY] by [view.online/c/wcm/pathology].
+
+To view the request of the [inquiry/request] please visit:
+
+[view.online/c/wcm/pathology URL to VIEW content]
+
+This [inquiry/request] has not been marked as retrieved by the syncing process
+that delivers it to the corresponding intranet server [view.med.cornell.edu - have
+the syncing process enter the name of the server here so it is not hardcoded in]
+
+This way most requests (probably all of them) will result in only one email
+notification from view.med.cornell.edu , and the cron job on view.online/c/wcm/pathology
+will be the "safeguard" that will send out an email in case the syncing is failing.
+
+Please implement the above next (before anything else) and let us know when done.
