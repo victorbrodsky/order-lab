@@ -1,0 +1,71 @@
+// Slave -> Master project transfer: MASTER pulls queued projects from public SLAVE
+// Render: dot -Tpng slave_to_master_transfer.dot -o slave_to_master_transfer.png
+//         dot -Tsvg slave_to_master_transfer.dot -o slave_to_master_transfer.svg
+digraph slave_to_master {
+    rankdir=TB;
+    newrank=true;
+    compound=true;
+    fontname="Helvetica";
+    node [fontname="Helvetica", fontsize=10, style="filled,rounded", shape=box];
+    edge [fontname="Helvetica", fontsize=9];
+    label="Project Transfer  SLAVE (public) -> MASTER (intranet)  (cron / get-transfer / transfer-manager)";
+    labelloc="t";
+    fontsize=14;
+
+    subgraph cluster_master {
+        label="MASTER server (intranet tenant, e.g. 127.0.0.1 / view.med.cornell.edu)";
+        color="#6c8ebf"; style="filled"; fillcolor="#eef4fb"; fontcolor="#1a3a5c";
+
+        T [label="Triggers\n- cron / CLI sync\n- GET /get-transfer\n- transfer-manager (admin) button",
+           fillcolor="#dae8fc", color="#6c8ebf"];
+        M1 [label="getSlaveToMasterTransfer()\nflock var/project-sync.lock (LOCK_EX|LOCK_NB)\ngetSlaveToMasterTransferCurl('Project')\nhmac = HMAC('transres-api:'+ts, sha256(secretKey))",
+            fillcolor="#dae8fc", color="#6c8ebf"];
+        M2 [label="for each jsonObject:\nfindOneByGlobalId -> update, else new Project\ndeserializeObject(): scalars + inquiry* fields,\nassociations resolved by name/abbreviation",
+            fillcolor="#dae8fc", color="#6c8ebf"];
+        M3 [label="downloadFile() per doc field\n(documents, irbApprovalLetters, humanTissueForms):\nGET /transfer-interface/download-file/{uniquename}\nverify sha256 -> ok / transient / permanent",
+            fillcolor="#dae8fc", color="#6c8ebf"];
+        M4 [label="Save file ->\nprivate/Uploaded/transres/documents/\nnew Document attached to project",
+            fillcolor="#fff2cc", color="#d6b656"];
+        M5 [label="persist+flush: globalId=id@instanceId,\nsourceId, oid generated\nevent log 'Project Transferred' + admin email\n(+ computational email)",
+            fillcolor="#dae8fc", color="#6c8ebf"];
+        M6 [label="sendConfirmationToSourceServer()\nconfirmationResponse[] = items with\nZERO transient file failures\n(permanent failures still confirmed)",
+            fillcolor="#dae8fc", color="#6c8ebf"];
+    }
+
+    subgraph cluster_slave {
+        label="SLAVE server (public tenant, e.g. view.online)";
+        color="#82b366"; style="filled"; fillcolor="#f0f7ee"; fontcolor="#2d5a1e";
+
+        S0 [label="Project submitted -> DoctrineListener postUpdate\ngate: state=='irb_review' or (INQUIRY && 'final_review')\ncreateTransferData -> interface_transferData\n(className=Project, localId, status='Ready')",
+            fillcolor="#d5e8d4", color="#82b366"];
+        S1 [label="sendSlaveToMasterTransferAction\nX-HMAC / X-Timestamp present?\nverifyTransferHmac(): hash_equals\n|now - ts| <= 300s",
+            fillcolor="#d5e8d4", color="#82b366"];
+        S2 [label="sendSlavetoMasterTransfer()\nfindAllTransferDataByClassname('Ready')\nskip: entity deleted / state not transferable",
+            fillcolor="#d5e8d4", color="#82b366"];
+        S3 [label="serialize each Project:\nid, oid, sourceId, globalId, className,\nall scalar + inquiry* fields, assocs -> names,\ndocs -> {uniquename, sha256, size} (no content)",
+            fillcolor="#d5e8d4", color="#82b366"];
+        S4 [label="downloadTransferFileAction\nverifyTransferHmac() + ts window\nDocument by uniquename\n-> getFullServerPath() -> stream bytes",
+            fillcolor="#d5e8d4", color="#82b366"];
+        S5 [label="confirmationMasterToSlaveAction\nverifyTransferHmac()\nconfirmed items: 'Ready' -> 'Completed'\ntransient failures stay 'Ready' -> retried",
+            fillcolor="#d5e8d4", color="#82b366"];
+        ERR1 [label="401 / 404 JSON errors", fillcolor="#f8cecc", color="#b85450"];
+    }
+
+    T -> M1;
+    S0 -> S2 [style=dashed, label="queued rows"];
+    M1 -> S1 [label="POST /transfer-interface/slave-to-master-transfer\nX-HMAC, X-Timestamp", color="#3366cc", penwidth=2];
+    S1 -> ERR1 [label="auth fail", color="#b85450", style=dashed];
+    S1 -> S2 -> S3;
+    S3 -> M2 [label="JSON array {project fields + file metadata}", color="#3366cc", penwidth=2];
+    M2 -> M3;
+    M3 -> S4 [label="per file: GET + HMAC", color="#3366cc", penwidth=2];
+    S4 -> ERR1 [label="doc/file missing", color="#b85450", style=dashed];
+    S4 -> M4 [label="file bytes / JSON 404 = permanent", color="#3366cc", penwidth=2];
+    M4 -> M5 -> M6;
+    M6 -> S5 [label="POST /transfer-interface/confirmation-master-to-slave\nX-HMAC, X-Timestamp", color="#3366cc", penwidth=2];
+
+    //ordering hints: keep the two chains roughly top-to-bottom
+    S1 -> S4 [style=invis];
+    M1 -> M3 [style=invis];
+    M3 -> M6 [style=invis];
+}
