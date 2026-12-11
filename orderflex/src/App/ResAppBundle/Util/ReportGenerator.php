@@ -1763,7 +1763,8 @@ class ReportGenerator {
 
         //remove all reports for Application PDF without attached documents
         if( $holderMethodSingularStr == "formReport" ) {
-            foreach ($holderEntity->$getMethod() as $report) {
+            //toArray(): iterate a snapshot since elements are removed from the collection below
+            foreach ($holderEntity->$getMethod()->toArray() as $report) {
 
                 //delete file from server
                 if ($deleteOldFileFromServer) {
@@ -1778,8 +1779,10 @@ class ReportGenerator {
                     }
                 }
 
-                //delete file from DB
+                //delete file from DB: detach from every holder collection first;
+                //the same Document can be linked to other resapps/collections (FK violation otherwise)
                 $holderEntity->$removeMethod($report);
+                $this->em->getRepository(Document::class)->detachDocumentFromHolders($report);
                 $this->em->remove($report);
             }
         }

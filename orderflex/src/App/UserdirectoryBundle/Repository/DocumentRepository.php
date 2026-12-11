@@ -134,6 +134,9 @@ class DocumentRepository extends EntityRepository {
         $em = $this->getEntityManager();
 
         foreach( $em->getMetadataFactory()->getAllMetadata() as $meta ) {
+            if( $meta->isMappedSuperclass || $meta->isEmbeddedClass ) {
+                continue;
+            }
             foreach( $meta->getAssociationMappings() as $fieldName => $mapping ) {
                 if( $mapping->targetEntity !== Document::class ) {
                     continue;
@@ -142,9 +145,13 @@ class DocumentRepository extends EntityRepository {
                     continue;
                 }
 
-                $owners = $em->createQuery(
-                    "SELECT o FROM {$meta->getName()} o JOIN o.{$fieldName} d WHERE d = :document"
-                )->setParameter('document', $document)->getResult();
+                try {
+                    $owners = $em->createQuery(
+                        "SELECT o FROM {$meta->getName()} o JOIN o.{$fieldName} d WHERE d = :document"
+                    )->setParameter('document', $document)->getResult();
+                } catch (\Exception $e) {
+                    continue;
+                }
 
                 foreach( $owners as $owner ) {
                     $collection = $meta->getFieldValue($owner, $fieldName);
