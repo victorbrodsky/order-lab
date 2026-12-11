@@ -162,11 +162,13 @@ class Document {
      */
     public function setId($id)
     {
-        //id can be assigned only once: DocumentType form binds the hidden 'id' field
-        //to this setter, and a mismatched posted value must not mutate the PK of an
-        //already persisted document (reassigning id produces UPDATE user_document SET id=...
-        //which violates FK constraints on referenced join tables, e.g. resapp_resapp_formreport)
-        if( $this->id === null ) {
+        //prevent reassigning an existing id to a different value: DocumentType form binds
+        //the hidden 'id' field to this setter, and a mismatched posted value must not
+        //mutate the PK of an already persisted document (reassigning id produces
+        //UPDATE user_document SET id=... which violates FK constraints on referenced
+        //join tables, e.g. resapp_resapp_formreport)
+        //(setId(null) remains allowed for the clone+re-persist pattern)
+        if( $this->id === null || $id === null || $this->id == $id ) {
             $this->id = $id;
         }
     }

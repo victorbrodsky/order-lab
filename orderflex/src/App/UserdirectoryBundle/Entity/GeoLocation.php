@@ -108,7 +108,12 @@ class GeoLocation
      */
     public function setId($id)
     {
-        $this->id = $id;
+        //prevent reassigning an existing id to a different value: the hidden 'id' form
+        //field posts to this setter, and a mismatched posted value must not change the PK
+        //(setId(null) remains allowed for the clone+re-persist pattern)
+        if( $this->id === null || $id === null || $this->id == $id ) {
+            $this->id = $id;
+        }
     }
 
     /**
