@@ -162,7 +162,13 @@ class Document {
      */
     public function setId($id)
     {
-        $this->id = $id;
+        //id can be assigned only once: DocumentType form binds the hidden 'id' field
+        //to this setter, and a mismatched posted value must not mutate the PK of an
+        //already persisted document (reassigning id produces UPDATE user_document SET id=...
+        //which violates FK constraints on referenced join tables, e.g. resapp_resapp_formreport)
+        if( $this->id === null ) {
+            $this->id = $id;
+        }
     }
 
     /**
