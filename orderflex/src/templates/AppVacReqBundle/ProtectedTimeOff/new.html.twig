@@ -51,7 +51,7 @@
             {% endfor %}
         </div>
 
-        {{ usermacros.addNewObjectBtn('new','timeaway-periods','Add sick leave','timeaway-add-period-btn') }}
+        {{ usermacros.addNewObjectBtn('new','timeaway-periods','Add period','timeaway-add-period-btn') }}
 
         <br>
 
@@ -108,7 +108,7 @@
     }
 
     $(document).ready(function() {
-        //delegated listener: also covers period subsections added later by 'Add sick leave'
+        //delegated listener: also covers period subsections added later by 'Add period'
         //('changeDate' is fired by bootstrap-datepicker on the .input-group.date element)
         $(document).on('change keyup changeDate', '.timeaway-periods input', function() {
             var periodEl = $(this).closest('.timeaway-periods');
