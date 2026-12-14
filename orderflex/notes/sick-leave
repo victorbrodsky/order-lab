@@ -30,7 +30,7 @@ Under NYC law, you also receive 32 hours of unpaid Protected Time Off at the sta
 of each calendar year, which do not carry over.
 You have used [X] hours of Protected Time Off this year and have [Y] hours remaining to use."
 
-
+New task sick leave page (remove role vac admin from MH):
 Create a new independent (new controller) mock up page http://127.0.0.1/time-away-request/request-protected-time-off
 to track faculty sick leave.
 
