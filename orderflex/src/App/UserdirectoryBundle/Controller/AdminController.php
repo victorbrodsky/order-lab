@@ -10028,7 +10028,8 @@ class AdminController extends OrderAbstractController
             str_contains($cronJobName, 'verifyimport') ||
             str_contains($cronJobName, 'invoice-reminder-emails') ||
             str_contains($cronJobName, 'expiration-reminder-emails') ||
-            str_contains($cronJobName, 'project-sync')
+            str_contains($cronJobName, 'project-sync') ||
+            str_contains($cronJobName, 'failed-project-transfer')
         ) {
             $redirectPath = 'employees_general_cron_jobs';
         }

@@ -34,7 +34,7 @@ class ProtectedTimeOffController extends OrderAbstractController
     #[Template('AppVacReqBundle/ProtectedTimeOff/new.html.twig')]
     public function requestProtectedTimeOffAction(Request $request)
     {
-        if( false == $this->isGranted('ROLE_VACREQ_USER') ) {
+        if( false == $this->isGranted('ROLE_VACREQ_ADMIN') ) {
             return $this->redirect( $this->generateUrl('vacreq-nopermission') );
         }
 

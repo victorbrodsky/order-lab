@@ -1880,7 +1880,11 @@ class FellAppUtil {
         // http://symfony.com/doc/current/cookbook/console/request_context.html
         //replace by $router = $userSecUtil->getRequestContextRouter();
         $liveSiteRootUrl = $userSecUtil->getSiteSettingParameter('liveSiteRootUrl');    //http://c.med.cornell.edu/
-        $liveSiteHost = parse_url($liveSiteRootUrl, PHP_URL_HOST); //c.med.cornell.edu
+        //parse_url returns no 'host' if the stored value lacks a scheme (e.g. 'view.med.cornell.edu/order/')
+        if( $liveSiteRootUrl && strpos($liveSiteRootUrl,'://') === false ) {
+            $liveSiteRootUrl = 'http://' . ltrim($liveSiteRootUrl,'/');
+        }
+        $liveSiteHost = $liveSiteRootUrl ? parse_url($liveSiteRootUrl, PHP_URL_HOST) : null; //c.med.cornell.edu
         //echo "liveSiteHost=".$liveSiteHost."; ";
 
         $connectionChannel = $userSecUtil->getSiteSettingParameter('connectionChannel');
@@ -1889,8 +1893,10 @@ class FellAppUtil {
         }
 
         $context = $this->container->get('router')->getContext();
-        $context->setHost($liveSiteHost);
-        $context->setScheme($connectionChannel);
+        if( $liveSiteHost ) {
+            $context->setHost($liveSiteHost);
+            $context->setScheme($connectionChannel);
+        }
         //$context->setBaseUrl('/order');
         /////////////// EOF Configuring the Request Context per Command ///////////////
 

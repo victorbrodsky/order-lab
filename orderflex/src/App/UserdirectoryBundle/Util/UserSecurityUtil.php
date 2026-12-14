@@ -3445,7 +3445,11 @@ class UserSecurityUtil {
         if( !$request ) {
             $userSecUtil = $this->container->get('user_security_utility');
             $liveSiteRootUrl = $userSecUtil->getSiteSettingParameter('liveSiteRootUrl');    //http://c.med.cornell.edu/order/
-            $liveSiteHost = parse_url($liveSiteRootUrl, PHP_URL_HOST); //c.med.cornell.edu
+            //parse_url returns no 'host' if the stored value lacks a scheme (e.g. 'view.med.cornell.edu/order/')
+            if( $liveSiteRootUrl && strpos($liveSiteRootUrl,'://') === false ) {
+                $liveSiteRootUrl = 'http://' . ltrim($liveSiteRootUrl,'/');
+            }
+            $liveSiteHost = $liveSiteRootUrl ? parse_url($liveSiteRootUrl, PHP_URL_HOST) : null; //c.med.cornell.edu
             //echo "liveSiteHost=".$liveSiteHost."\n";
             //exit('111');
 
@@ -3455,8 +3459,11 @@ class UserSecurityUtil {
             }
 
             $context = $this->container->get('router')->getContext();
-            $context->setHost($liveSiteHost);
-            $context->setScheme($connectionChannel);
+            if( $liveSiteHost ) {
+                $context->setHost($liveSiteHost);
+                $context->setScheme($connectionChannel);
+            }
+            //else: keep the default router context rather than crash when liveSiteRootUrl is not configured
             //$context->setBaseUrl('/order');
         }
         return $this->container->get('router');

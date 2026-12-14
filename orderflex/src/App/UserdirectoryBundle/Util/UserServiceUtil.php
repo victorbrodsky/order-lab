@@ -3367,6 +3367,25 @@ tracepoint:sched:sched_process_exit
         $logger->notice($res);
         //////////////////// EOF 3b) Expiration Reminder (at 5 am every Monday) ////////////////////
 
+        //////////////////// 3d) failed-project-transfer (every 10 min) ////////////////////
+        $commandName = "cron:failed-project-transfer";
+        $cronJobName = $commandName." --env=prod";
+
+        $phpPath = $this->getPhpPath();
+        $trpCronJobCommand = $phpPath." ".$projectDir.DIRECTORY_SEPARATOR."bin/console $cronJobName";
+
+        $trpCronJob = "0 * * * *" . " " . $trpCronJobCommand; //At every hour
+
+        if( $this->getCronJobFullNameLinux($commandName) === false ) {
+            $this->addCronJobLinux($trpCronJob);
+            $res = "Created $cronJobName cron job";
+        } else {
+            $res = "$cronJobName already exists";
+        }
+
+        $logger->notice($res);
+        //////////////////// EOF 3d) failed-project-transfer (every 10 min) ////////////////////
+
         //////////////////// 4) Status (every 30 minutes) ////////////////////
 //        $cronJobName = "cron:status --env=prod";
 //
