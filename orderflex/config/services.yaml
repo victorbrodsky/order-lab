@@ -321,6 +321,10 @@ services:
         tags:
             - { name: 'console.command', command: 'cron:project-sync' }
 
+    App\TranslationalResearchBundle\Command\FailedProjectTransferCronCommand:
+        tags:
+            - { name: 'console.command', command: 'cron:failed-project-transfer' }
+
     App\DemoDbBundle\Command\DemoDbCommand:
         tags:
             - { name: 'console.command', command: 'cron:demo-db-reset' }

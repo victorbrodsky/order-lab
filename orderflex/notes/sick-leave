@@ -1,0 +1,62 @@
+We need to figure out a way to begin tracking faculty sick leave in our system.
+By law, employees must be given 56 hours (~7 days) of protected
+sick leave/per calendar year.
+Can we add a section for faculty to enter in their sick time
+(either prospectively or after the fact if necessary) and have it track their balances?
+
+Add a new mock up page (similar style to the vacation request form) with the url:
+
+http://127.0.0.1/time-away-request/request-protected-time-off
+
+Site settings:
+Page title: Request protected time off
+
+Well at the top under the title add fields:
+free text field “Notice at the top of the page for protected time off requests”,
+numerical field “Quantity of protected time earned (hours)”: [1]
+numerical field “Quantity of time worked required to earn protected time off (hours)": [30]
+“Benefits Guide URL”: [https://postdocs.weill.cornell.edu/sites/default/files/2026_wcm_benefits_guide_3.pdf]
+
+Also add text:
+"Under New York State Labor Law § 196-b and New York City’s Earned Safe and Sick Time Act (ESSTA),
+eligible employees accrue
+1 hour of paid Protected Time Off for every 30 hours worked, up to 56 hours per calendar year.
+(Full-time non-union staff covered under the Weill Cornell Medicine 2026 Benefits Guide
+accrue at a higher institutional rate of 7 hours per month, or 84 hours per year.)
+You begin each calendar year with 0 newly accrued hours plus any unused hours carried
+over from the prior year, and you may use up to 56 statutory hours per year
+(or up to your available institutional balance, if higher).
+Under NYC law, you also receive 32 hours of unpaid Protected Time Off at the start
+of each calendar year, which do not carry over.
+You have used [X] hours of Protected Time Off this year and have [Y] hours remaining to use."
+
+
+Create a new independent (new controller) mock up page http://127.0.0.1/time-away-request/request-protected-time-off
+to track faculty sick leave.
+
+Page title: Request protected time off
+
+Form fields:
+
+Array of the fields, with the [Add period] button to add a new array member
+and the [Delete period] button for each array member similarly to
+http://127.0.0.1/translational-research/work-request/new/:
+under section "Product or Service" there are subsections with 3 fields
+and one button "x" to delete a subsection and a button on the bottom "Add sick leave"
+(<button class="btn btn-default transres-add-product-btn"
+onclick="addNewObject(this,'transres-products',transresInitAddedProductForm)"
+type="button">Add Product or Service</button>)
+
+Fields in the subsection:
+From (Date): [MM/DD/YYYY] - Date picker menu - default to current year and current month
+From (Time): [HH:MM]
+
+To (Date): [MM/DD/YYYY] - Date picker menu - default to current year and current month
+To (Time): [HH:MM]
+
+Quantity of hours: [calculated quantity of hours for this period/array member] -
+blank until the 4 form fields above are filled in
+
+Submit button on the bottom of the page (without any functionality ).
+
+
