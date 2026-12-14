@@ -670,18 +670,24 @@ class InterfaceTransferUtil {
     }
 
 
-
+    //$statusStr: “Ready”, “Completed”, “Failed”
     public function getTransfers( $statusStr, $paginator=false, $request=null ) {
         $repository = $this->em->getRepository(TransferData::class);
         $dql =  $repository->createQueryBuilder("transfer");
         $dql->select('transfer');
 
-        $dql->leftJoin('transfer.transferStatus','transferStatus');
+        //join unconditionally so sorting by 'transferStatus.name' works on unfiltered lists too
+        $dql->leftJoin('transfer.transferStatus', 'transferStatus');
 
-        $dql->where('LOWER(transferStatus.name) = LOWER(:transferStatus)');
+        if( $statusStr ) {
+            $dql->where('LOWER(transferStatus.name) = LOWER(:transferStatus)');
+        }
 
         $query = $dql->getQuery();
-        $query->setParameter('transferStatus', $statusStr);
+        if( $statusStr ) {
+            $query->setParameter('transferStatus', $statusStr);
+        }
+
 
         if( $paginator === true && $request ) {
             $limit = 20;

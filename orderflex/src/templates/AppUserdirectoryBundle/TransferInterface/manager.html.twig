@@ -23,7 +23,7 @@
 
 {% block content %}
     <h4 class="text-info" align="center">
-        {{ title|raw }}
+        {{ title|raw }} (Matching {{ entities.getTotalItemCount() }}, Total {{ totalCount }})
     </h4>
     <br>
 
@@ -32,6 +32,29 @@
     {#{% endfor %}#}
 
     {#TODO: add checkmark to transfer. Similarly as in send-rejection-emails#}
+
+    <form method="get" action="{{ path('employees_interface_manager') }}">
+        <div class="form-inline text-left" style="margin-bottom:10px;">
+            <label for="transferStatusFilter">Transfer Status:</label>
+            <select id="transferStatusFilter" name="transferStatus"
+                    class="form-control input-sm" style="width:auto; display:inline-block;"
+                    onchange="this.form.submit()">
+                <option value="">All</option>
+                {% for status in transferStatuses %}
+                    <option value="{{ status.name }}"
+                            {% if transferStatus == status.name %}selected{% endif %}>
+                        {{ status.name }}
+                    </option>
+                {% endfor %}
+            </select>
+            <noscript>
+                <button type="submit" class="btn btn-default btn-sm">Filter</button>
+            </noscript>
+            {% if transferStatus %}
+                <a href="{{ path('employees_interface_manager') }}">Show All</a>
+            {% endif %}
+        </div>
+    </form>
 
     <table class="table table-hover table-condensed text-left">
         <thead>

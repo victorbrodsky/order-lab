@@ -104,11 +104,23 @@ class InterfaceController extends OrderAbstractController
         $title = "Transfer Interface Manager";
 
         //List of items to transfer from TransferData
-        $transferDatas = $interfaceTransferUtil->getTransfers('Ready',true,$request);
+        //transferStatus query param filters by status ("Ready", "Completed", "Failed"); empty = all
+        $statusStr = $request->query->get('transferStatus');
+        $transferDatas = $interfaceTransferUtil->getTransfers($statusStr,true,$request);
+
+        $em = $this->getDoctrine()->getManager();
+        $transferStatuses = $em->getRepository(TransferStatusList::class)->findBy(array(),array('name'=>'ASC'));
+
+        $totalCount = $em->getRepository(TransferData::class)->createQueryBuilder('t')
+            ->select('COUNT(t.id)')
+            ->getQuery()->getSingleScalarResult();
 
         return array(
             'title' => $title,
-            'entities' => $transferDatas
+            'entities' => $transferDatas,
+            'transferStatus' => $statusStr,
+            'transferStatuses' => $transferStatuses,
+            'totalCount' => $totalCount
         );
     }
 

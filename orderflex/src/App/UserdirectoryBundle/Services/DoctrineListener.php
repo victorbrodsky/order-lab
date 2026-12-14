@@ -278,100 +278,100 @@ class DoctrineListener {
         return false;
     }
 
-    public function setTransferable_ORIG($entity) {
-
-        //echo "classname=".get_class($entity)."<br>";
-        $logger = $this->container->get('logger');
-        //$logger->notice("classname=".get_class($entity));
-
-        if( $entity instanceof AntibodyList ) {
-            //exit('setTransferable, ID='.$entity->getId());
-            $logger->notice('setTransferable, ID='.$entity->getId());
-
-            $interfaceTransferUtil = $this->container->get('interface_transfer_utility');
-
-            //make sure it does not fired on the slave (remote) server
-            $masterTransferServer = $interfaceTransferUtil->isMasterTransferServer($entity);
-            if( !$masterTransferServer ) {
-                $logger->notice('setTransferable: Is not masterTransferServer');
-                return false;
-            }
-
-            if( $entity instanceof AntibodyList ) {
-                //check if public
-                if ($entity->getOpenToPublic() !== true) {
-                    //exit('not public');
-                    return false;
-                }
-            }
-
-            //1) find if TransferData has this antibody with status 'Ready'
-            if( $interfaceTransferUtil->findTransferData($entity,'Ready') ) {
-                //exit('Already in TransferData');
-                $logger->notice('setTransferable: Already in TransferData');
-                return false; //do nothing
-            }
-
-            //exit('before createTransferData');
-            //2 add antibody to the TransferData table
-            $transfer = $interfaceTransferUtil->createTransferData($entity,$status='Ready');
-            //exit('after createTransferData');
-
-            if( $transfer ) {
-                return true;
-            } else {
-                //exit('createTransferData failed');
-            }
-        } else {
-            //exit('not AntibodyList');
-        }
-
-        if( $entity instanceof Project ) {
-            //exit('setTransferable, ID='.$entity->getId());
-            $logger->notice('setTransferable, ID='.$entity->getId());
-
-            $interfaceTransferUtil = $this->container->get('interface_transfer_utility');
-
-            //Remove for Project, if Project should be sync both ways
-            //make sure it does not fired on the slave (remote) server
+//    public function setTransferable_ORIG($entity) {
+//
+//        //echo "classname=".get_class($entity)."<br>";
+//        $logger = $this->container->get('logger');
+//        //$logger->notice("classname=".get_class($entity));
+//
+//        if( $entity instanceof AntibodyList ) {
+//            //exit('setTransferable, ID='.$entity->getId());
+//            $logger->notice('setTransferable, ID='.$entity->getId());
+//
+//            $interfaceTransferUtil = $this->container->get('interface_transfer_utility');
+//
+//            //make sure it does not fired on the slave (remote) server
 //            $masterTransferServer = $interfaceTransferUtil->isMasterTransferServer($entity);
-//            if( $masterTransferServer ) {
-//                $logger->notice('setTransferable: is masterTransferServer, however, for now, Project should be transferred from Slave to Master');
+//            if( !$masterTransferServer ) {
+//                $logger->notice('setTransferable: Is not masterTransferServer');
 //                return false;
 //            }
-            $interfaceTransfer = $interfaceTransferUtil->getInterfaceTransferByEntity($entity);
-            if( $interfaceTransfer ) {
-                if( $interfaceTransfer->getTransferSource() ) {
-                    $logger->notice(
-                        'setTransferable: Project should be transferred from external (slave, source) to internal (master, destination),'.
-                        ' therefore, do not add to TransferData if the source is set');
-                    return false;
-                }
-            }
-            //exit('doctrine listener');
-
-            //1) find if TransferData has this antibody with status 'Ready'
-            if( $interfaceTransferUtil->findTransferData($entity,'Ready') ) {
-                //exit('Already in TransferData');
-                $logger->notice('setTransferable: Already in TransferData');
-                return false; //do nothing
-            }
-
-            //exit('before createTransferData');
-            //2 add antibody to the TransferData table
-            $transfer = $interfaceTransferUtil->createTransferData($entity,$status='Ready');
-            //exit('after createTransferData');
-
-            if( $transfer ) {
-                return true;
-            } else {
-                //exit('createTransferData failed');
-            }
-        }
-
-        //exit('EOF setTransferable');
-        return false;
-    }
+//
+//            if( $entity instanceof AntibodyList ) {
+//                //check if public
+//                if ($entity->getOpenToPublic() !== true) {
+//                    //exit('not public');
+//                    return false;
+//                }
+//            }
+//
+//            //1) find if TransferData has this antibody with status 'Ready'
+//            if( $interfaceTransferUtil->findTransferData($entity,'Ready') ) {
+//                //exit('Already in TransferData');
+//                $logger->notice('setTransferable: Already in TransferData');
+//                return false; //do nothing
+//            }
+//
+//            //exit('before createTransferData');
+//            //2 add antibody to the TransferData table
+//            $transfer = $interfaceTransferUtil->createTransferData($entity,$status='Ready');
+//            //exit('after createTransferData');
+//
+//            if( $transfer ) {
+//                return true;
+//            } else {
+//                //exit('createTransferData failed');
+//            }
+//        } else {
+//            //exit('not AntibodyList');
+//        }
+//
+//        if( $entity instanceof Project ) {
+//            //exit('setTransferable, ID='.$entity->getId());
+//            $logger->notice('setTransferable, ID='.$entity->getId());
+//
+//            $interfaceTransferUtil = $this->container->get('interface_transfer_utility');
+//
+//            //Remove for Project, if Project should be sync both ways
+//            //make sure it does not fired on the slave (remote) server
+////            $masterTransferServer = $interfaceTransferUtil->isMasterTransferServer($entity);
+////            if( $masterTransferServer ) {
+////                $logger->notice('setTransferable: is masterTransferServer, however, for now, Project should be transferred from Slave to Master');
+////                return false;
+////            }
+//            $interfaceTransfer = $interfaceTransferUtil->getInterfaceTransferByEntity($entity);
+//            if( $interfaceTransfer ) {
+//                if( $interfaceTransfer->getTransferSource() ) {
+//                    $logger->notice(
+//                        'setTransferable: Project should be transferred from external (slave, source) to internal (master, destination),'.
+//                        ' therefore, do not add to TransferData if the source is set');
+//                    return false;
+//                }
+//            }
+//            //exit('doctrine listener');
+//
+//            //1) find if TransferData has this antibody with status 'Ready'
+//            if( $interfaceTransferUtil->findTransferData($entity,'Ready') ) {
+//                //exit('Already in TransferData');
+//                $logger->notice('setTransferable: Already in TransferData');
+//                return false; //do nothing
+//            }
+//
+//            //exit('before createTransferData');
+//            //2 add antibody to the TransferData table
+//            $transfer = $interfaceTransferUtil->createTransferData($entity,$status='Ready');
+//            //exit('after createTransferData');
+//
+//            if( $transfer ) {
+//                return true;
+//            } else {
+//                //exit('createTransferData failed');
+//            }
+//        }
+//
+//        //exit('EOF setTransferable');
+//        return false;
+//    }
 
 //    public function onFlush(OnFlushEventArgs $args)
 //    {
