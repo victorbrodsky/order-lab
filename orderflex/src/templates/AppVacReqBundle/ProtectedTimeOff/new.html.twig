@@ -1,0 +1,156 @@
+{#
+    Copyright 2017 Cornell University
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+#}
+
+{#"Request protected time off" mock up page to track faculty sick leave#}
+{#Collection of period subsections added/removed via#}
+{#addNewObject/removeExistingObject (user-basetitles.js),#}
+{#the same mechanism as the transres work request "Product or Service" subsections.#}
+
+{% extends "AppVacReqBundle/Default/base.html.twig" %}
+
+{% import "AppOrderformBundle/Default/formmacros.html.twig" as formmacros %}
+{% import "AppUserdirectoryBundle/Default/usermacros.html.twig" as usermacros %}
+{% import _self as timeaway %}
+
+{% block title %}
+    {{ title }}
+{% endblock %}
+
+{% block content %}
+
+    <input type="hidden" id="formcycle" value="{{ cycle }}" />
+
+    <h4 class="text-info" align="center">
+        {{ title }}
+    </h4>
+
+    {{ form_start(form) }}
+
+        {#prototype for the 'timeaway-periods' collection entries;#}
+        {#classname 'timeaway-periods' => placeholder '__periods__' is replaced by the entry index in userInitBaseAdd#}
+        <div id="form-prototype-data"
+             data-prototype-timeaway-periods="{{ timeaway.periodForm(form.periods,'timeaway-periods','prototype')|e }}"
+        ></div>
+
+        <div class="timeaway-periods-holder">
+            {% for period in form.periods %}
+                {{ timeaway.periodForm(period,'timeaway-periods','noprototype') }}
+            {% endfor %}
+        </div>
+
+        {{ usermacros.addNewObjectBtn('new','timeaway-periods','Add sick leave','timeaway-add-period-btn') }}
+
+        <br>
+
+        <div align="center">
+            <button type="button" class="btn btn-warning">Submit</button>
+        </div>
+
+        {#prevent form_rest from rendering the already rendered collection again#}
+        {% do form.periods.setRendered %}
+
+    {{ form_end(form) }}
+
+{% endblock %}
+
+{% block additionaljs %}
+<script>
+    //returns Date or null. dateStr='MM/DD/YYYY', timeStr='HH:MM'
+    function timeAwayParseDateTime(dateStr,timeStr) {
+        var dm = dateStr.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        var tm = timeStr.match(/^(\d{1,2}):(\d{2})$/);
+        if( !dm || !tm ) {
+            return null;
+        }
+        var hours = parseInt(tm[1]);
+        var minutes = parseInt(tm[2]);
+        if( hours > 23 || minutes > 59 ) {
+            return null;
+        }
+        var d = new Date(parseInt(dm[3]), parseInt(dm[1])-1, parseInt(dm[2]), hours, minutes);
+        if( isNaN(d.getTime()) ) {
+            return null;
+        }
+        return d;
+    }
+
+    //fill in 'Quantity of hours' when all four fields of the period are filled in; blank otherwise
+    function timeAwayUpdateQuantity(periodEl) {
+        var fromDate = periodEl.find('.timeaway-from-date').val();
+        var fromTime = periodEl.find('.timeaway-from-time').val();
+        var toDate = periodEl.find('.timeaway-to-date').val();
+        var toTime = periodEl.find('.timeaway-to-time').val();
+
+        var quantityField = periodEl.find('.timeaway-quantity');
+
+        var from = timeAwayParseDateTime(fromDate,fromTime);
+        var to = timeAwayParseDateTime(toDate,toTime);
+        if( !from || !to ) {
+            quantityField.val('');
+            return;
+        }
+
+        var hours = (to - from) / 3600000;
+        quantityField.val( Math.round(hours*100)/100 );
+    }
+
+    $(document).ready(function() {
+        //delegated listener: also covers period subsections added later by 'Add sick leave'
+        //('changeDate' is fired by bootstrap-datepicker on the .input-group.date element)
+        $(document).on('change keyup changeDate', '.timeaway-periods input', function() {
+            var periodEl = $(this).closest('.timeaway-periods');
+            timeAwayUpdateQuantity(periodEl);
+        });
+    });
+</script>
+{% endblock %}
+
+{#one period subsection; 'prototype' renders the '__periods__' prototype stored in #form-prototype-data#}
+{% macro periodForm( period, classname, prototype ) %}
+    {% import "AppOrderformBundle/Default/formmacros.html.twig" as formmacros %}
+
+    {% if prototype == "prototype" %}
+        {% set formperiod = period.vars.prototype %}
+    {% else %}
+        {% set formperiod = period %}
+    {% endif %}
+
+    {% set wellclass = "alert-default well well-sm" %}
+
+    <div class="user-collection-holder alert {{ classname }} {{ wellclass }}">
+
+        <div class="text-right">
+            <button type="button"
+                    class="btn btn-default btn-sm timeaway-period-remove-btn"
+                    onClick="removeExistingObject(this,'{{ classname }}')"
+                    data-toggle="tooltip"
+                    title="Remove this period"
+            ><span class="glyphicon glyphicon-remove"></span></button>
+        </div>
+        <br>
+
+        {{ formmacros.fieldDateLabel(formperiod.fromDate,'allow-future-date') }}
+
+        {{ formmacros.field(formperiod.fromTime) }}
+
+        {{ formmacros.fieldDateLabel(formperiod.toDate,'allow-future-date') }}
+
+        {{ formmacros.field(formperiod.toTime) }}
+
+        {{ formmacros.field(formperiod.quantityHours) }}
+
+    </div> <!-- user-collection-holder -->
+{% endmacro %}
