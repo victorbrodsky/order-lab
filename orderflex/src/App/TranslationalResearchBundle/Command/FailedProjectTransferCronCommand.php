@@ -45,7 +45,7 @@ class FailedProjectTransferCronCommand extends Command {
     }
 
     //php bin/console cron:failed-project-transfer --env=prod
-    protected function execute_orig(InputInterface $input, OutputInterface $output) : int
+    protected function execute(InputInterface $input, OutputInterface $output) : int
     {
 
         $logger = $this->container->get('logger');
@@ -140,7 +140,7 @@ class FailedProjectTransferCronCommand extends Command {
     }
 
     //php bin/console cron:failed-project-transfer --env=prod
-    protected function execute(InputInterface $input, OutputInterface $output) : int
+    protected function execute_new(InputInterface $input, OutputInterface $output) : int
     {
 
         $logger = $this->container->get('logger');
@@ -150,7 +150,7 @@ class FailedProjectTransferCronCommand extends Command {
         $emailUtil = $this->container->get('user_mailer_utility');
 
 
-        $transferDatas = $interfaceTransferUtil->getTransfers("Failed",true,$request);
+        //$transferDatas = $interfaceTransferUtil->getTransfers("Failed",true,$request);
     }
 
 }
