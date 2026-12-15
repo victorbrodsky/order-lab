@@ -198,6 +198,8 @@ class FailedProjectTransferCronCommand extends Command {
                 continue;
             }
 
+            $createDate = $project->getCreateDate();
+
             //not retrieved = not marked 'Completed' by the master's confirmation
             if( 0 ) {
                 //('Ready' queue rows older than the grace window and 'Failed' rows both count)
@@ -207,7 +209,6 @@ class FailedProjectTransferCronCommand extends Command {
                     continue;
                 }
 
-                $createDate = $project->getCreateDate();
                 if ($createDate && $createDate > $threshold) {
                     continue;
                 }
@@ -298,6 +299,22 @@ class FailedProjectTransferCronCommand extends Command {
                 array()
             );
             echo '3! $managerUrl='.$managerUrl.'<br>';
+
+            //working combination:
+            //host from liveSiteRootUrl site param (via getRequestContextRouter,
+            //which now also normalizes a missing scheme), baseUrl from tenantUrlBase,
+            //scheme from urlConnectionChannel site param (external channel = https)
+            $router = $transresUtil->getRequestContextRouter();
+            $context = $router->getContext();
+            if( $tenantUrlBase ) {
+                $context->setBaseUrl('/'.trim($tenantUrlBase,'/'));
+            }
+            $urlConnectionChannel = $userSecUtil->getSiteSettingParameter('urlConnectionChannel');
+            if( $urlConnectionChannel ) {
+                $context->setScheme($urlConnectionChannel);
+            }
+            $managerUrl = $router->generate('employees_interface_manager', array(), UrlGeneratorInterface::ABSOLUTE_URL);
+            echo '4! $managerUrl='.$managerUrl.'<br>';
 
             //$managerUrl = str_replace("http://localhost/", "http://localhost/" . $tenantUrlBase . "/", $managerUrl);
             exit('exit $managerUrl='.$managerUrl);
