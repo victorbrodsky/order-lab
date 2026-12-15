@@ -273,52 +273,15 @@ class FailedProjectTransferCronCommand extends Command {
             $output->writeln("Found $count failed project transfer(s) for specialty $specialtyStr; sending admin alert email.");
 
             $tenantUrlBase = $userTenantUtil->getTenantUrlBase();
-            //echo '$tenantUrlBase='.$tenantUrlBase.'<br>';
 
-            //$url = $userUtil->getRealSchemeAndHttpHost($request);
-            //echo '$url='.$url.'<br>';
+            //Build absolute URL in CLI:
+            //host    - liveSiteRootUrl site param (via getRequestContextRouter);
+            //          fallback - the transfer source server name (view.online)
+            //baseUrl - tenantUrlBase parameter (tenant_base)
+            //scheme  - urlConnectionChannel site param via NETWORK_PATH prefix,
+            //          because the route is restricted to schemes=['%connection_channel%']
+            $liveSiteRootUrl = trim((string)$userSecUtil->getSiteSettingParameter('liveSiteRootUrl'));
 
-            //$router = $transresUtil->getRequestContextRouter();
-            //$managerUrl = $router->generate('employees_interface_manager', array(), UrlGeneratorInterface::ABSOLUTE_URL);
-            //echo '1 $managerUrl='.$managerUrl.'<br>';
-            //getRealScheme
-            //getRealSchemeAndHttpHost
-            //$managerUrl = $userUtil->getRealSchemeUrl($managerUrl);
-            //routerGenerateWrapper
-
-            //$paramArr = array();
-            //$managerUrl = $userTenantUtil->routerGenerateWrapper(
-            //    'employees_interface_manager',
-            //    $paramArr,
-            //    $replaceContext=true
-            //);
-            //echo '2! $managerUrl='.$managerUrl.'<br>';
-
-            //$managerUrl = $userTenantUtil->routerGenerateExternalChanelWrapper(
-            //    'employees_interface_manager',
-            //    array()
-            //);
-            //echo '3! $managerUrl='.$managerUrl.'<br>';
-
-            //working combination:
-            //host from liveSiteRootUrl site param (via getRequestContextRouter,
-            //which now also normalizes a missing scheme), baseUrl from tenantUrlBase,
-            //scheme from urlConnectionChannel site param (external channel = https)
-            $router = $transresUtil->getRequestContextRouter();
-            $context = $router->getContext();
-            if( $tenantUrlBase ) {
-                $context->setBaseUrl('/'.trim($tenantUrlBase,'/'));
-            }
-            $urlConnectionChannel = $userSecUtil->getSiteSettingParameter('urlConnectionChannel');
-            if( $urlConnectionChannel ) {
-                $context->setScheme($urlConnectionChannel);
-            }
-            $managerUrl = $router->generate('employees_interface_manager', array(), UrlGeneratorInterface::ABSOLUTE_URL);
-            echo '4! $managerUrl='.$managerUrl.'<br>';
-
-            //working combination (route is restricted to schemes=['%connection_channel%']=http,
-            //so use NETWORK_PATH + urlConnectionChannel prefix like routerGenerateExternalChanelWrapper):
-            //host: liveSiteRootUrl site param; fallback - transfer source server name (view.online)
             $router = $transresUtil->getRequestContextRouter();
             $context = $router->getContext();
             if( $context->getHost() === 'localhost' && $sourceServer && strpos($sourceServer,' ') === false ) {
@@ -331,15 +294,14 @@ class FailedProjectTransferCronCommand extends Command {
             if( $tenantUrlBase ) {
                 $context->setBaseUrl('/'.trim($tenantUrlBase,'/'));
             }
+
             $managerUrl = $router->generate('employees_interface_manager', array(), UrlGeneratorInterface::NETWORK_PATH); // //host/c/wcm/pathology/directory/transfer-manager
             $urlConnectionChannel = $userSecUtil->getSiteSettingParameter('urlConnectionChannel');
             if( $urlConnectionChannel ) {
                 $managerUrl = $urlConnectionChannel . ':' . $managerUrl;
             }
-            //echo '5! $managerUrl='.$managerUrl.'<br>';
 
-            //$managerUrl = str_replace("http://localhost/", "http://localhost/" . $tenantUrlBase . "/", $managerUrl);
-            //exit('exit $managerUrl='.$managerUrl);
+            $output->writeln("managerUrl diagnostics: liveSiteRootUrl=[" . $liveSiteRootUrl . "], contextHost=[" . $context->getHost() . "], tenantUrlBase=[" . $tenantUrlBase . "], urlConnectionChannel=[" . $urlConnectionChannel . "], managerUrl=[" . $managerUrl . "]");
 
             $managerUrl = '<a href="' . $managerUrl . '">' . $managerUrl . '</a>';
 

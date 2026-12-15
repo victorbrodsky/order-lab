@@ -4598,6 +4598,7 @@ class TransResUtil
         if( !$request ) {
             $userSecUtil = $this->container->get('user_security_utility');
             $liveSiteRootUrl = $userSecUtil->getSiteSettingParameter('liveSiteRootUrl');    //http://c.med.cornell.edu/order/
+            $liveSiteRootUrl = trim((string)$liveSiteRootUrl);
             //parse_url returns no 'host' if the stored value lacks a scheme (e.g. 'view.med.cornell.edu/order/')
             if( $liveSiteRootUrl && strpos($liveSiteRootUrl,'://') === false ) {
                 $liveSiteRootUrl = 'http://' . ltrim($liveSiteRootUrl,'/');
