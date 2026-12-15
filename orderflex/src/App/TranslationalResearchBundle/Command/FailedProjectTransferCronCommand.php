@@ -23,6 +23,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Doctrine\ORM\EntityManagerInterface;
 
 class FailedProjectTransferCronCommand extends Command {
@@ -45,7 +46,7 @@ class FailedProjectTransferCronCommand extends Command {
     }
 
     //php bin/console cron:failed-project-transfer --env=prod
-    protected function execute(InputInterface $input, OutputInterface $output) : int
+    protected function execute_orig(InputInterface $input, OutputInterface $output) : int
     {
 
         $logger = $this->container->get('logger');
@@ -140,7 +141,7 @@ class FailedProjectTransferCronCommand extends Command {
     }
 
     //php bin/console cron:failed-project-transfer --env=prod
-    protected function execute_new(InputInterface $input, OutputInterface $output) : int
+    protected function execute(InputInterface $input, OutputInterface $output) : int
     {
 
         $logger = $this->container->get('logger');
@@ -149,8 +150,95 @@ class FailedProjectTransferCronCommand extends Command {
         $interfaceTransferUtil = $this->container->get('interface_transfer_utility');
         $emailUtil = $this->container->get('user_mailer_utility');
 
+        //Failed transfer = TransferData queue row explicitly marked 'Failed'
+        //by the syncing process
+        $transferDatas = $interfaceTransferUtil->getTransfers("Failed",$paginator=false,$request=null);
 
-        //$transferDatas = $interfaceTransferUtil->getTransfers("Failed",true,$request);
+        //Only flag submissions older than 60 minutes - freshly submitted
+        //projects are still pending the next scheduled sync
+        $minAgeMinutes = 60;
+        $threshold = new \DateTime("-".$minAgeMinutes." minutes");
+
+        //source/destination server names come from the transfer interface
+        //configuration (InterfaceTransferList) - not hardcoded
+        $sourceServer = 'the public server';
+        $destinationServer = 'the intranet server';
+        if( count($transferDatas) > 0 ) {
+            $interfaceTransfer = $transferDatas[0]->getInterfaceTransfer();
+            if( $interfaceTransfer ) {
+                if( $interfaceTransfer->getTransferSource() ) {
+                    $sourceServer = $interfaceTransfer->getTransferSource();
+                }
+                if( $interfaceTransfer->getTransferDestination() ) {
+                    $destinationServer = $interfaceTransfer->getTransferDestination();
+                }
+            }
+        }
+
+        $failedProjects = array();
+        foreach($transferDatas as $transferData) {
+
+            //project queue rows only (transfer queue can hold other entity types)
+            if( $transferData->getClassName() !== Project::class ) {
+                continue;
+            }
+
+            //localId is the entity's id on this server
+            $project = $this->em->getRepository(Project::class)->find($transferData->getLocalId());
+            if( !$project ) {
+                continue;
+            }
+
+            $createDate = $project->getCreateDate();
+            if( $createDate && $createDate > $threshold ) {
+                continue;
+            }
+
+            $failedProjects[] = $project;
+
+            $isInquiry = $project->getProjectSpecialtyStr() === 'INQUIRY';
+            $typeStr = $isInquiry ? 'inquiry' : 'request';
+            $projectId = $project->getOid() ? $project->getOid() : $project->getId();
+            $state = $project->getState();
+
+            $timeStr = $createDate ? $createDate->format('H:i') : 'N/A';
+            $dateStr = $createDate ? $createDate->format('m/d/Y') : 'N/A';
+
+            $resStr = "Project $typeStr #$projectId (state=$state, submitted $timeStr $dateStr) is not retrieved by $destinationServer";
+            $output->writeln($resStr);
+            $logger->warning("Failed project transfer: ".$resStr);
+        }
+
+        $count = count($failedProjects);
+        if( $count == 0 ) {
+            $output->writeln("No failed project transfers found.");
+            $logger->notice("Cron failed-project-transfer: no failed project transfers found");
+        } else {
+            $output->writeln("Found $count failed project transfer(s); sending admin alert email.");
+
+            //one summary email to all transres admins
+            $router = $transresUtil->getRequestContextRouter();
+            $managerUrl = $router->generate('employees_interface_manager',array(),UrlGeneratorInterface::ABSOLUTE_URL);
+            $managerUrl = '<a href="'.$managerUrl.'">'.$managerUrl.'</a>';
+
+            $emailSubject = "$count CTP project(s) have been received by $sourceServer but not retrieved via syncing";
+
+            $emailBody =
+                "$count TRP/CTP project(s) have been received by $sourceServer but have not been marked as retrieved"
+                . " by the syncing process that delivers them to the corresponding intranet server $destinationServer."
+                . "<br><br>To view the failed transfers please visit the Transfer Interface Manager:"
+                . "<br><br>$managerUrl";
+
+            $adminEmails = $transresUtil->getTransResAdminEmails(null,true,true); //all transres admins
+            $senderEmail = $transresUtil->getTransresSiteProjectParameter('fromEmail');
+
+            //                    $emails, $subject, $message, $ccs=null, $fromEmail=null
+            $emailUtil->sendEmail($adminEmails,$emailSubject,$emailBody,null,$senderEmail);
+
+            $logger->notice("Cron failed-project-transfer: found $count failed project transfer(s)");
+        }
+
+        return Command::SUCCESS;
     }
 
 }
