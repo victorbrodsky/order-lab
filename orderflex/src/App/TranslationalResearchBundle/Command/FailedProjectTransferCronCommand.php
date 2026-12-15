@@ -293,8 +293,14 @@ class FailedProjectTransferCronCommand extends Command {
             );
             echo '2! $managerUrl='.$managerUrl.'<br>';
 
-            $managerUrl = str_replace("http://localhost/", "http://localhost/" . $tenantUrlBase . "/", $managerUrl);
-            exit('3 $managerUrl='.$managerUrl);
+            $managerUrl = $userTenantUtil->routerGenerateExternalChanelWrapper(
+                'employees_interface_manager',
+                array()
+            );
+            echo '3! $managerUrl='.$managerUrl.'<br>';
+
+            //$managerUrl = str_replace("http://localhost/", "http://localhost/" . $tenantUrlBase . "/", $managerUrl);
+            exit('exit $managerUrl='.$managerUrl);
 
             $managerUrl = '<a href="' . $managerUrl . '">' . $managerUrl . '</a>';
 
