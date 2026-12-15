@@ -305,6 +305,14 @@ services:
         tags:
             - { name: 'console.command', command: 'resapp:generatereportrun' }
 
+    App\ResAppBundle\Command\TestConfirmationEmailCommand:
+        tags:
+            - { name: 'console.command', command: 'resapp:test-confirmation-email' }
+
+    App\FellAppBundle\Command\TestConfirmationEmailCommand:
+        tags:
+            - { name: 'console.command', command: 'fellapp:test-confirmation-email' }
+
     App\TranslationalResearchBundle\Command\CronCommand:
         tags:
             - { name: 'console.command', command: 'cron:invoice-reminder-emails' }
