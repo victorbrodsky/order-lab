@@ -155,8 +155,8 @@ class FailedProjectTransferCronCommand extends Command {
 
         //Failed transfer = TransferData queue row explicitly marked 'Failed'
         //by the syncing process
-        //$transferDatas = $interfaceTransferUtil->getTransfers("Failed",$paginator=false,$request=null);
-        $transferDatas = $interfaceTransferUtil->getTransfers(null,$paginator=false,$request=null);
+        $transferDatas = $interfaceTransferUtil->getTransfers("Failed",$paginator=false,$request=null);
+        //$transferDatas = $interfaceTransferUtil->getTransfers(null,$paginator=false,$request=null); //testing
 
         //Only flag submissions older than 60 minutes - freshly submitted
         //projects are still pending the next scheduled sync
@@ -201,7 +201,7 @@ class FailedProjectTransferCronCommand extends Command {
             $createDate = $project->getCreateDate();
 
             //not retrieved = not marked 'Completed' by the master's confirmation
-            if( 0 ) {
+            if( 1 ) {
                 //('Ready' queue rows older than the grace window and 'Failed' rows both count)
                 $transferStatus = $transferData->getTransferStatus();
                 $statusName = $transferStatus ? $transferStatus->getName() : '';
