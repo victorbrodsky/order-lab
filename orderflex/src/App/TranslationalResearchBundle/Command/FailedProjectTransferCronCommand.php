@@ -289,7 +289,7 @@ class FailedProjectTransferCronCommand extends Command {
             $managerUrl = $userTenantUtil->routerGenerateWrapper(
                 'employees_interface_manager',
                 $paramArr,
-                $replaceContext=false
+                $replaceContext=true
             );
             echo '2! $managerUrl='.$managerUrl.'<br>';
 
