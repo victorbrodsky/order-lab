@@ -151,6 +151,7 @@ class FailedProjectTransferCronCommand extends Command {
         $emailUtil = $this->container->get('user_mailer_utility');
         $userSecUtil = $this->container->get('user_security_utility');
         $userUtil = $this->container->get('user_utility');
+        $userTenantUtil = $this->container->get('user_tenant_utility');
 
         //Failed transfer = TransferData queue row explicitly marked 'Failed'
         //by the syncing process
@@ -270,13 +271,8 @@ class FailedProjectTransferCronCommand extends Command {
 
             $output->writeln("Found $count failed project transfer(s) for specialty $specialtyStr; sending admin alert email.");
 
-            if( $this->container->hasParameter('tenant_base') ) {
-                $tenant_base = $this->container->getParameter('tenant_base');
-                if( $tenant_base ) {
-                    $res = "Tenant base url: " . $tenant_base;
-                    echo '$res='.$res.'<br>';
-                }
-            }
+            $tenantUrlBase = $userTenantUtil->getTenantUrlBase();
+            echo '$tenantUrlBase='.$tenantUrlBase.'<br>';
 
             $url = $userUtil->getRealSchemeAndHttpHost($request);
             echo '$url='.$url.'<br>';
@@ -286,8 +282,19 @@ class FailedProjectTransferCronCommand extends Command {
             echo '1 $managerUrl='.$managerUrl.'<br>';
             //getRealScheme
             //getRealSchemeAndHttpHost
-            $managerUrl = $userUtil->getRealSchemeUrl($managerUrl);
-            exit('2 $managerUrl='.$managerUrl);
+            //$managerUrl = $userUtil->getRealSchemeUrl($managerUrl);
+            //routerGenerateWrapper
+
+            $paramArr = array();
+            $managerUrl = $userTenantUtil->routerGenerateWrapper(
+                'employees_interface_manager',
+                $paramArr,
+                $replaceContext=true
+            );
+            echo '2! $managerUrl='.$managerUrl.'<br>';
+
+            $managerUrl = str_replace("http://localhost/", "http://localhost/" . $tenantUrlBase . "/", $managerUrl);
+            exit('3 $managerUrl='.$managerUrl);
 
             $managerUrl = '<a href="' . $managerUrl . '">' . $managerUrl . '</a>';
 
