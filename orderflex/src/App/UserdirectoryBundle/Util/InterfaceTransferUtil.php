@@ -670,8 +670,8 @@ class InterfaceTransferUtil {
     }
 
 
-    //$statusStr: “Ready”, “Completed”, “Failed”
-    public function getTransfers( $statusStr, $paginator=false, $request=null ) {
+    //$statusStr: “Ready”, “Completed”, “Failed”, null - get all
+    public function getTransfers( $statusStr=null, $paginator=false, $request=null ) {
         $repository = $this->em->getRepository(TransferData::class);
         $dql =  $repository->createQueryBuilder("transfer");
         $dql->select('transfer');
