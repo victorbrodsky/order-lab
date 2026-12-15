@@ -129,8 +129,8 @@ class InterfaceController extends OrderAbstractController
     public function startTransferAction(Request $request)
     {
         if(
-            false === $this->isGranted('ROLE_PLATFORM_DEPUTY_ADMIN') &&
-            false === $this->isGranted('ROLE_TRANSRES_ADMIN')
+            false === $this->isGranted('ROLE_PLATFORM_DEPUTY_ADMIN')
+            //&& false === $this->isGranted('ROLE_TRANSRES_ADMIN')
         ) {
             return $this->redirect($this->generateUrl($this->getParameter('employees.sitename') . '-nopermission'));
         }
@@ -330,8 +330,9 @@ class InterfaceController extends OrderAbstractController
     public function getSlaveToMasterTransferAction(Request $request)
     {
         if(
-            false === $this->isGranted('ROLE_PLATFORM_DEPUTY_ADMIN') &&
-            false === $this->isGranted('ROLE_TRANSRES_ADMIN')
+            false === $this->isGranted('ROLE_PLATFORM_DEPUTY_ADMIN')
+            //&&
+            //false === $this->isGranted('ROLE_TRANSRES_ADMIN')
         ) {
             return $this->redirect($this->generateUrl($this->getParameter('employees.sitename') . '-nopermission'));
         }
