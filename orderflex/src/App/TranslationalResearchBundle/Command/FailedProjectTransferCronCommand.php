@@ -189,23 +189,25 @@ class FailedProjectTransferCronCommand extends Command {
                 continue;
             }
 
-            //not retrieved = not marked 'Completed' by the master's confirmation
-            //('Ready' queue rows older than the grace window and 'Failed' rows both count)
-            $transferStatus = $transferData->getTransferStatus();
-            $statusName = $transferStatus ? $transferStatus->getName() : '';
-            if( strtolower((string)$statusName) === 'completed' ) {
-                continue;
-            }
-
             //localId is the entity's id on this server
             $project = $this->em->getRepository(Project::class)->find($transferData->getLocalId());
-            if( !$project ) {
+            if (!$project) {
                 continue;
             }
 
-            $createDate = $project->getCreateDate();
-            if( $createDate && $createDate > $threshold ) {
-                continue;
+            //not retrieved = not marked 'Completed' by the master's confirmation
+            if( 0 ) {
+                //('Ready' queue rows older than the grace window and 'Failed' rows both count)
+                $transferStatus = $transferData->getTransferStatus();
+                $statusName = $transferStatus ? $transferStatus->getName() : '';
+                if (strtolower((string)$statusName) === 'completed') {
+                    continue;
+                }
+
+                $createDate = $project->getCreateDate();
+                if ($createDate && $createDate > $threshold) {
+                    continue;
+                }
             }
 
             $totalCount++;
