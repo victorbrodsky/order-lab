@@ -176,11 +176,24 @@ class FailedProjectTransferCronCommand extends Command {
             }
         }
 
-        $failedProjects = array();
+        //group failed projects by specialty + recipients + sender:
+        //toEmails (specialty admin reviewers) and senderEmail (per-specialty
+        //'fromEmail' site parameter) can be different for each project specialty,
+        //so each distinct group gets its own summary email
+        $groups = array();
+        $totalCount = 0;
         foreach($transferDatas as $transferData) {
 
             //project queue rows only (transfer queue can hold other entity types)
             if( $transferData->getClassName() !== Project::class ) {
+                continue;
+            }
+
+            //not retrieved = not marked 'Completed' by the master's confirmation
+            //('Ready' queue rows older than the grace window and 'Failed' rows both count)
+            $transferStatus = $transferData->getTransferStatus();
+            $statusName = $transferStatus ? $transferStatus->getName() : '';
+            if( strtolower((string)$statusName) === 'completed' ) {
                 continue;
             }
 
@@ -195,7 +208,7 @@ class FailedProjectTransferCronCommand extends Command {
                 continue;
             }
 
-            $failedProjects[] = $project;
+            $totalCount++;
 
             $isInquiry = $project->getProjectSpecialtyStr() === 'INQUIRY';
             $typeStr = $isInquiry ? 'inquiry' : 'request';
@@ -205,38 +218,65 @@ class FailedProjectTransferCronCommand extends Command {
             $timeStr = $createDate ? $createDate->format('H:i') : 'N/A';
             $dateStr = $createDate ? $createDate->format('m/d/Y') : 'N/A';
 
+            $specialtyStr = $project->getProjectSpecialtyStr();
+            if( !$specialtyStr ) {
+                $specialtyStr = 'default';
+            }
+
+            $projectToEmails = $transresUtil->getTransResAdminEmails($project,true,true); //specialty admins
+            $projectToEmailsStr = is_array($projectToEmails) ? implode(',', $projectToEmails) : (string)$projectToEmails;
+            $projectSenderEmails = $transresUtil->getTransresSiteProjectParameter('fromEmail',$project);
+
             $resStr = "Project $typeStr #$projectId (state=$state, submitted $timeStr $dateStr) is not retrieved by $destinationServer";
             $output->writeln($resStr);
             $logger->warning("Failed project transfer: ".$resStr);
-        }
 
-        $count = count($failedProjects);
-        if( $count == 0 ) {
+            $groupKey = $specialtyStr."|".$projectToEmailsStr."|".$projectSenderEmails;
+            if( !isset($groups[$groupKey]) ) {
+                $groups[$groupKey] = array(
+                    'specialty' => $specialtyStr,
+                    'toEmails' => $projectToEmails,
+                    'senderEmails' => $projectSenderEmails,
+                    'projects' => array()
+                );
+            }
+            $groups[$groupKey]['projects'][] = $resStr;
+        }//foreach
+
+        if( count($groups) == 0 ) {
             $output->writeln("No failed project transfers found.");
             $logger->notice("Cron failed-project-transfer: no failed project transfers found");
-        } else {
-            $output->writeln("Found $count failed project transfer(s); sending admin alert email.");
+        }
 
-            //one summary email to all transres admins
+        //one summary email per specialty group
+        foreach($groups as $groupKey=>$resData) {
+            $specialtyStr = $resData['specialty'];
+            $projectToEmails = $resData['toEmails'];
+            $projectSenderEmails = $resData['senderEmails'];
+            $projectListStr = implode("<br>", $resData['projects']);
+            $count = count($resData['projects']);
+
+            $output->writeln("Found $count failed project transfer(s) for specialty $specialtyStr; sending admin alert email.");
+
             $router = $transresUtil->getRequestContextRouter();
-            $managerUrl = $router->generate('employees_interface_manager',array(),UrlGeneratorInterface::ABSOLUTE_URL);
-            $managerUrl = '<a href="'.$managerUrl.'">'.$managerUrl.'</a>';
+            $managerUrl = $router->generate('employees_interface_manager', array(), UrlGeneratorInterface::ABSOLUTE_URL);
+            $managerUrl = '<a href="' . $managerUrl . '">' . $managerUrl . '</a>';
 
-            $emailSubject = "$count CTP project(s) have been received by $sourceServer but not retrieved via syncing";
+            $emailSubject = "$count CTP $specialtyStr project(s) have been received by $sourceServer but not retrieved via syncing";
 
             $emailBody =
-                "$count TRP/CTP project(s) have been received by $sourceServer but have not been marked as retrieved"
+                "$count TRP/CTP $specialtyStr project(s) have been received by $sourceServer but have not been marked as retrieved"
                 . " by the syncing process that delivers them to the corresponding intranet server $destinationServer."
                 . "<br><br>To view the failed transfers please visit the Transfer Interface Manager:"
-                . "<br><br>$managerUrl";
-
-            $adminEmails = $transresUtil->getTransResAdminEmails(null,true,true); //all transres admins
-            $senderEmail = $transresUtil->getTransresSiteProjectParameter('fromEmail');
+                . "<br><br>$managerUrl"
+                . "<br><br>$projectListStr";
 
             //                    $emails, $subject, $message, $ccs=null, $fromEmail=null
-            $emailUtil->sendEmail($adminEmails,$emailSubject,$emailBody,null,$senderEmail);
+            $emailUtil->sendEmail($projectToEmails, $emailSubject, $emailBody, null, $projectSenderEmails);
+        }//foreach
 
-            $logger->notice("Cron failed-project-transfer: found $count failed project transfer(s)");
+        if( $totalCount > 0 ) {
+            $logger->notice("Cron failed-project-transfer: found $totalCount failed project transfer(s)");
         }
 
         return Command::SUCCESS;
