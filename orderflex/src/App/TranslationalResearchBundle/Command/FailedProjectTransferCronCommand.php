@@ -150,6 +150,7 @@ class FailedProjectTransferCronCommand extends Command {
         $interfaceTransferUtil = $this->container->get('interface_transfer_utility');
         $emailUtil = $this->container->get('user_mailer_utility');
         $userSecUtil = $this->container->get('user_security_utility');
+        $userUtil = $this->container->get('user_utility');
 
         //Failed transfer = TransferData queue row explicitly marked 'Failed'
         //by the syncing process
@@ -263,7 +264,7 @@ class FailedProjectTransferCronCommand extends Command {
             if( !$projectToEmails ) {
                 $projectToEmails = $userSecUtil->getSiteSettingParameter('siteEmail');;
             }
-            
+
             $projectListStr = implode("<br>", $resData['projects']);
             $count = count($resData['projects']);
 
@@ -271,6 +272,12 @@ class FailedProjectTransferCronCommand extends Command {
 
             $router = $transresUtil->getRequestContextRouter();
             $managerUrl = $router->generate('employees_interface_manager', array(), UrlGeneratorInterface::ABSOLUTE_URL);
+            echo '1 $managerUrl='.$managerUrl.'<br>';
+            //getRealScheme
+            //getRealSchemeAndHttpHost
+            $managerUrl = $userUtil->getRealSchemeUrl($managerUrl);
+            exit('2 $managerUrl='.$managerUrl);
+
             $managerUrl = '<a href="' . $managerUrl . '">' . $managerUrl . '</a>';
 
             $emailSubject = "$count CTP $specialtyStr project(s) have been received by $sourceServer but not retrieved via syncing";
