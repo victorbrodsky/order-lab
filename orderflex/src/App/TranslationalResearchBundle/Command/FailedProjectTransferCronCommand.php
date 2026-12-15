@@ -273,32 +273,32 @@ class FailedProjectTransferCronCommand extends Command {
             $output->writeln("Found $count failed project transfer(s) for specialty $specialtyStr; sending admin alert email.");
 
             $tenantUrlBase = $userTenantUtil->getTenantUrlBase();
-            echo '$tenantUrlBase='.$tenantUrlBase.'<br>';
+            //echo '$tenantUrlBase='.$tenantUrlBase.'<br>';
 
-            $url = $userUtil->getRealSchemeAndHttpHost($request);
-            echo '$url='.$url.'<br>';
+            //$url = $userUtil->getRealSchemeAndHttpHost($request);
+            //echo '$url='.$url.'<br>';
 
-            $router = $transresUtil->getRequestContextRouter();
-            $managerUrl = $router->generate('employees_interface_manager', array(), UrlGeneratorInterface::ABSOLUTE_URL);
-            echo '1 $managerUrl='.$managerUrl.'<br>';
+            //$router = $transresUtil->getRequestContextRouter();
+            //$managerUrl = $router->generate('employees_interface_manager', array(), UrlGeneratorInterface::ABSOLUTE_URL);
+            //echo '1 $managerUrl='.$managerUrl.'<br>';
             //getRealScheme
             //getRealSchemeAndHttpHost
             //$managerUrl = $userUtil->getRealSchemeUrl($managerUrl);
             //routerGenerateWrapper
 
-            $paramArr = array();
-            $managerUrl = $userTenantUtil->routerGenerateWrapper(
-                'employees_interface_manager',
-                $paramArr,
-                $replaceContext=true
-            );
-            echo '2! $managerUrl='.$managerUrl.'<br>';
+            //$paramArr = array();
+            //$managerUrl = $userTenantUtil->routerGenerateWrapper(
+            //    'employees_interface_manager',
+            //    $paramArr,
+            //    $replaceContext=true
+            //);
+            //echo '2! $managerUrl='.$managerUrl.'<br>';
 
-            $managerUrl = $userTenantUtil->routerGenerateExternalChanelWrapper(
-                'employees_interface_manager',
-                array()
-            );
-            echo '3! $managerUrl='.$managerUrl.'<br>';
+            //$managerUrl = $userTenantUtil->routerGenerateExternalChanelWrapper(
+            //    'employees_interface_manager',
+            //    array()
+            //);
+            //echo '3! $managerUrl='.$managerUrl.'<br>';
 
             //working combination:
             //host from liveSiteRootUrl site param (via getRequestContextRouter,
@@ -336,10 +336,10 @@ class FailedProjectTransferCronCommand extends Command {
             if( $urlConnectionChannel ) {
                 $managerUrl = $urlConnectionChannel . ':' . $managerUrl;
             }
-            echo '5! $managerUrl='.$managerUrl.'<br>';
+            //echo '5! $managerUrl='.$managerUrl.'<br>';
 
             //$managerUrl = str_replace("http://localhost/", "http://localhost/" . $tenantUrlBase . "/", $managerUrl);
-            exit('exit $managerUrl='.$managerUrl);
+            //exit('exit $managerUrl='.$managerUrl);
 
             $managerUrl = '<a href="' . $managerUrl . '">' . $managerUrl . '</a>';
 
