@@ -270,6 +270,17 @@ class FailedProjectTransferCronCommand extends Command {
 
             $output->writeln("Found $count failed project transfer(s) for specialty $specialtyStr; sending admin alert email.");
 
+            if( $this->container->hasParameter('tenant_base') ) {
+                $tenant_base = $this->container->getParameter('tenant_base');
+                if( $tenant_base ) {
+                    $res = "Tenant base url: " . $tenant_base;
+                    echo '$res='.$res.'<br>';
+                }
+            }
+
+            $url = $userUtil->getRealSchemeAndHttpHost($request);
+            echo '$url='.$url.'<br>';
+
             $router = $transresUtil->getRequestContextRouter();
             $managerUrl = $router->generate('employees_interface_manager', array(), UrlGeneratorInterface::ABSOLUTE_URL);
             echo '1 $managerUrl='.$managerUrl.'<br>';
