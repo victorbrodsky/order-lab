@@ -149,6 +149,7 @@ class FailedProjectTransferCronCommand extends Command {
         $transresUtil = $this->container->get('transres_util');
         $interfaceTransferUtil = $this->container->get('interface_transfer_utility');
         $emailUtil = $this->container->get('user_mailer_utility');
+        $userSecUtil = $this->container->get('user_security_utility');
 
         //Failed transfer = TransferData queue row explicitly marked 'Failed'
         //by the syncing process
@@ -255,6 +256,14 @@ class FailedProjectTransferCronCommand extends Command {
             $specialtyStr = $resData['specialty'];
             $projectToEmails = $resData['toEmails'];
             $projectSenderEmails = $resData['senderEmails'];
+
+            if( !$projectToEmails ) {
+                $projectToEmails = $projectSenderEmails;
+            }
+            if( !$projectToEmails ) {
+                $projectToEmails = $userSecUtil->getSiteSettingParameter('siteEmail');;
+            }
+            
             $projectListStr = implode("<br>", $resData['projects']);
             $count = count($resData['projects']);
 
