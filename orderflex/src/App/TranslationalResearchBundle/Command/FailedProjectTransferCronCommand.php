@@ -308,7 +308,7 @@ class FailedProjectTransferCronCommand extends Command {
             $emailSubject = "$count CTP $specialtyStr project(s) have been received by $sourceServer but not retrieved via syncing";
 
             $emailBody =
-                "$count TRP/CTP $specialtyStr project(s) have been received by $sourceServer but have not been marked as retrieved"
+                "$count $specialtyStr project(s) have been received by $sourceServer but have not been marked as retrieved"
                 . " by the syncing process that delivers them to the corresponding intranet server $destinationServer."
                 . "<br><br>To view the failed transfers please visit the Transfer Interface Manager:"
                 . "<br><br>$managerUrl"
