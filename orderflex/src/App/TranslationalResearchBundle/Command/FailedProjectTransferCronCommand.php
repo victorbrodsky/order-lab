@@ -316,6 +316,28 @@ class FailedProjectTransferCronCommand extends Command {
             $managerUrl = $router->generate('employees_interface_manager', array(), UrlGeneratorInterface::ABSOLUTE_URL);
             echo '4! $managerUrl='.$managerUrl.'<br>';
 
+            //working combination (route is restricted to schemes=['%connection_channel%']=http,
+            //so use NETWORK_PATH + urlConnectionChannel prefix like routerGenerateExternalChanelWrapper):
+            //host: liveSiteRootUrl site param; fallback - transfer source server name (view.online)
+            $router = $transresUtil->getRequestContextRouter();
+            $context = $router->getContext();
+            if( $context->getHost() === 'localhost' && $sourceServer && strpos($sourceServer,' ') === false ) {
+                $sourceHost = strpos($sourceServer,'://') !== false ? $sourceServer : 'http://'.$sourceServer;
+                $sourceHost = parse_url($sourceHost, PHP_URL_HOST);
+                if( $sourceHost ) {
+                    $context->setHost($sourceHost);
+                }
+            }
+            if( $tenantUrlBase ) {
+                $context->setBaseUrl('/'.trim($tenantUrlBase,'/'));
+            }
+            $managerUrl = $router->generate('employees_interface_manager', array(), UrlGeneratorInterface::NETWORK_PATH); // //host/c/wcm/pathology/directory/transfer-manager
+            $urlConnectionChannel = $userSecUtil->getSiteSettingParameter('urlConnectionChannel');
+            if( $urlConnectionChannel ) {
+                $managerUrl = $urlConnectionChannel . ':' . $managerUrl;
+            }
+            echo '5! $managerUrl='.$managerUrl.'<br>';
+
             //$managerUrl = str_replace("http://localhost/", "http://localhost/" . $tenantUrlBase . "/", $managerUrl);
             exit('exit $managerUrl='.$managerUrl);
 
