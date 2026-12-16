@@ -153,7 +153,8 @@ class FailedProjectTransferCronCommand extends Command {
         $userUtil = $this->container->get('user_utility');
         $userTenantUtil = $this->container->get('user_tenant_utility');
 
-        $test = true;
+        $test = false;
+        //$test = true;
         //Failed transfer = TransferData queue row explicitly marked 'Failed'
         //by the syncing process
         if( $test ) {
