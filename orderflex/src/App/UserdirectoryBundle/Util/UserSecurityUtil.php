@@ -3439,10 +3439,12 @@ class UserSecurityUtil {
     public function getRequestContextRouter() {
         $environment = $this->getSiteSettingParameter('environment');
         if( $environment != 'live' ) {
+            exit('not live');
             return $this->container->get('router');
         }
         $request = $this->container->get('request_stack')->getCurrentRequest();
         if( !$request ) {
+            echo '$request is null';
             $userSecUtil = $this->container->get('user_security_utility');
             $liveSiteRootUrl = $userSecUtil->getSiteSettingParameter('liveSiteRootUrl');    //http://c.med.cornell.edu/order/
             $liveSiteRootUrl = trim((string)$liveSiteRootUrl);
@@ -3466,7 +3468,10 @@ class UserSecurityUtil {
             }
             //else: keep the default router context rather than crash when liveSiteRootUrl is not configured
             //$context->setBaseUrl('/order');
+        } else {
+            echo '$request exists';
         }
+        exit('getRequestContextRouter');
         return $this->container->get('router');
     }
 
