@@ -3437,13 +3437,13 @@ class UserSecurityUtil {
     //Configuring the Request Context per Command . Set it to liveSiteRootUrl instead of localhost
     // http://symfony.com/doc/current/cookbook/console/request_context.html
     public function getRequestContextRouter( $allEnv=false ) {
-        if( !$allEnv ) {
+        //if( !$allEnv ) {
             $environment = $this->getSiteSettingParameter('environment');
             if ($environment != 'live') {
                 //exit('not live. $environment=' . $environment);
                 return $this->container->get('router');
             }
-        }
+        //}
         $request = $this->container->get('request_stack')->getCurrentRequest();
         if( !$request ) {
             //echo '$request is null';
