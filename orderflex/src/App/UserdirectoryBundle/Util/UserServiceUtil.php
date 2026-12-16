@@ -5407,7 +5407,7 @@ tracepoint:sched:sched_process_exit
         $msg = "Testing cron job ";
 
         //Add url to the home page
-        $router = $userSecUtil->getRequestContextRouter();
+        $router = $userSecUtil->getRequestContextRouter(); //getRequestContextRouter
         $url = $router->generate(
             'employees_home',
             array(),
