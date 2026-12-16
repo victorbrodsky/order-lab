@@ -154,7 +154,7 @@ class FailedProjectTransferCronCommand extends Command {
         $userTenantUtil = $this->container->get('user_tenant_utility');
 
         $test = false;
-        //$test = true;
+        $test = true;
         //Failed transfer = TransferData queue row explicitly marked 'Failed'
         //by the syncing process
         if( $test ) {
@@ -238,7 +238,8 @@ class FailedProjectTransferCronCommand extends Command {
             $projectToEmailsStr = is_array($projectToEmails) ? implode(',', $projectToEmails) : (string)$projectToEmails;
             $projectSenderEmails = $transresUtil->getTransresSiteProjectParameter('fromEmail',$project);
 
-            $resStr = "Project $typeStr #$projectId (state=$state, submitted $timeStr $dateStr) is not retrieved by $destinationServer";
+            $resStr = "Project $typeStr #$projectId (state=$state, submitted $timeStr $dateStr) "
+                ."is not retrieved by $destinationServer";
             $output->writeln($resStr);
             $logger->warning("Failed project transfer: ".$resStr);
 
@@ -251,7 +252,10 @@ class FailedProjectTransferCronCommand extends Command {
                     'projects' => array()
                 );
             }
-            $groups[$groupKey]['projects'][] = $resStr;
+            $groups[$groupKey]['projects'][] = array(
+                'id' => $project->getId(),
+                'res' => $resStr
+            );
         }//foreach
 
         if( count($groups) == 0 ) {
@@ -272,7 +276,6 @@ class FailedProjectTransferCronCommand extends Command {
                 $projectToEmails = $userSecUtil->getSiteSettingParameter('siteEmail');;
             }
 
-            $projectListStr = implode("<br>", $resData['projects']);
             $count = count($resData['projects']);
 
             $output->writeln("Found $count failed project transfer(s) for specialty $specialtyStr; sending admin alert email.");
@@ -310,13 +313,31 @@ class FailedProjectTransferCronCommand extends Command {
 
             $managerUrl = '<a href="' . $managerUrl . '">' . $managerUrl . '</a>';
 
+            //per-project show links, e.g. https://view.med.cornell.edu/c/wcm/pathology/translational-research/project/show/4074
+            //generated with the same configured context (host, tenant baseUrl) and scheme as $managerUrl
+            $projectLines = array();
+            foreach( $resData['projects'] as $projectData ) {
+                $projectUrl = $router->generate(
+                    'translationalresearch_project_show',
+                    array('id' => $projectData['id']),
+                    UrlGeneratorInterface::NETWORK_PATH
+                );
+                if( $urlConnectionChannel ) {
+                    $projectUrl = $urlConnectionChannel . ':' . $projectUrl;
+                }
+                $projectLines[] = $projectData['res'] . ':<br> <a href="' . $projectUrl . '">' . $projectUrl . '</a><br>';
+            }
+            $projectListStr = implode("<br>", $projectLines);
+
             $emailSubject = "$count CTP $specialtyStr project(s) have been received by $sourceServer but not retrieved via syncing";
 
             $emailBody =
-                "$count $specialtyStr project(s) have been received by $sourceServer but have not been marked as retrieved"
+                "$count $specialtyStr project(s) $typeStr have been received by $sourceServer but have not been marked as retrieved"
                 . " by the syncing process that delivers them to the corresponding intranet server $destinationServer."
-                . "<br><br>To view the failed transfers please visit the Transfer Interface Manager:"
-                . "<br><br>$managerUrl"
+                . "These $specialtyStr project(s) $typeStr has not been marked as retrieved by the syncing process "
+                . "that delivers it to the corresponding intranet server $sourceServer"."."
+                //. "<br><br>To view the failed transfers please visit the Transfer Interface Manager:"
+                //. "<br>$managerUrl"
                 . "<br><br>$projectListStr";
 
             //                    $emails, $subject, $message, $ccs=null, $fromEmail=null
