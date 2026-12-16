@@ -3435,6 +3435,7 @@ class UserSecurityUtil {
 
 
     //Configuring the Request Context per Command . Set it to liveSiteRootUrl instead of localhost
+    //TODO: add new site settings parameter 'current server url' (i.e. https://view-test.med.cornell.edu/c/wcm/pathology) to use for cron job emails
     // http://symfony.com/doc/current/cookbook/console/request_context.html
     public function getRequestContextRouter( $allEnv=false ) {
         if( !$allEnv ) {
