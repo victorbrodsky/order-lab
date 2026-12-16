@@ -1965,6 +1965,7 @@ class FellAppUtil {
 
         $emailUtil = $this->container->get('user_mailer_utility');
         $emailUtil->sendEmail( $responsibleEmails, $populatedSubjectFellApp, $populatedBodyFellApp );
+        //return $responsibleEmails;
     }
 
     public function convertToHref($url, $urlName=null) {

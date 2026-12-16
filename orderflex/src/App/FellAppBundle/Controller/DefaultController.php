@@ -422,6 +422,28 @@ class DefaultController extends OrderAbstractController
 //        $userSecUtil = $this->container->get('user_security_utility');
 //        $emails = $userSecUtil->getUserEmailsByRole($this->getParameter('fellapp.sitename'), "Platform Administrator");
 //        dump($emails);
+
+//        $fellappUtil = $this->container->get('fellapp_util');
+//        $em = $this->getDoctrine()->getManager();
+//        $fellapps = $em->getRepository(FellowshipApplication::class)->findAll();
+//        $fellowshipApplication = null;
+//        foreach( $fellapps as $fellapp ) {
+//            if( $fellapp->getFellowshipSubspecialty() && $fellapp->getStartDate() && $fellapp->getCreatedate() ) {
+//                //if( $fellapp->getFellowshipSubspecialty() ) {
+//                $coordinatorEmails = $fellappUtil->getCoordinatorsOfFellAppEmails($fellapp);
+//                $directorEmails = $fellappUtil->getDirectorsOfFellAppEmails($fellapp);
+//                echo $fellapp->getId()." - ".$fellapp->getFellowshipSubspecialty().
+//                    ': $coordinatorEmails='.implode(',',$coordinatorEmails).
+//                    ', $directorEmails='.implode(',',$directorEmails).
+//                    "; \n";
+//                if( $coordinatorEmails || $directorEmails ) {
+//                    $fellowshipApplication = $fellapp;
+//                    break;
+//                }
+//            }
+//        }
+//        echo "fellowshipApplication=$fellowshipApplication <br>";
+
 //        exit('111');
 
         return array('sitename'=>$this->getParameter('fellapp.sitename'));

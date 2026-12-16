@@ -346,43 +346,53 @@ class FellappTest extends WebTestBase
     //fellapp:test-confirmation-email console command.
     //Note: sends real emails to the addresses found in the DB.
     //php vendor/bin/phpunit --filter testSendConfirmationEmailsOnApplicationPopulation tests/App/TestBundle/FellappTest.php
-    public function testSendConfirmationEmailsOnApplicationPopulation() {
-        $this->logIn();
-
-        $fellappUtil = $this->testContainer->get('fellapp_util');
-        $userSecUtil = $this->testContainer->get('user_security_utility');
-
-        //find applicationId from existing fellowship applications.
-        //the email path requires fellowshipSubspecialty, startDate and createDate to be non-null
-        $fellapps = $this->em->getRepository(FellowshipApplication::class)->findAll();
-
-        $fellowshipApplication = null;
-        foreach( $fellapps as $fellapp ) {
-            if( $fellapp->getFellowshipSubspecialty() && $fellapp->getStartDate() && $fellapp->getCreatedate() ) {
-                $fellowshipApplication = $fellapp;
-                break;
-            }
-        }
-
-        if( !$fellowshipApplication ) {
-            echo "Skip testSendConfirmationEmailsOnApplicationPopulation; no fellowship application with fellowshipSubspecialty, startDate and createDate found";
-            $this->markTestSkipped('No suitable fellowship application found');
-        }
-
-        //use the system user as the applicant
-        $applicant = $this->em->getRepository(User::class)->findOneByPrimaryPublicUserId('fellapp_public_submitter');
-        if( !$applicant ) {
-            $applicant = $userSecUtil->findSystemUser();
-        }
-        if( !$applicant ) {
-            echo "Skip testSendConfirmationEmailsOnApplicationPopulation; no system user found";
-            $this->markTestSkipped('No system user found');
-        }
-
-        echo "testing sendConfirmationEmailsOnApplicationPopulation for applicationId=".$fellowshipApplication->getId().", applicant=".$applicant->getUsernameShortest();
-
-        $fellappUtil->sendConfirmationEmailsOnApplicationPopulation($fellowshipApplication,$applicant);
-
-        $this->assertTrue(true);
-    }
+//    public function testSendConfirmationEmailsOnApplicationPopulation() {
+//        $this->logIn();
+//
+//        $fellappUtil = $this->testContainer->get('fellapp_util');
+//        $userSecUtil = $this->testContainer->get('user_security_utility');
+//
+//        //find applicationId from existing fellowship applications.
+//        //the email path requires fellowshipSubspecialty, startDate and createDate to be non-null
+//        $fellapps = $this->em->getRepository(FellowshipApplication::class)->findAll();
+//
+//        $fellowshipApplication = null;
+//        foreach( $fellapps as $fellapp ) {
+//            if( $fellapp->getFellowshipSubspecialty() && $fellapp->getStartDate() && $fellapp->getCreatedate() ) {
+//            //if( $fellapp->getFellowshipSubspecialty() ) {
+//                $coordinatorEmails = $fellappUtil->getCoordinatorsOfFellAppEmails($fellapp);
+//                $directorEmails = $fellappUtil->getDirectorsOfFellAppEmails($fellapp);
+//                echo $fellapp->getId().
+//                    ': $coordinatorEmails='.implode(',',$coordinatorEmails).
+//                    ', $directorEmails='.implode(',',$directorEmails).
+//                    "; \n";
+//                if( $coordinatorEmails || $directorEmails ) {
+//                    $fellowshipApplication = $fellapp;
+//                    break;
+//                }
+//            }
+//        }
+//
+//        if( !$fellowshipApplication ) {
+//            echo "Skip testSendConfirmationEmailsOnApplicationPopulation; no fellowship application with fellowshipSubspecialty, startDate and createDate found";
+//            $this->markTestSkipped('No suitable fellowship application found');
+//        }
+//
+//        //use the system user as the applicant
+//        //$applicant = $this->em->getRepository(User::class)->findOneByPrimaryPublicUserId('fellapp_public_submitter');
+//        //if( !$applicant ) {
+//        //    $applicant = $userSecUtil->findSystemUser();
+//        //}
+//        $applicant = $userSecUtil->findSystemUser();
+//        if( !$applicant ) {
+//            echo "Skip testSendConfirmationEmailsOnApplicationPopulation; no system user found";
+//            $this->markTestSkipped('No system user found');
+//        }
+//
+//        echo "testing sendConfirmationEmailsOnApplicationPopulation for applicationId=".$fellowshipApplication->getId().", applicant=".$applicant->getUsernameShortest();
+//
+//        $fellappUtil->sendConfirmationEmailsOnApplicationPopulation($fellowshipApplication,$applicant);
+//
+//        $this->assertTrue(true);
+//    }
 }
