@@ -50,7 +50,7 @@ use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 //        }
 //    },
 
-//Test specific ftest file: php bin/phpunit tests/App/TestBundle/TrpTest.php
+//Test specific test file: php bin/phpunit tests/App/TestBundle/TrpTest.php
 
 //To specify http channel run it as: HTTP=1 ./vendor/bin/phpunit -d memory_limit=-1 --stop-on-failure (dev)
 //To specify https channel (default) run it as: ./vendor/bin/phpunit (test,live)

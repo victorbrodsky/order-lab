@@ -5406,7 +5406,7 @@ tracepoint:sched:sched_process_exit
         $subject = "Testing cron job";
         $msg = "Testing cron job ";
 
-        //TODO: Add url to the home page
+        //Add url to the home page
         $router = $userSecUtil->getRequestContextRouter();
         $url = $router->generate(
             'employees_home',
@@ -5414,7 +5414,8 @@ tracepoint:sched:sched_process_exit
             UrlGeneratorInterface::ABSOLUTE_URL
         );
 
-        $msg = $msg . " Home page: " . $url;
+        $msg = $msg . " Home page: " .
+            '<a href="'.$url.'">'.$url.'</a>';
 
         $emailUtil->sendEmail($siteEmail,$subject,$msg);
 
