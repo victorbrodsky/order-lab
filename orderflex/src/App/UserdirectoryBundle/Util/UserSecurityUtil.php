@@ -3436,15 +3436,17 @@ class UserSecurityUtil {
 
     //Configuring the Request Context per Command . Set it to liveSiteRootUrl instead of localhost
     // http://symfony.com/doc/current/cookbook/console/request_context.html
-    public function getRequestContextRouter() {
-        $environment = $this->getSiteSettingParameter('environment');
-        if( $environment != 'live' ) {
-            exit('not live');
-            return $this->container->get('router');
+    public function getRequestContextRouter( $allEnv=false ) {
+        if( !$allEnv ) {
+            $environment = $this->getSiteSettingParameter('environment');
+            if ($environment != 'live') {
+                //exit('not live. $environment=' . $environment);
+                return $this->container->get('router');
+            }
         }
         $request = $this->container->get('request_stack')->getCurrentRequest();
         if( !$request ) {
-            echo '$request is null';
+            //echo '$request is null';
             $userSecUtil = $this->container->get('user_security_utility');
             $liveSiteRootUrl = $userSecUtil->getSiteSettingParameter('liveSiteRootUrl');    //http://c.med.cornell.edu/order/
             $liveSiteRootUrl = trim((string)$liveSiteRootUrl);
@@ -3469,9 +3471,9 @@ class UserSecurityUtil {
             //else: keep the default router context rather than crash when liveSiteRootUrl is not configured
             //$context->setBaseUrl('/order');
         } else {
-            echo '$request exists';
+            //echo '$request exists';
         }
-        exit('getRequestContextRouter');
+        //exit('getRequestContextRouter');
         return $this->container->get('router');
     }
 
