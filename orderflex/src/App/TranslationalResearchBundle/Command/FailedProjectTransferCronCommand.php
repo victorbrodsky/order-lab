@@ -91,16 +91,17 @@ class FailedProjectTransferCronCommand extends Command {
         foreach($candidates as $project) {
 
             //same transferable-state gate as sendSlavetoMasterTransfer:
-            //regular projects (irb_review) and INQUIRY projects (final_review)
-            $isInquiry = $project->getProjectSpecialtyStr() === 'INQUIRY';
+            //regular projects (irb_review) and INQUIRY/CTP projects (final_review)
+            $specialtyStr = $project->getProjectSpecialtyStr();
+            $isFinalReviewSpecialty = in_array($specialtyStr, array('INQUIRY','CTP','CTPMINIGRANT','CTPCONFERENCE'));
             $state = $project->getState();
-            if( !($state === 'irb_review' || ($isInquiry && $state === 'final_review')) ) {
+            if( !($state === 'irb_review' || ($isFinalReviewSpecialty && $state === 'final_review')) ) {
                 continue;
             }
 
             $failedProjects[] = $project;
 
-            $typeStr = $isInquiry ? 'inquiry' : 'request';
+            $typeStr = $specialtyStr === 'INQUIRY' ? 'inquiry' : 'request';
             $projectId = $project->getOid() ? $project->getOid() : $project->getId();
 
             $createDate = $project->getCreateDate();

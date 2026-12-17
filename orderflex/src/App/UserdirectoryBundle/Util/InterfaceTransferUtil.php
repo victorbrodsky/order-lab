@@ -3153,11 +3153,14 @@ class InterfaceTransferUtil {
             }
 
             //Only newly submitted projects may be sent: regular (irb_review)
-            // and INQUIRY specialty projects (final_review)
+            // and INQUIRY/CTP specialty projects (final_review)
             if( $className == 'App\TranslationalResearchBundle\Entity\Project' ) {
                 $state = $transferableEntity->getState();
-                $isInquiry = $transferableEntity->getProjectSpecialtyStr() === 'INQUIRY';
-                if( !($state === 'irb_review' || ($isInquiry && $state === 'final_review')) ) {
+                $isFinalReviewSpecialty = in_array(
+                    $transferableEntity->getProjectSpecialtyStr(),
+                    array('INQUIRY','CTP','CTPMINIGRANT','CTPCONFERENCE')
+                );
+                if( !($state === 'irb_review' || ($isFinalReviewSpecialty && $state === 'final_review')) ) {
                     $logger->notice('sendSlavetoMasterTransfer: Project id='.$localId.' state='.$state.' is not transferable - skipping');
                     continue;
                 }

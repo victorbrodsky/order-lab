@@ -225,17 +225,21 @@ class DoctrineListener {
             //exit('setTransferable, ID='.$entity->getId());
             $logger->notice('setTransferable, Project ID='.$entity->getId());
 
-            //if not 'irb_review' or 'final_review' for inquiry
+            //if not 'irb_review' or 'final_review' for inquiry/CTP projects
+            // (INQUIRY and CTP* projects skip IRB review and submit directly to final_review)
             $state = $entity->getState();
-            $isInquiry = $entity->getProjectSpecialtyStr() === 'INQUIRY';
+            $isFinalReviewSpecialty = in_array(
+                $entity->getProjectSpecialtyStr(),
+                array('INQUIRY','CTP','CTPMINIGRANT','CTPCONFERENCE')
+            );
             $isTransferable =
                 $state === 'irb_review' ||
-                ($isInquiry && $state === 'final_review');
+                ($isFinalReviewSpecialty && $state === 'final_review');
 
             if (!$isTransferable) {
                 $logger->notice(
                     'setTransferable: Project must be in IRB review state,'.
-                    ' or an Inquiry project must be in final review state.'
+                    ' or an Inquiry/CTP project must be in final review state.'
                 );
 
                 return false;

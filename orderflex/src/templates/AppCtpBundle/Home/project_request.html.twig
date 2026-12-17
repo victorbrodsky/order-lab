@@ -137,7 +137,18 @@
     <main class="mx-auto max-w-5xl px-4 py-8 space-y-6">
         <h1 class="text-xl font-semibold">New Project Request</h1>
         <p class="text-sm text-gray-600">Choose request type and complete the relevant form below. This internal page includes CTP mini-grants, WCM investigator projects, and conference (USCAP, AMP, AANP, etc.) requests.</p>
-        
+
+        {% if validationErrors is defined and validationErrors|length > 0 %}
+            <div class="rounded-lg border border-gray-200 bg-yellow-50 p-4 text-sm text-red-600">
+                <p class="font-semibold">Please complete the required fields:</p>
+                <ul class="mt-2" style="list-style: disc; padding-left: 1.25rem;">
+                    {% for validationError in validationErrors %}
+                        <li>{{ validationError }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
         <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
             <div class="mb-4 rounded-lg border border-yellow-300/60 bg-yellow-50 px-3 py-2 text-sm text-yellow-900">
                 <strong>*Indicates required field</strong>
@@ -149,18 +160,20 @@
                     <p class="text-xs text-gray-500">Select the type of project request.</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                    <button type="button" class="btn active" onclick="selectRequestType(this, 'wcm')">WCM Investigator Project Request</button>
-                    <button type="button" class="btn btn-secondary" onclick="selectRequestType(this, 'ctp')">CTP Mini-Grant Application</button>
-                    <button type="button" class="btn btn-secondary" onclick="selectRequestType(this, 'conference')">Conference Project Request (USCAP / AMP / AANP)</button>
+                    <button type="button" class="btn active" data-request-type="wcm" onclick="selectRequestType(this, 'wcm')">WCM Investigator Project Request</button>
+                    <button type="button" class="btn btn-secondary" data-request-type="minigrant" onclick="selectRequestType(this, 'ctp')">CTP Mini-Grant Application</button>
+                    <button type="button" class="btn btn-secondary" data-request-type="conference" onclick="selectRequestType(this, 'conference')">Conference Project Request (USCAP / AMP / AANP)</button>
                 </div>
             </div>
-            
+
             <!-- WCM Investigator Project Request Form -->
-            <form class="grid gap-5 mt-4" id="wcm-form" style="display: block;">
+            <form class="grid gap-5 mt-4" id="wcm-form" style="display: block;" method="post" action="{{ path('ctp_project_request') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('ctp_project_request_submit') }}">
+                <input type="hidden" name="requestType" value="wcm">
                 <section class="grid gap-3 md:w-1/2">
                     <div class="grid gap-1">
                         <label class="text-sm text-gray-700">Date <span class="text-red-600">*</span></label>
-                        <input type="date" class="form-input" value=""/>
+                        <input type="date" name="requestDate" required class="form-input" value="{{ app.request.request.get('requestDate')|default('') }}"/>
                     </div>
                 </section>
 
@@ -170,37 +183,37 @@
                 <section class="grid gap-3 md:grid-cols-2">
                     <div class="grid gap-1 md:col-span-2">
                         <label class="text-sm text-gray-700">Project Title <span class="text-red-600">*</span></label>
-                        <input class="form-input" placeholder="e.g., Glioblastoma Tissue Microarray Development" value=""/>
+                        <input name="projectTitle" required class="form-input" placeholder="e.g., Glioblastoma Tissue Microarray Development" value="{{ app.request.request.get('projectTitle')|default('') }}"/>
                     </div>
-                    
+
                     <div class="grid gap-1">
                         <label class="text-sm text-gray-700">Principal Investigator <span class="text-red-600">*</span></label>
-                        <input class="form-input" placeholder="PI name" value=""/>
+                        <input name="principalInvestigator" required class="form-input" placeholder="PI name" value="{{ app.request.request.get('principalInvestigator')|default('') }}"/>
                     </div>
-                    
+
                     <div class="grid gap-1">
                         <label class="text-sm text-gray-700">Department <span class="text-red-600">*</span></label>
-                        <input class="form-input" placeholder="e.g. Medicine" value=""/>
+                        <input name="department" required class="form-input" placeholder="e.g. Medicine" value="{{ app.request.request.get('department')|default('') }}"/>
                     </div>
-                    
+
                     <div class="grid gap-1">
                         <label class="text-sm text-gray-700">Phone</label>
-                        <input class="form-input" placeholder="(###) ###-####" value=""/>
+                        <input name="phone" class="form-input" placeholder="(###) ###-####" value="{{ app.request.request.get('phone')|default('') }}"/>
                     </div>
-                    
+
                     <div class="grid gap-1">
                         <label class="text-sm text-gray-700">Institution <span class="text-red-600">*</span></label>
-                        <input class="form-input" placeholder="e.g. Weill Cornell Medicine" value=""/>
+                        <input name="institution" required class="form-input" placeholder="e.g. Weill Cornell Medicine" value="{{ app.request.request.get('institution')|default('') }}"/>
                     </div>
-                    
+
                     <div class="grid gap-1 md:col-span-2">
                         <label class="text-sm text-gray-700">Contact Name <span class="text-red-600">*</span></label>
-                        <input class="form-input" placeholder="e.g. Jane Doe" value=""/>
+                        <input name="contactName" required class="form-input" placeholder="e.g. Jane Doe" value="{{ app.request.request.get('contactName')|default('') }}"/>
                     </div>
-                    
+
                     <div class="grid gap-1 md:col-span-2">
                         <label class="text-sm text-gray-700">Contact Email Address <span class="text-red-600">*</span></label>
-                        <input type="email" class="form-input" placeholder="e.g. you@med.cornell.edu" value=""/>
+                        <input type="email" name="contactEmail" required class="form-input" placeholder="e.g. you@med.cornell.edu" value="{{ app.request.request.get('contactEmail')|default('') }}"/>
                     </div>
                 </section>
 
@@ -214,7 +227,7 @@
                         <span class="char-counter" id="background-counter">(0/500)</span>
                         <span class="text-red-600"> *</span>
                     </label>
-                    <textarea rows="6" class="form-textarea" id="background-textarea" maxlength="2500" onkeyup="updateCharCount('background-textarea', 'background-counter', 500)"></textarea>
+                    <textarea name="background" required rows="6" class="form-textarea" id="background-textarea" maxlength="2500" onkeyup="updateCharCount('background-textarea', 'background-counter', 500)">{{ app.request.request.get('background')|default('') }}</textarea>
                 </section>
 
                 <br>
@@ -225,77 +238,83 @@
                             <span class="char-counter" id="experimental-counter">(0/500)</span>
                             <span class="text-red-600"> *</span>
                         </label>
-                        <textarea rows="6" class="form-textarea" id="experimental-textarea" maxlength="2500" onkeyup="updateCharCount('experimental-textarea', 'experimental-counter', 500)"></textarea>
+                        <textarea name="experimentalPlanSummary" required rows="6" class="form-textarea" id="experimental-textarea" maxlength="2500" onkeyup="updateCharCount('experimental-textarea', 'experimental-counter', 500)">{{ app.request.request.get('experimentalPlanSummary')|default('') }}</textarea>
                     </div>
-                    
+
                     <div class="grid gap-2">
                         <label class="text-sm text-gray-700">
                             Funding Source (max 100 words)
                             <span class="char-counter" id="funding-counter">(0/100)</span>
                             <span class="text-red-600"> *</span>
                         </label>
-                        <textarea rows="4" class="form-textarea" id="funding-textarea" maxlength="500" onkeyup="updateCharCount('funding-textarea', 'funding-counter', 100)"></textarea>
+                        <textarea name="fundingSource" required rows="4" class="form-textarea" id="funding-textarea" maxlength="500" onkeyup="updateCharCount('funding-textarea', 'funding-counter', 100)">{{ app.request.request.get('fundingSource')|default('') }}</textarea>
                     </div>
                 </section>
-                
+
+                {% if captchaSiteKey is defined and captchaSiteKey %}
+                    <div class="g-recaptcha" data-sitekey="{{ captchaSiteKey }}" style="display: inline-block;"></div>
+                {% endif %}
+
                 <div class="flex items-center gap-3 mt-6">
                     <button type="submit" class="rounded-xl px-4 py-2 text-white transition bg-[#b31b1b] hover:bg-[#a01515]">Submit</button>
                 </div>
             </form>
             
             <!-- CTP Mini-Grant Application Form -->
-            <form class="grid gap-5 mt-4" id="ctp-form" style="display: none;">
+            <form class="grid gap-5 mt-4" id="ctp-form" style="display: none;" method="post" action="{{ path('ctp_project_request') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('ctp_project_request_submit') }}">
+                <input type="hidden" name="requestType" value="minigrant">
                 <section class="grid gap-3 md:w-1/2">
                     <div class="grid gap-1">
                         <label class="text-sm text-gray-700">Date <span class="text-red-600">*</span></label>
-                        <input type="date" class="form-input" value=""/>
+                        <input type="date" name="requestDate" required class="form-input" value="{{ app.request.request.get('requestDate')|default('') }}"/>
                     </div>
                 </section>
 
                 <br>
                 <hr class="border-gray-200"/>
-                
+
                 <section class="grid gap-3 md:grid-cols-2">
                     <div class="grid gap-1 md:col-span-2">
                         <label class="text-sm text-gray-700">Project Title <span class="text-red-600">*</span></label>
-                        <input class="form-input" placeholder="e.g., Glioblastoma Tissue Microarray Development" value=""/>
+                        <input name="projectTitle" required class="form-input" placeholder="e.g., Glioblastoma Tissue Microarray Development" value="{{ app.request.request.get('projectTitle')|default('') }}"/>
                     </div>
-                    
+
                     <div class="grid gap-1">
                         <label class="text-sm text-gray-700">Principal Investigator <span class="text-red-600">*</span></label>
-                        <input class="form-input" placeholder="PI name" value=""/>
+                        <input name="principalInvestigator" required class="form-input" placeholder="PI name" value="{{ app.request.request.get('principalInvestigator')|default('') }}"/>
                     </div>
-                    
+
                     <div class="grid gap-1">
                         <label class="text-sm text-gray-700">Department <span class="text-red-600">*</span></label>
-                        <input class="form-input" placeholder="e.g. Medicine" value=""/>
+                        <input name="department" required class="form-input" placeholder="e.g. Medicine" value="{{ app.request.request.get('department')|default('') }}"/>
                     </div>
-                    
+
                     <div class="grid gap-1">
                         <label class="text-sm text-gray-700">Phone</label>
-                        <input class="form-input" placeholder="(###) ###-####" value=""/>
+                        <input name="phone" class="form-input" placeholder="(###) ###-####" value="{{ app.request.request.get('phone')|default('') }}"/>
                     </div>
-                    
+
                     <div class="grid gap-1">
                         <label class="text-sm text-gray-700">Institution <span class="text-red-600">*</span></label>
-                        <input class="form-input" placeholder="e.g. Weill Cornell Medicine" value=""/>
+                        <input name="institution" required class="form-input" placeholder="e.g. Weill Cornell Medicine" value="{{ app.request.request.get('institution')|default('') }}"/>
                     </div>
-                    
+
                     <div class="grid gap-1 md:col-span-2">
                         <label class="text-sm text-gray-700">Contact Name <span class="text-red-600">*</span></label>
-                        <input class="form-input" placeholder="e.g. Jane Doe" value=""/>
+                        <input name="contactName" required class="form-input" placeholder="e.g. Jane Doe" value="{{ app.request.request.get('contactName')|default('') }}"/>
                     </div>
-                    
+
                     <div class="grid gap-1 md:col-span-2">
                         <label class="text-sm text-gray-700">Contact Email Address <span class="text-red-600">*</span></label>
-                        <input type="email" class="form-input" placeholder="e.g. you@med.cornell.edu" value=""/>
+                        <input type="email" name="contactEmail" required class="form-input" placeholder="e.g. you@med.cornell.edu" value="{{ app.request.request.get('contactEmail')|default('') }}"/>
                     </div>
                 </section>
 
                 <br>
                 <hr class="border-gray-200"/>
                 <br>
-                
+
                 <section class="grid gap-4">
                     <div class="grid gap-2">
                         <label class="text-sm text-gray-700">
@@ -303,173 +322,179 @@
                             <span class="char-counter" id="ctp-background-counter">(0/500)</span>
                             <span class="text-red-600"> *</span>
                         </label>
-                        <textarea rows="6" class="form-textarea" id="ctp-background-textarea" maxlength="2500" onkeyup="updateCharCount('ctp-background-textarea', 'ctp-background-counter', 500)"></textarea>
+                        <textarea name="background" required rows="6" class="form-textarea" id="ctp-background-textarea" maxlength="2500" onkeyup="updateCharCount('ctp-background-textarea', 'ctp-background-counter', 500)">{{ app.request.request.get('background')|default('') }}</textarea>
                     </div>
-                    
+
                     <div class="grid gap-2">
                         <label class="text-sm text-gray-700">
                             Hypothesis & Goals (max 250 words)
                             <span class="char-counter" id="ctp-hypothesis-counter">(0/250)</span>
                             <span class="text-red-600"> *</span>
                         </label>
-                        <textarea rows="6" class="form-textarea" id="ctp-hypothesis-textarea" maxlength="1250" onkeyup="updateCharCount('ctp-hypothesis-textarea', 'ctp-hypothesis-counter', 250)"></textarea>
+                        <textarea name="hypothesisGoals" required rows="6" class="form-textarea" id="ctp-hypothesis-textarea" maxlength="1250" onkeyup="updateCharCount('ctp-hypothesis-textarea', 'ctp-hypothesis-counter', 250)">{{ app.request.request.get('hypothesisGoals')|default('') }}</textarea>
                     </div>
-                    
+
                     <div class="grid gap-2">
                         <label class="text-sm text-gray-700">
                             Innovation (max 250 words)
                             <span class="char-counter" id="ctp-innovation-counter">(0/250)</span>
                             <span class="text-red-600"> *</span>
                         </label>
-                        <textarea rows="6" class="form-textarea" id="ctp-innovation-textarea" maxlength="1250" onkeyup="updateCharCount('ctp-innovation-textarea', 'ctp-innovation-counter', 250)"></textarea>
+                        <textarea name="innovation" required rows="6" class="form-textarea" id="ctp-innovation-textarea" maxlength="1250" onkeyup="updateCharCount('ctp-innovation-textarea', 'ctp-innovation-counter', 250)">{{ app.request.request.get('innovation')|default('') }}</textarea>
                     </div>
-                    
+
                     <div class="grid gap-2">
                         <label class="text-sm text-gray-700">
                             Clinical Relevance and Impact (max 150 words)
                             <span class="char-counter" id="ctp-clinical-counter">(0/150)</span>
                             <span class="text-red-600"> *</span>
                         </label>
-                        <textarea rows="4" class="form-textarea" id="ctp-clinical-textarea" maxlength="750" onkeyup="updateCharCount('ctp-clinical-textarea', 'ctp-clinical-counter', 150)"></textarea>
+                        <textarea name="clinicalRelevance" required rows="4" class="form-textarea" id="ctp-clinical-textarea" maxlength="750" onkeyup="updateCharCount('ctp-clinical-textarea', 'ctp-clinical-counter', 150)">{{ app.request.request.get('clinicalRelevance')|default('') }}</textarea>
                     </div>
-                    
+
                     <div class="grid gap-2">
                         <label class="text-sm text-gray-700">
                             Work to Date & Preliminary Data (max 250 words)
                             <span class="char-counter" id="ctp-work-counter">(0/250)</span>
                             <span class="text-red-600"> *</span>
                         </label>
-                        <textarea rows="6" class="form-textarea" id="ctp-work-textarea" maxlength="1250" onkeyup="updateCharCount('ctp-work-textarea', 'ctp-work-counter', 250)"></textarea>
+                        <textarea name="workToDate" required rows="6" class="form-textarea" id="ctp-work-textarea" maxlength="1250" onkeyup="updateCharCount('ctp-work-textarea', 'ctp-work-counter', 250)">{{ app.request.request.get('workToDate')|default('') }}</textarea>
                     </div>
-                    
+
                     <div class="grid gap-2">
                         <label class="text-sm text-gray-700">
                             Experimental Plan — Biostatistics (max 500 words)
                             <span class="char-counter" id="ctp-experimental-counter">(0/500)</span>
                             <span class="text-red-600"> *</span>
                         </label>
-                        <textarea rows="6" class="form-textarea" id="ctp-experimental-textarea" maxlength="2500" onkeyup="updateCharCount('ctp-experimental-textarea', 'ctp-experimental-counter', 500)"></textarea>
+                        <textarea name="experimentalPlanBiostatistics" required rows="6" class="form-textarea" id="ctp-experimental-textarea" maxlength="2500" onkeyup="updateCharCount('ctp-experimental-textarea', 'ctp-experimental-counter', 500)">{{ app.request.request.get('experimentalPlanBiostatistics')|default('') }}</textarea>
                     </div>
-                    
+
                     <div class="grid gap-2">
                         <label class="text-sm text-gray-700">
                             Pitfalls & Alternatives (max 100 words)
                             <span class="char-counter" id="ctp-pitfalls-counter">(0/100)</span>
                             <span class="text-red-600"> *</span>
                         </label>
-                        <textarea rows="4" class="form-textarea" id="ctp-pitfalls-textarea" maxlength="500" onkeyup="updateCharCount('ctp-pitfalls-textarea', 'ctp-pitfalls-counter', 100)"></textarea>
+                        <textarea name="pitfalls" required rows="4" class="form-textarea" id="ctp-pitfalls-textarea" maxlength="500" onkeyup="updateCharCount('ctp-pitfalls-textarea', 'ctp-pitfalls-counter', 100)">{{ app.request.request.get('pitfalls')|default('') }}</textarea>
                     </div>
-                    
+
                     <div class="grid gap-2">
                         <label class="text-sm text-gray-700">
                             Timeline & Milestones (max 100 words)
                             <span class="char-counter" id="ctp-timeline-counter">(0/100)</span>
                             <span class="text-red-600"> *</span>
                         </label>
-                        <textarea rows="4" class="form-textarea" id="ctp-timeline-textarea" maxlength="500" onkeyup="updateCharCount('ctp-timeline-textarea', 'ctp-timeline-counter', 100)"></textarea>
+                        <textarea name="timeline" required rows="4" class="form-textarea" id="ctp-timeline-textarea" maxlength="500" onkeyup="updateCharCount('ctp-timeline-textarea', 'ctp-timeline-counter', 100)">{{ app.request.request.get('timeline')|default('') }}</textarea>
                     </div>
-                    
+
                     <div class="grid gap-2">
                         <label class="text-sm text-gray-700">
                             Scope and Future Plans (max 100 words)
                             <span class="char-counter" id="ctp-scope-counter">(0/100)</span>
                             <span class="text-red-600"> *</span>
                         </label>
-                        <textarea rows="4" class="form-textarea" id="ctp-scope-textarea" maxlength="500" onkeyup="updateCharCount('ctp-scope-textarea', 'ctp-scope-counter', 100)"></textarea>
+                        <textarea name="scope" required rows="4" class="form-textarea" id="ctp-scope-textarea" maxlength="500" onkeyup="updateCharCount('ctp-scope-textarea', 'ctp-scope-counter', 100)">{{ app.request.request.get('scope')|default('') }}</textarea>
                     </div>
                 </section>
-                
+
                 <hr class="border-gray-200"/>
-                
+
                 <section class="grid gap-3 md:grid-cols-2">
                     <div class="grid gap-1 md:col-span-2">
                         <label class="text-sm text-gray-700">Personnel <span class="text-red-600">*</span></label>
-                        <textarea rows="4" class="form-textarea" placeholder="List personnel involved"></textarea>
+                        <textarea name="personnel" required rows="4" class="form-textarea" placeholder="List personnel involved">{{ app.request.request.get('personnel')|default('') }}</textarea>
                     </div>
-                    
+
                     <div class="grid gap-1 md:col-span-2">
                         <label class="text-sm text-gray-700">Budget <span class="text-red-600">*</span></label>
-                        <textarea rows="4" class="form-textarea" placeholder="$"></textarea>
+                        <textarea name="budget" required rows="4" class="form-textarea" placeholder="$">{{ app.request.request.get('budget')|default('') }}</textarea>
                     </div>
-                    
+
                     <div class="grid gap-1 md:col-span-2">
                         <label class="text-sm text-gray-700">IRB and Regulatory Information <span class="text-red-600">*</span></label>
-                        <textarea rows="4" class="form-textarea" placeholder="IRB approval status and regulatory details"></textarea>
+                        <textarea name="irbInfo" required rows="4" class="form-textarea" placeholder="IRB approval status and regulatory details">{{ app.request.request.get('irbInfo')|default('') }}</textarea>
                     </div>
-                    
+
                     <div class="grid gap-1 md:col-span-2">
                         <label class="text-sm text-gray-700">References <span class="text-red-600">*</span></label>
-                        <textarea rows="4" class="form-textarea" placeholder="Key references"></textarea>
+                        <textarea name="references" required rows="4" class="form-textarea" placeholder="Key references">{{ app.request.request.get('references')|default('') }}</textarea>
                     </div>
                 </section>
-                
+
+                {% if captchaSiteKey is defined and captchaSiteKey %}
+                    <div class="g-recaptcha" data-sitekey="{{ captchaSiteKey }}" style="display: inline-block;"></div>
+                {% endif %}
+
                 <div class="flex items-center gap-3 mt-6">
                     <button type="submit" class="rounded-xl px-4 py-2 text-white transition bg-[#b31b1b] hover:bg-[#a01515]">Submit Application</button>
                 </div>
             </form>
             
             <!-- Conference Project Request Form -->
-            <form class="grid gap-5 mt-4" id="conference-form" style="display: none;">
+            <form class="grid gap-5 mt-4" id="conference-form" style="display: none;" method="post" action="{{ path('ctp_project_request') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('ctp_project_request_submit') }}">
+                <input type="hidden" name="requestType" value="conference">
                 <section class="grid gap-3 md:w-1/2">
                     <div class="grid gap-1">
                         <label class="text-sm text-gray-700">Date <span class="text-red-600">*</span></label>
-                        <input type="date" class="form-input" value=""/>
+                        <input type="date" name="requestDate" required class="form-input" value="{{ app.request.request.get('requestDate')|default('') }}"/>
                     </div>
                 </section>
 
                 <br>
                 <hr class="border-gray-200"/>
-                
+
                 <section class="grid gap-3 md:grid-cols-2">
                     <div class="grid gap-1 md:col-span-2">
                         <label class="text-sm text-gray-700">Project Title <span class="text-red-600">*</span></label>
-                        <input class="form-input" placeholder="e.g., Glioblastoma Tissue Microarray Development" value=""/>
+                        <input name="projectTitle" required class="form-input" placeholder="e.g., Glioblastoma Tissue Microarray Development" value="{{ app.request.request.get('projectTitle')|default('') }}"/>
                     </div>
-                    
+
                     <div class="grid gap-1">
                         <label class="text-sm text-gray-700">Principal Investigator <span class="text-red-600">*</span></label>
-                        <input class="form-input" placeholder="PI name" value=""/>
+                        <input name="principalInvestigator" required class="form-input" placeholder="PI name" value="{{ app.request.request.get('principalInvestigator')|default('') }}"/>
                     </div>
-                    
+
                     <div class="grid gap-1">
                         <label class="text-sm text-gray-700">Department <span class="text-red-600">*</span></label>
-                        <input class="form-input" placeholder="e.g. Medicine" value=""/>
+                        <input name="department" required class="form-input" placeholder="e.g. Medicine" value="{{ app.request.request.get('department')|default('') }}"/>
                     </div>
-                    
+
                     <div class="grid gap-1">
                         <label class="text-sm text-gray-700">Phone</label>
-                        <input class="form-input" placeholder="(###) ###-####" value=""/>
+                        <input name="phone" class="form-input" placeholder="(###) ###-####" value="{{ app.request.request.get('phone')|default('') }}"/>
                     </div>
-                    
+
                     <div class="grid gap-1">
                         <label class="text-sm text-gray-700">Institution <span class="text-red-600">*</span></label>
-                        <input class="form-input" placeholder="e.g. Weill Cornell Medicine" value=""/>
+                        <input name="institution" required class="form-input" placeholder="e.g. Weill Cornell Medicine" value="{{ app.request.request.get('institution')|default('') }}"/>
                     </div>
-                    
+
                     <div class="grid gap-1 md:col-span-2">
                         <label class="text-sm text-gray-700">Contact Name <span class="text-red-600">*</span></label>
-                        <input class="form-input" placeholder="e.g. Jane Doe" value=""/>
+                        <input name="contactName" required class="form-input" placeholder="e.g. Jane Doe" value="{{ app.request.request.get('contactName')|default('') }}"/>
                     </div>
-                    
+
                     <div class="grid gap-1 md:col-span-2">
                         <label class="text-sm text-gray-700">Contact Email Address <span class="text-red-600">*</span></label>
-                        <input type="email" class="form-input" placeholder="e.g. you@med.cornell.edu" value=""/>
+                        <input type="email" name="contactEmail" required class="form-input" placeholder="e.g. you@med.cornell.edu" value="{{ app.request.request.get('contactEmail')|default('') }}"/>
                     </div>
                 </section>
 
                 <br>
                 <hr class="border-gray-200"/>
                 <br>
-                
+
                 <section class="grid gap-2">
                     <label class="text-sm text-gray-700">
                         Background & Introduction (max 500 words)
                         <span class="char-counter" id="conference-background-counter">(0/500)</span>
                         <span class="text-red-600"> *</span>
                     </label>
-                    <textarea rows="6" class="form-textarea" id="conference-background-textarea" maxlength="2500" onkeyup="updateCharCount('conference-background-textarea', 'conference-background-counter', 500)"></textarea>
+                    <textarea name="background" required rows="6" class="form-textarea" id="conference-background-textarea" maxlength="2500" onkeyup="updateCharCount('conference-background-textarea', 'conference-background-counter', 500)">{{ app.request.request.get('background')|default('') }}</textarea>
                 </section>
-                
+
                 <section class="grid gap-4">
                     <div class="grid gap-2">
                         <label class="text-sm text-gray-700">
@@ -477,18 +502,22 @@
                             <span class="char-counter" id="conference-experimental-counter">(0/500)</span>
                             <span class="text-red-600"> *</span>
                         </label>
-                        <textarea rows="6" class="form-textarea" id="conference-experimental-textarea" maxlength="2500" onkeyup="updateCharCount('conference-experimental-textarea', 'conference-experimental-counter', 500)"></textarea>
+                        <textarea name="experimentalPlanSummary" required rows="6" class="form-textarea" id="conference-experimental-textarea" maxlength="2500" onkeyup="updateCharCount('conference-experimental-textarea', 'conference-experimental-counter', 500)">{{ app.request.request.get('experimentalPlanSummary')|default('') }}</textarea>
                     </div>
-                    
+
                     <div class="grid gap-2">
                         <label class="text-sm text-gray-700">
                             Funding Source (max 100 words)
                             <span class="char-counter" id="conference-funding-counter">(0/100)</span>
                             <span class="text-red-600"> *</span>
                         </label>
-                        <textarea rows="4" class="form-textarea" id="conference-funding-textarea" maxlength="500" onkeyup="updateCharCount('conference-funding-textarea', 'conference-funding-counter', 100)"></textarea>
+                        <textarea name="fundingSource" required rows="4" class="form-textarea" id="conference-funding-textarea" maxlength="500" onkeyup="updateCharCount('conference-funding-textarea', 'conference-funding-counter', 100)">{{ app.request.request.get('fundingSource')|default('') }}</textarea>
                     </div>
                 </section>
+
+                {% if captchaSiteKey is defined and captchaSiteKey %}
+                    <div class="g-recaptcha" data-sitekey="{{ captchaSiteKey }}" style="display: inline-block;"></div>
+                {% endif %}
 
                 <div class="flex items-center gap-3 mt-6">
                     <button type="submit" class="rounded-xl px-4 py-2 text-white transition bg-[#b31b1b] hover:bg-[#a01515]">Submit</button>
@@ -540,70 +569,19 @@ function updateCharCount(textareaId, counterId, maxWords) {
     }
 }
 
-// Handle form submissions
-document.getElementById('wcm-form').addEventListener('submit', function(e) {
-    e.preventDefault();
-    validateAndSubmitForm(this, 'WCM Investigator Project Request');
-});
-
-document.getElementById('ctp-form').addEventListener('submit', function(e) {
-    e.preventDefault();
-    validateAndSubmitForm(this, 'CTP Mini-Grant Application');
-});
-
-document.getElementById('conference-form').addEventListener('submit', function(e) {
-    e.preventDefault();
-    validateAndSubmitForm(this, 'Conference Project Request');
-});
-
-function validateAndSubmitForm(form, formType) {
-    // Validate required fields
-    const requiredFields = form.querySelectorAll('input[required], textarea[required], select[required]');
-    let isValid = true;
-    
-    requiredFields.forEach(field => {
-        if (!field.value.trim()) {
-            isValid = false;
-            field.style.borderColor = '#dc2626';
-        } else {
-            field.style.borderColor = '';
-        }
-    });
-    
-    // Check for required fields that don't have required attribute but are marked with *
-    const markedRequired = form.querySelectorAll('span.text-red-600');
-    markedRequired.forEach(span => {
-        const label = span.parentElement;
-        const input = form.querySelector(`#${label.getAttribute('for')}`) || 
-                     form.querySelector(`[placeholder="${label.textContent.replace('*', '').trim()}"]`) ||
-                     label.nextElementSibling;
-        if (input && !input.value.trim()) {
-            isValid = false;
-            input.style.borderColor = '#dc2626';
-        }
-    });
-    
-    if (!isValid) {
-        alert(`Please fill in all required fields marked with * for ${formType}`);
-        return;
+// Restore the active request-type tab after a validation-error round-trip
+const initialRequestType = '{{ activeRequestType|default('wcm') }}';
+document.addEventListener('DOMContentLoaded', function() {
+    const activeBtn = document.querySelector('button[data-request-type="' + initialRequestType + '"]');
+    if (activeBtn) {
+        activeBtn.click();
     }
-    
-    // Here you would typically send the form data to your backend
-    alert(`${formType} submitted successfully! You will receive a confirmation email shortly.`);
-    
-    // Reset form
-    form.reset();
-    
-    // Reset all character counters
-    const counters = form.querySelectorAll('.char-counter');
-    counters.forEach(counter => {
-        const maxWords = counter.textContent.match(/\d+/);
-        if (maxWords) {
-            counter.textContent = `(0/${maxWords[0]})`;
-        }
-    });
-}
+});
 </script>
+
+{% if captchaSiteKey is defined and captchaSiteKey %}
+    <script src='https://www.google.com/recaptcha/api.js' async defer></script>
+{% endif %}
 {% endblock %}
 
 

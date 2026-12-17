@@ -941,13 +941,428 @@ class DefaultController extends OrderAbstractController
     }
 
     //Comp Path Lab
-    #[Route(path: '/project-request', name: 'ctp_project_request', methods: ['GET'])]
+    #[Route(path: '/project-request', name: 'ctp_project_request', methods: ['GET', 'POST'])]
     #[Template('AppCtpBundle/Home/project_request.html.twig')]
     public function projectRequestAction( Request $request ) {
         $title = 'Center for Translational Pathology';
+        $activeRequestType = 'wcm';
+        $contactEmail = null;
+        $validationErrors = array();
+
+        $logger = $this->container->get('logger');
+        $userSecUtil = $this->container->get('user_security_utility');
+        $captchaSiteKey = null;
+        if( $userSecUtil->getSiteSettingParameter('captchaEnabled') === true ) {
+            $captchaSiteKey = $userSecUtil->getSiteSettingParameter('captchaSiteKey');
+        }
+
+        if( $request->isMethod('POST') ) {
+            $csrfToken = $request->request->get('_token');
+            if( !$this->isCsrfTokenValid('ctp_project_request_submit', $csrfToken) ) {
+                throw $this->createAccessDeniedException('Invalid CSRF token for CTP project request submission');
+            }
+
+            $em = $this->getDoctrine()->getManager();
+            $requestType = $this->getTrimmedRequestValue($request, 'requestType') ?? 'wcm';
+            if( !in_array($requestType, array('wcm','minigrant','conference')) ) {
+                $requestType = 'wcm';
+            }
+            $activeRequestType = $requestType;
+
+            if( $captchaSiteKey ) {
+                $captchaRes = $request->request->get('g-recaptcha-response');
+                if( !$userSecUtil->captchaValidate($request,$captchaRes) ) {
+                    $validationErrors[] = 'Captcha is required';
+                }
+            }
+
+            $fieldErrors = $this->getRequiredProjectRequestFieldErrors($request, $requestType);
+            $validationErrors = array_merge($validationErrors, $fieldErrors);
+            if( count($validationErrors) > 0 ) {
+                return array(
+                    'title' => $title,
+                    'activeRequestType' => $activeRequestType,
+                    'validationErrors' => $validationErrors,
+                    'captchaSiteKey' => $captchaSiteKey,
+                );
+            }
+
+            $transresUtil = $this->container->get('transres_util');
+            $userSecUtil = $this->container->get('user_security_utility');
+
+            //Create the project the same way as newProjectInquiryAction (/new-project-inquiry)
+            $project = new Project($this->getUser() instanceof User ? $this->getUser() : null);
+            $project->setVersion(1);
+
+            //Auto-assign institution (same as createProjectEntity)
+            $autoAssignInstitution = $userSecUtil->getAutoAssignInstitution();
+            if( !$autoAssignInstitution ) {
+                $autoAssignInstitution = $em->getRepository(Institution::class)->findOneByName('Pathology and Laboratory Medicine');
+            }
+            if( $autoAssignInstitution ) {
+                $project->setInstitution($autoAssignInstitution);
+            }
+
+            //request type -> project specialty (SpecialtyList abbreviation):
+            //'wcm'        => "CTP Project" (abbreviation 'ctp')
+            //'minigrant'  => "CTP Mini-Grant Application" (abbreviation 'ctpminigrant')
+            //'conference' => "CTP Conference Project" (abbreviation 'ctpconference')
+            $specialtyMap = array(
+                'wcm' => array('ctp', 'CTP Project', 'WCM Investigator Project Request'),
+                'minigrant' => array('ctpminigrant', 'CTP Mini-Grant Application', 'CTP Mini-Grant Application'),
+                'conference' => array('ctpconference', 'CTP Conference Project', 'Conference Project Request'),
+            );
+            list($specialtyAbbreviation, $specialtyName, $requestTypeLabel) = $specialtyMap[$requestType];
+
+            $projectSpecialty = $transresUtil->getSpecialtyObject($specialtyAbbreviation);
+            if( !$projectSpecialty ) {
+                $projectSpecialty = $em->getRepository(SpecialtyList::class)->findOneBy(['name' => $specialtyName]);
+            }
+            if( !$projectSpecialty ) {
+                $projectSpecialty = $em->getRepository(SpecialtyList::class)->findOneBy(['friendlyname' => $specialtyName]);
+            }
+            if( $projectSpecialty ) {
+                $project->setProjectSpecialty($projectSpecialty);
+            }
+
+            //All three request types on this page are internal WCM requests
+            // => 'Internal' ('Internal - WCM Pathology Faculty')
+            $requesterGroupObject = $transresUtil->getRequesterGroupObject('Internal');
+            if( !$requesterGroupObject ) {
+                $requesterGroupObject = $em->getRepository(RequesterGroupList::class)->findOneBy(['abbreviation' => 'Internal']);
+            }
+            if( !$requesterGroupObject ) {
+                $requesterGroupObject = $em->getRepository(RequesterGroupList::class)->findOneBy(['name' => 'Internal - WCM Pathology Faculty']);
+            }
+            if( $requesterGroupObject ) {
+                $project->setRequesterGroup($requesterGroupObject);
+            }
+
+            //set default exempt (same as newProjectInquiryAction)
+            $exemptIrbApproval = $em->getRepository(IrbApprovalTypeList::class)->findOneByName("Exempt");
+            $project->setExemptIrbApproval($exemptIrbApproval);
+            $exemptIACUCApproval = $em->getRepository(IrbApprovalTypeList::class)->findOneByName("Exempt");
+            $project->setExemptIACUCApproval($exemptIACUCApproval);
+
+            //request defaults (same values as the new project form fields):
+            $project->setTotalCost(0);
+            $project->setInvolveHumanTissue("No");
+            $project->setRequireTissueProcessing("No");
+            $project->setRequireArchivalProcessing("No");
+
+            //add all default reviewers (same as newProjectAction)
+            $transresUtil->addDefaultStateReviewers($project);
+
+            //CTP requests skip IRB review and go straight to final review
+            // (same as inquiry projects => picked up by the slave->master transfer)
+            $project->setState('final_review');
+
+            //'Project Title' => project[title]
+            $projectTitle = $this->getTrimmedRequestValue($request, 'projectTitle');
+            if( $projectTitle ) {
+                $project->setTitle($projectTitle);
+            } else {
+                $project->setTitle($requestTypeLabel);
+            }
+
+            //'Background & Introduction' => project[description]
+            $background = $this->getTrimmedRequestValue($request, 'background');
+            if( $background ) {
+                $project->setDescription($background);
+            }
+
+            $requestSummary = array();
+            $requestSummary[] = 'Request Type: '.$requestTypeLabel;
+            $requestSummary[] = 'Submission Date: '.(new \DateTime())->format('m/d/Y');
+            //'Date' entered on the form is recorded in the summary; createDate keeps the server submission time
+            $requestDate = $this->getTrimmedRequestValue($request, 'requestDate');
+            if( $requestDate ) {
+                $requestSummary[] = 'Date: '.$requestDate;
+            }
+            $requestSummary[] = 'Project Title: '.$project->getTitle();
+
+            //'Principal Investigator' => project[ctpPiName]
+            $principalInvestigator = $this->getTrimmedRequestValue($request, 'principalInvestigator');
+            if( $principalInvestigator ) {
+                $project->setCtpPiName($principalInvestigator);
+                $requestSummary[] = 'Principal Investigator (entered): '.$principalInvestigator;
+
+                $principalInvestigatorUser = $em->getRepository(User::class)->findOneByAnyNameStr($principalInvestigator);
+                if( $principalInvestigatorUser ) {
+                    $project->addPrincipalInvestigator($principalInvestigatorUser);
+                }
+            }
+
+            //'Department' => project[ctpDepartment]
+            $department = $this->getTrimmedRequestValue($request, 'department');
+            if( $department ) {
+                $project->setCtpDepartment($department);
+                $project->setCollDepartment($department);
+                $requestSummary[] = 'Department: '.$department;
+
+                $institution = $em->getRepository(Institution::class)->findOneBy(['name' => $department]);
+                if( $institution ) {
+                    $project->setInstitution($institution);
+                }
+            }
+
+            //'Phone' => project[ctpPhone]
+            $phone = $this->getTrimmedRequestValue($request, 'phone');
+            if( $phone ) {
+                $project->setCtpPhone($phone);
+                $requestSummary[] = 'Phone: '.$phone;
+            }
+
+            //'Institution' => project[ctpInstitution]
+            $institutionStr = $this->getTrimmedRequestValue($request, 'institution');
+            if( $institutionStr ) {
+                $project->setCtpInstitution($institutionStr);
+                $requestSummary[] = 'Institution: '.$institutionStr;
+
+                $institution = $em->getRepository(Institution::class)->findOneBy(['name' => $institutionStr]);
+                if( $institution ) {
+                    $project->setInstitution($institution);
+                }
+            }
+
+            //'Contact Name' => project[ctpContactName]
+            $contactName = $this->getTrimmedRequestValue($request, 'contactName');
+            if( $contactName ) {
+                $project->setCtpContactName($contactName);
+                $requestSummary[] = 'Contact Name: '.$contactName;
+            }
+
+            //'Contact Email Address' => project[ctpContactEmail]
+            $contactEmail = $this->getTrimmedRequestValue($request, 'contactEmail');
+            if( $contactEmail ) {
+                $project->setCtpContactEmail($contactEmail);
+                $requestSummary[] = 'Contact Email Address: '.$contactEmail;
+
+                $contactUser = $em->getRepository(User::class)->findOneUserByEmail($contactEmail);
+                if( $contactUser ) {
+                    $project->addContact($contactUser);
+                    if( !$project->getSubmitter() ) {
+                        $project->setSubmitter($contactUser);
+                    }
+                }
+            }
+
+            if( $background ) {
+                $requestSummary[] = 'Background & Introduction: '.$background;
+            }
+
+            if( $requestType === 'minigrant' ) {
+                //'Hypothesis & Goals' => project[hypothesis]
+                $hypothesisGoals = $this->getTrimmedRequestValue($request, 'hypothesisGoals');
+                if( $hypothesisGoals ) {
+                    $project->setHypothesis($hypothesisGoals);
+                    $requestSummary[] = 'Hypothesis & Goals: '.$hypothesisGoals;
+                }
+
+                //'Experimental Plan - Biostatistics' => project[ctpPlanSummary]
+                $experimentalPlanBiostatistics = $this->getTrimmedRequestValue($request, 'experimentalPlanBiostatistics');
+                if( $experimentalPlanBiostatistics ) {
+                    $project->setCtpPlanSummary($experimentalPlanBiostatistics);
+                    $requestSummary[] = 'Experimental Plan - Biostatistics: '.$experimentalPlanBiostatistics;
+                }
+
+                //remaining mini-grant sections are recorded in the request summary (project[otherResource])
+                $minigrantFields = array(
+                    'innovation' => 'Innovation',
+                    'clinicalRelevance' => 'Clinical Relevance and Impact',
+                    'workToDate' => 'Work to Date & Preliminary Data',
+                    'pitfalls' => 'Pitfalls & Alternatives',
+                    'timeline' => 'Timeline & Milestones',
+                    'scope' => 'Scope and Future Plans',
+                    'personnel' => 'Personnel',
+                    'budget' => 'Budget',
+                    'irbInfo' => 'IRB and Regulatory Information',
+                    'references' => 'References',
+                );
+                foreach( $minigrantFields as $fieldName=>$label ) {
+                    $fieldValue = $this->getTrimmedRequestValue($request, $fieldName);
+                    if( $fieldValue ) {
+                        $requestSummary[] = $label.': '.$fieldValue;
+                    }
+                }
+            } else {
+                //'Experimental Plan Summary' => project[ctpPlanSummary]
+                $experimentalPlanSummary = $this->getTrimmedRequestValue($request, 'experimentalPlanSummary');
+                if( $experimentalPlanSummary ) {
+                    $project->setCtpPlanSummary($experimentalPlanSummary);
+                    $requestSummary[] = 'Experimental Plan Summary: '.$experimentalPlanSummary;
+                }
+
+                //'Funding Source' => project[ctpFundingSource]
+                $fundingSource = $this->getTrimmedRequestValue($request, 'fundingSource');
+                if( $fundingSource ) {
+                    $project->setCtpFundingSource($fundingSource);
+                    $requestSummary[] = 'Funding Source: '.$fundingSource;
+                }
+            }
+
+            if( count($requestSummary) > 0 ) {
+                $project->setOtherResource(implode("\n", $requestSummary));
+            }
+
+            //Same post-processing as newProjectAction
+            $transresUtil->assignMinimumProjectRoles($project);
+            $project->autoPopulateApprovedProjectBudget();
+            $project->calculateAndSetImplicitExpirationDate();
+            $project->processShowHideFields();
+
+            $em->persist($project);
+            $em->flush();
+
+            $project->generateOid();
+            $em->flush();
+
+            //generate project PDF (same as newProjectAction)
+            $currentUser = $this->getUser();
+            $currentUserId = ($currentUser && method_exists($currentUser,'getId')) ? (int)$currentUser->getId() : null;
+            $projectPdfBackgroundGenerator = $this->container->get(ProjectPdfBackgroundGenerator::class);
+            $projectPdfBackgroundGenerator->queueProjectPdfGeneration(
+                $request,
+                (int)$project->getId(),
+                $currentUserId
+            );
+
+            $projectUrl = $transresUtil->getProjectShowUrl($project);
+            $projectRequestMessage = "New $requestTypeLabel '".$project->getTitle().
+                "' has been submitted with ID ".$project->getOid() . '.' .
+                ' You can access the project here '. $projectUrl;
+
+            $this->addFlash(
+                'notice',
+                $projectRequestMessage
+            );
+
+            $eventType = "Project Request Created";
+            $transresUtil->setEventLog($project,$eventType,$projectRequestMessage);
+
+            ///////////// Send notification email if $sendProjectEmail is true /////////////
+            // same confirmation email as the project inquiry submission
+            $sendProjectEmail = $transresUtil->getTransresSiteProjectParameter('sendProjectEmail',$project);
+            if( $sendProjectEmail === true ) {
+                $break = "<br>";
+                $msg = "Thank you for your submission! Your $requestTypeLabel '".$project->getTitle().
+                    "' has been received and assigned the following ID ".$project->getOid().".".
+                    " It will be reviewed and you should receive notifications regarding its approval status by email.";
+                $emailSubject = "Your project request has been received and assigned the following ID: ".$project->getOid();
+                $emailBody = $msg . $break.$break.
+                    "To view this project request, please visit the link below:".
+                    $break.$projectUrl;
+
+                $emailBody .= $break.$break."Submitted request details".$break;
+                $emailBody .= implode($break, array_map('htmlspecialchars', $requestSummary));
+
+                $emailUtil = $this->container->get('user_mailer_utility');
+                $senderEmail = $transresUtil->getTransresSiteProjectParameter('fromEmail',$project);
+                $requesterEmails = $transresUtil->getRequesterMiniEmails($project);
+                //the request submitter always gets the submission confirmation email
+                //(the project may have no submitter/contacts when submitted anonymously)
+                if( $contactEmail ) {
+                    $requesterEmails[] = $contactEmail;
+                    $requesterEmails = array_unique($requesterEmails);
+                }
+
+                $adminsCcs = $transresUtil->getTransResAdminEmails($project,true,true);
+                if( $requesterEmails || $adminsCcs ) {
+                    $emailUtil->sendEmail($requesterEmails,$emailSubject,$emailBody,$adminsCcs,$senderEmail);
+
+                    //Testing
+                    $requesterEmailsStr = is_array($requesterEmails)
+                        ? implode(', ', $requesterEmails)
+                        : (string) $requesterEmails;
+                    $adminsCcsStr = is_array($adminsCcs)
+                        ? implode(', ', $adminsCcs)
+                        : (string) $adminsCcs;
+                    $logger->notice(
+                        "Project request: email to requester: specialty=".$project->getProjectSpecialtyStr()."; ".
+                        "to=$requesterEmailsStr, adminsCcs=$adminsCcsStr, senderEmail=$senderEmail"
+                    );
+                }
+
+                //send a new email to the admin and ctp intake email (use $senderEmail)
+                $emailSubject = "New $requestTypeLabel ".
+                    "has been submitted and assigned the following ID: ".$project->getOid();
+
+                $emailBody = "A new $requestTypeLabel '".$project->getTitle().
+                    "' has been submitted with ID ".$project->getOid().".";
+                $emailBody = $emailBody . $break.$break.
+                    "To view this project request, please visit the link below:".
+                    $break.$projectUrl;
+                $emailBody .= $break.$break."Submitted request details".$break;
+                $emailBody .= implode($break, array_map('htmlspecialchars', $requestSummary));
+                if( $senderEmail || $adminsCcs ) {
+                    $emailUtil->sendEmail($senderEmail, $emailSubject, $emailBody, $adminsCcs, $senderEmail);
+
+                    //Testing
+                    $adminsCcsStr = is_array($adminsCcs)
+                        ? implode(', ', $adminsCcs)
+                        : (string) $adminsCcs;
+                    $logger->notice(
+                        "Project request: email to admin and ctp intake: specialty=".$project->getProjectSpecialtyStr()."; ".
+                        "to=$senderEmail, adminsCcs=$adminsCcsStr, senderEmail=$senderEmail"
+                    );
+                }
+            }
+
+            return $this->redirectToRoute('ctp_home');
+        }
+
         return array(
             'title' => $title,
+            'activeRequestType' => $activeRequestType,
+            'validationErrors' => $validationErrors,
+            'captchaSiteKey' => $captchaSiteKey,
         );
+    }
+
+    private function getRequiredProjectRequestFieldErrors(Request $request, string $requestType): array
+    {
+        $requiredFields = array(
+            'requestDate' => 'Date',
+            'projectTitle' => 'Project Title',
+            'principalInvestigator' => 'Principal Investigator',
+            'department' => 'Department',
+            'institution' => 'Institution',
+            'contactName' => 'Contact Name',
+            'contactEmail' => 'Contact Email Address',
+            'background' => 'Background & Introduction',
+        );
+
+        if( $requestType === 'minigrant' ) {
+            $requiredFields = array_merge($requiredFields, array(
+                'hypothesisGoals' => 'Hypothesis & Goals',
+                'innovation' => 'Innovation',
+                'clinicalRelevance' => 'Clinical Relevance and Impact',
+                'workToDate' => 'Work to Date & Preliminary Data',
+                'experimentalPlanBiostatistics' => 'Experimental Plan - Biostatistics',
+                'pitfalls' => 'Pitfalls & Alternatives',
+                'timeline' => 'Timeline & Milestones',
+                'scope' => 'Scope and Future Plans',
+                'personnel' => 'Personnel',
+                'budget' => 'Budget',
+                'irbInfo' => 'IRB and Regulatory Information',
+                'references' => 'References',
+            ));
+        } else {
+            $requiredFields = array_merge($requiredFields, array(
+                'experimentalPlanSummary' => 'Experimental Plan Summary',
+                'fundingSource' => 'Funding Source',
+            ));
+        }
+
+        $errors = array();
+        foreach( $requiredFields as $fieldName => $label ) {
+            $fieldValue = $this->getTrimmedRequestValue($request, $fieldName);
+            if( !$fieldValue ) {
+                $errors[] = $label;
+            }
+        }
+
+        return $errors;
     }
 
     //ctp_dashboard_tma
