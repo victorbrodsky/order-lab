@@ -3271,13 +3271,14 @@ class InterfaceTransferUtil {
                 'tissueFormComment',
 
                 //CTP inquiry fields
-                'inquiryPiName',
-                'inquiryOrgName',
-                'inquiryPhone',
-                'inquiryContactName',
-                'inquiryContactEmail',
-                'inquiryPlanSummary',
-                'inquiryFundingSource',
+                'ctpPiName',
+                'ctpInstitution',
+                'ctpDepartment',
+                'ctpPhone',
+                'ctpContactName',
+                'ctpContactEmail',
+                'ctpPlanSummary',
+                'ctpFundingSource',
                 
                 //Files
                 'documents' => ['uploadDirectory','originalname','uniqueid','uniquename','type'=>['name']],

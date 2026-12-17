@@ -54,28 +54,28 @@ class InitProjectType extends AbstractType
         if( $inquiryType === 'external' ) {
             //External Collaboration Project Inquiry fields
 
-            $builder->add('inquiryContactName', TextType::class, array(
+            $builder->add('ctpContactName', TextType::class, array(
                 'label' => "External Collaborator Contact Name:",
                 'required' => true,
                 'disabled' => $disabled,
                 'attr' => array('class' => 'form-control')
             ));
 
-            $builder->add('inquiryContactEmail', EmailType::class, array(
+            $builder->add('ctpContactEmail', EmailType::class, array(
                 'label' => "External Contact Email:",
                 'required' => true,
                 'disabled' => $disabled,
                 'attr' => array('class' => 'form-control')
             ));
 
-            $builder->add('inquiryOrgName', TextType::class, array(
+            $builder->add('ctpInstitution', TextType::class, array(
                 'label' => "Institution:",
                 'required' => true,
                 'disabled' => $disabled,
                 'attr' => array('class' => 'form-control')
             ));
 
-            $builder->add('inquiryPhone', TextType::class, array(
+            $builder->add('ctpPhone', TextType::class, array(
                 'label' => "Contact Phone Number (optional):",
                 'required' => false,
                 'disabled' => $disabled,
@@ -91,35 +91,35 @@ class InitProjectType extends AbstractType
                 'attr' => array('class' => 'form-control')
             ));
 
-            $builder->add('inquiryPiName', TextType::class, array(
+            $builder->add('ctpPiName', TextType::class, array(
                 'label' => "Principal Investigator:",
                 'required' => true,
                 'disabled' => $disabled,
                 'attr' => array('class' => 'form-control')
             ));
 
-            $builder->add('inquiryOrgName', TextType::class, array(
+            $builder->add('ctpDepartment', TextType::class, array(
                 'label' => "Department:",
                 'required' => true,
                 'disabled' => $disabled,
                 'attr' => array('class' => 'form-control')
             ));
 
-            $builder->add('inquiryPhone', TextType::class, array(
+            $builder->add('ctpPhone', TextType::class, array(
                 'label' => "Phone:",
                 'required' => false,
                 'disabled' => $disabled,
                 'attr' => array('class' => 'form-control')
             ));
 
-            $builder->add('inquiryContactName', TextType::class, array(
+            $builder->add('ctpContactName', TextType::class, array(
                 'label' => "Contact Name:",
                 'required' => true,
                 'disabled' => $disabled,
                 'attr' => array('class' => 'form-control')
             ));
 
-            $builder->add('inquiryContactEmail', EmailType::class, array(
+            $builder->add('ctpContactEmail', EmailType::class, array(
                 'label' => "Contact Email Address:",
                 'required' => true,
                 'disabled' => $disabled,
@@ -135,7 +135,7 @@ class InitProjectType extends AbstractType
             'attr' => array('class' => 'textarea form-control')
         ));
 
-        $builder->add('inquiryPlanSummary', TextareaType::class, array(
+        $builder->add('ctpPlanSummary', TextareaType::class, array(
             'label' => "Experimental Plan Summary:",
             'required' => true,
             'disabled' => $disabled,
@@ -143,7 +143,7 @@ class InitProjectType extends AbstractType
         ));
 
         if( $inquiryType !== 'external' ) {
-            $builder->add('inquiryFundingSource', TextareaType::class, array(
+            $builder->add('ctpFundingSource', TextareaType::class, array(
                 'label' => "Funding Source:",
                 'required' => false,
                 'disabled' => $disabled,

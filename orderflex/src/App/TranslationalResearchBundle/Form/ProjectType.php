@@ -1341,35 +1341,35 @@ class ProjectType extends AbstractType
             if( !$this->params['project']->getRequesterGroupAbbreviation() ||
                 $this->params['project']->getRequesterGroupAbbreviation() === 'internal'
             ) {
-                $builder->add('inquiryPiName', TextType::class, array(
+                $builder->add('ctpPiName', TextType::class, array(
                     'label' => "Principal Investigator:",
                     'required' => false,
                     //'attr' => array('class' => 'textarea form-control')
                     'attr' => array('class' => 'form-control')
                 ));
-                $builder->add('inquiryOrgName', TextType::class, array(
+                $builder->add('ctpDepartment', TextType::class, array(
                     'label' => "Department:",
                     'required' => false,
                     'attr' => array(
                         'class' => 'form-control',
                     )
                 ));
-                $builder->add('inquiryPhone', TextType::class, array(
+                $builder->add('ctpPhone', TextType::class, array(
                     'label' => "Phone:",
                     'required' => false,
                     'attr' => array('class' => 'form-control')
                 ));
-                $builder->add('inquiryContactName', TextType::class, array(
+                $builder->add('ctpContactName', TextType::class, array(
                     'label' => "Contact Name:",
                     'required' => false,
                     'attr' => array('class' => 'form-control')
                 ));
-                $builder->add('inquiryContactEmail', TextType::class, array(
+                $builder->add('ctpContactEmail', TextType::class, array(
                     'label' => "Contact Email Address:",
                     'required' => false,
                     'attr' => array('class' => 'form-control')
                 ));
-                $builder->add('inquiryPlanSummary', null, array(
+                $builder->add('ctpPlanSummary', null, array(
                     'label' => "Experimental Plan Summary:",
                     'required' => false,
                     'attr' => array(
@@ -1377,7 +1377,7 @@ class ProjectType extends AbstractType
                         'placeholder' => 'Summarize the experimental plan and methods...',
                     )
                 ));
-                $builder->add('inquiryFundingSource', null, array(
+                $builder->add('ctpFundingSource', null, array(
                     'label' => "Funding Source:",
                     'required' => false,
                     'attr' => array(
@@ -1387,27 +1387,27 @@ class ProjectType extends AbstractType
                 ));
             }
             if( $this->params['project']->getRequesterGroupAbbreviation() === 'external' ) {
-                $builder->add('inquiryOrgName', TextType::class, array(
+                $builder->add('ctpInstitution', TextType::class, array(
                     'label' => "Institution:",
                     'required' => false,
                     'attr' => array('class' => 'form-control')
                 ));
-                $builder->add('inquiryPhone', TextType::class, array(
+                $builder->add('ctpPhone', TextType::class, array(
                     'label' => "Contact Phone Number (optional):",
                     'required' => false,
                     'attr' => array('class' => 'form-control')
                 ));
-                $builder->add('inquiryContactName', TextType::class, array(
+                $builder->add('ctpContactName', TextType::class, array(
                     'label' => "External Collaborator Contact Name:",
                     'required' => false,
                     'attr' => array('class' => 'form-control')
                 ));
-                $builder->add('inquiryContactEmail', TextType::class, array(
+                $builder->add('ctpContactEmail', TextType::class, array(
                     'label' => "External Contact Email:",
                     'required' => false,
                     'attr' => array('class' => 'form-control')
                 ));
-                $builder->add('inquiryPlanSummary', null, array(
+                $builder->add('ctpPlanSummary', null, array(
                     'label' => "Experimental Plan Summary:",
                     'required' => false,
                     'attr' => array('class' => 'textarea form-control')

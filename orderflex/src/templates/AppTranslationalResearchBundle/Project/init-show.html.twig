@@ -49,24 +49,24 @@
             }}
 
             {% if inquiryType is defined and inquiryType == 'external' %}
-                {{ formmacros.simplefield("External Collaborator Contact Name:", project.inquiryContactName, "input", "disabled") }}
-                {{ formmacros.simplefield("External Contact Email:", project.inquiryContactEmail, "input", "disabled") }}
-                {{ formmacros.simplefield("Institution:", project.inquiryOrgName, "input", "disabled") }}
-                {{ formmacros.simplefield("Contact Phone Number:", project.inquiryPhone, "input", "disabled") }}
+                {{ formmacros.simplefield("External Collaborator Contact Name:", project.ctpContactName, "input", "disabled") }}
+                {{ formmacros.simplefield("External Contact Email:", project.ctpContactEmail, "input", "disabled") }}
+                {{ formmacros.simplefield("Institution:", project.ctpInstitution, "input", "disabled") }}
+                {{ formmacros.simplefield("Contact Phone Number:", project.ctpPhone, "input", "disabled") }}
             {% else %}
                 {{ formmacros.simplefield("Project Title:", project.title, "input", "disabled") }}
-                {{ formmacros.simplefield("Principal Investigator:", project.inquiryPiName, "input", "disabled") }}
-                {{ formmacros.simplefield("Department:", project.inquiryOrgName, "input", "disabled") }}
-                {{ formmacros.simplefield("Phone:", project.inquiryPhone, "input", "disabled") }}
-                {{ formmacros.simplefield("Contact Name:", project.inquiryContactName, "input", "disabled") }}
-                {{ formmacros.simplefield("Contact Email Address:", project.inquiryContactEmail, "input", "disabled") }}
+                {{ formmacros.simplefield("Principal Investigator:", project.ctpPiName, "input", "disabled") }}
+                {{ formmacros.simplefield("Department:", project.ctpDepartment, "input", "disabled") }}
+                {{ formmacros.simplefield("Phone:", project.ctpPhone, "input", "disabled") }}
+                {{ formmacros.simplefield("Contact Name:", project.ctpContactName, "input", "disabled") }}
+                {{ formmacros.simplefield("Contact Email Address:", project.ctpContactEmail, "input", "disabled") }}
             {% endif %}
 
             {{ formmacros.simplefield("Background:", project.description, "textarea", "disabled") }}
-            {{ formmacros.simplefield("Experimental Plan Summary:", project.inquiryPlanSummary, "textarea", "disabled") }}
+            {{ formmacros.simplefield("Experimental Plan Summary:", project.ctpPlanSummary, "textarea", "disabled") }}
 
             {% if inquiryType is not defined or inquiryType != 'external' %}
-                {{ formmacros.simplefield("Funding Source:", project.inquiryFundingSource, "textarea", "disabled") }}
+                {{ formmacros.simplefield("Funding Source:", project.ctpFundingSource, "textarea", "disabled") }}
             {% endif %}
 
         </div>

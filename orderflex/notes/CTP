@@ -232,4 +232,7 @@ On Dashboard page:
 new "Cohort Slide Viewer & Annotation" - Cannot read properties of undefined (reading 'findMany')
 new "Hot Slide Cache" - Cannot read properties of undefined (reading 'findMany')
 
-
+Implement ability to submit the page http://127.0.0.1/center-for-translational-pathology/project-request.
+For 'WCM Investigator Project Request' tab use project specialty 'CTP Project'
+For 'CTP Mini-Grant Application' tab use project specialty 'CTP Mini-Grant Application'
+For 'Conference Project Request (USCAP / AMP / AANP)' tab use project specialty 'CTP Conference Project'

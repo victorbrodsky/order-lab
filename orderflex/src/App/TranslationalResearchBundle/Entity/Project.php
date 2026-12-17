@@ -3365,17 +3365,33 @@ class Project {
     /**
      * @return mixed
      */
-    public function getCtpOrgName()
+    public function getCtpInstitution()
     {
-        return $this->ctpOrgName;
+        return $this->ctpInstitution;
     }
 
     /**
-     * @param mixed $ctpOrgName
+     * @param mixed $ctpInstitution
      */
-    public function setCtpOrgName($ctpOrgName)
+    public function setCtpInstitution($ctpInstitution)
     {
-        $this->ctpOrgName = $ctpOrgName;
+        $this->ctpInstitution = $ctpInstitution;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getCtpDepartment()
+    {
+        return $this->ctpDepartment;
+    }
+
+    /**
+     * @param mixed $ctpDepartment
+     */
+    public function setCtpDepartment($ctpDepartment)
+    {
+        $this->ctpDepartment = $ctpDepartment;
     }
 
     /**

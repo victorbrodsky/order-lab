@@ -282,22 +282,22 @@ class DefaultController extends OrderAbstractController
                 $project->setDescription($background);
             }
 
-            //'Experimental Plan Summary' => project[inquiryPlanSummary]
+            //'Experimental Plan Summary' => project[ctpPlanSummary]
             $experimentalPlanSummary = $this->getTrimmedRequestValue($request, 'experimentalPlanSummary');
             if( $experimentalPlanSummary ) {
-                $project->setInquiryPlanSummary($experimentalPlanSummary);
+                $project->setCtpPlanSummary($experimentalPlanSummary);
             }
 
-            //'Funding Source' => project[inquiryFundingSource]
+            //'Funding Source' => project[ctpFundingSource]
             $fundingSource = $this->getTrimmedRequestValue($request, 'fundingSource');
             if( $fundingSource ) {
-                $project->setInquiryFundingSource($fundingSource);
+                $project->setCtpFundingSource($fundingSource);
             }
 
-            //'Department' => project[inquiryOrgName]
+            //'Department' => project[ctpDepartment]
             $department = $this->getTrimmedRequestValue($request, 'department');
             if( $department ) {
-                $project->setInquiryOrgName($department);
+                $project->setCtpDepartment($department);
                 $project->setCollDepartment($department);
 
                 $institution = $em->getRepository(Institution::class)->findOneBy(['name' => $department]);
@@ -324,14 +324,14 @@ class DefaultController extends OrderAbstractController
                 }
                 $externalPhone = $this->getTrimmedRequestValue($request, 'externalPhone');
 
-                //'External Collaborator Contact Name' => project[inquiryContactName]
+                //'External Collaborator Contact Name' => project[ctpContactName]
                 if( $externalContactName ) {
-                    $project->setInquiryContactName($externalContactName);
+                    $project->setCtpContactName($externalContactName);
                     $inquirySummary[] = 'External Collaborator Contact Name: '.$externalContactName;
                 }
-                //'External Contact Email' => project[inquiryContactEmail]
+                //'External Contact Email' => project[ctpContactEmail]
                 if( $externalContactEmail ) {
-                    $project->setInquiryContactEmail($externalContactEmail);
+                    $project->setCtpContactEmail($externalContactEmail);
                     $inquirySummary[] = 'External Contact Email: '.$externalContactEmail;
 
                     $contactUser = $em->getRepository(User::class)->findOneUserByEmail($externalContactEmail);
@@ -342,9 +342,9 @@ class DefaultController extends OrderAbstractController
                         }
                     }
                 }
-                //'Institution' => project[inquiryOrgName]
+                //'Institution' => project[ctpInstitution]
                 if( $externalInstitution ) {
-                    $project->setInquiryOrgName($externalInstitution);
+                    $project->setCtpInstitution($externalInstitution);
                     //$project->setCollInst($externalInstitution);
 
                     $institution = $em->getRepository(Institution::class)->findOneBy(['name' => $externalInstitution]);
@@ -354,9 +354,9 @@ class DefaultController extends OrderAbstractController
 
                     $inquirySummary[] = 'External Institution: '.$externalInstitution;
                 }
-                //'Contact Phone Number' => project[inquiryPhone]
+                //'Contact Phone Number' => project[ctpPhone]
                 if( $externalPhone ) {
-                    $project->setInquiryPhone($externalPhone);
+                    $project->setCtpPhone($externalPhone);
                     $inquirySummary[] = 'External Contact Phone Number: '.$externalPhone;
                 }
             } else { //EOF external
@@ -365,9 +365,9 @@ class DefaultController extends OrderAbstractController
                 $contactEmail = $this->getTrimmedRequestValue($request, 'contactEmail');
                 $phone = $this->getTrimmedRequestValue($request, 'phone');
 
-                //'Principal Investigator' => project[inquiryPiName]
+                //'Principal Investigator' => project[ctpPiName]
                 if( $principalInvestigator ) {
-                    $project->setInquiryPiName($principalInvestigator);
+                    $project->setCtpPiName($principalInvestigator);
                     $inquirySummary[] = 'Principal Investigator (entered): '.$principalInvestigator;
 
                     $principalInvestigatorUser = $em->getRepository(User::class)->findOneByAnyNameStr($principalInvestigator);
@@ -375,14 +375,14 @@ class DefaultController extends OrderAbstractController
                         $project->addPrincipalInvestigator($principalInvestigatorUser);
                     }
                 }
-                //'Contact Name' => project[inquiryContactName]
+                //'Contact Name' => project[ctpContactName]
                 if( $contactName ) {
-                    $project->setInquiryContactName($contactName);
+                    $project->setCtpContactName($contactName);
                     $inquirySummary[] = 'Contact Name: '.$contactName;
                 }
-                //'Contact Email Address' => project[inquiryContactEmail]
+                //'Contact Email Address' => project[ctpContactEmail]
                 if( $contactEmail ) {
-                    $project->setInquiryContactEmail($contactEmail);
+                    $project->setCtpContactEmail($contactEmail);
                     $inquirySummary[] = 'Contact Email Address: '.$contactEmail;
 
                     $contactUser = $em->getRepository(User::class)->findOneUserByEmail($contactEmail);
@@ -393,9 +393,9 @@ class DefaultController extends OrderAbstractController
                         }
                     }
                 }
-                //'Phone' => project[inquiryPhone]
+                //'Phone' => project[ctpPhone]
                 if( $phone ) {
-                    $project->setInquiryPhone($phone);
+                    $project->setCtpPhone($phone);
                     $inquirySummary[] = 'Phone: '.$phone;
                 }
             } //EOF wcm or external
@@ -478,14 +478,14 @@ class DefaultController extends OrderAbstractController
 //                    $inquiryFields = array(
 //                        'Submission Date' => $project->getCreateDate() ? $project->getCreateDate()->format('m/d/Y') : null,
 //                        'Project Title' => $project->getTitle(),
-//                        'Principal Investigator' => $project->getInquiryPiName(),
-//                        'Department' => $project->getInquiryOrgName(),
-//                        'Phone' => $project->getInquiryPhone(),
-//                        'Contact Name' => $project->getInquiryContactName(),
-//                        'Contact Email Address' => $project->getInquiryContactEmail(),
+//                        'Principal Investigator' => $project->getCtpPiName(),
+//                        'Department' => $project->getCtpDepartment(),
+//                        'Phone' => $project->getCtpPhone(),
+//                        'Contact Name' => $project->getCtpContactName(),
+//                        'Contact Email Address' => $project->getCtpContactEmail(),
 //                        'Background' => $project->getDescription(),
-//                        'Experimental Plan Summary' => $project->getInquiryPlanSummary(),
-//                        'Funding Source' => $project->getInquiryFundingSource(),
+//                        'Experimental Plan Summary' => $project->getCtpPlanSummary(),
+//                        'Funding Source' => $project->getCtpFundingSource(),
 //                    );
 //                    $emailBody .= $break.$break."Submitted inquiry details".$break;
 //                    foreach( $inquiryFields as $label=>$value ) {
@@ -501,9 +501,9 @@ class DefaultController extends OrderAbstractController
                 //Add to $requesterEmails = contactEmail or externalContactEmail:
                 //the inquiry submitter always gets the submission confirmation email
                 //(the project may have no submitter/contacts when submitted anonymously)
-                $inquiryContactEmail = $externalContactEmail ? $externalContactEmail : $contactEmail;
-                if( $inquiryContactEmail ) {
-                    $requesterEmails[] = $inquiryContactEmail;
+                $ctpContactEmail = $externalContactEmail ? $externalContactEmail : $contactEmail;
+                if( $ctpContactEmail ) {
+                    $requesterEmails[] = $ctpContactEmail;
                     $requesterEmails = array_unique($requesterEmails);
                 }
 
