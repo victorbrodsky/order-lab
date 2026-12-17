@@ -10993,9 +10993,12 @@ class AdminController extends OrderAbstractController
 
         //Don't show it on the live server
         if( 1 ) {
+            //name                                                  abbreviation rolename shortname friendlyname
             $types["Investigator's Initial Project Inquiry"] = array("inquiry", "INQUIRY", "INQUIRY", "INQUIRY");
+            $types["CTP Project"] = array("ctp", "CTP", "CTP", "CTP");
+            $types["CTP Mini-Grant Application"] = array("ctpminigrant", "CTPMINIGRANT", "CTPMINIGRANT", "CTPMINIGRANT");
+            $types["CTP Conference Project"] = array("ctpconference", "CTPCONFERENCE", "CTPCONFERENCE", "CTPCONFERENCE");
         }
-
 
         $flush = false;
         $count = 10;

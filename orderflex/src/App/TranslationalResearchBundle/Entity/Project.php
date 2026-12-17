@@ -830,38 +830,48 @@ class Project {
     ///////////// CTP 9 fields to be able to merge CTP project Initial Inquiry //////////////
     //7 DB fields (9 fields total) to merge CTP with existing TRP projects, text field is safer
 
+    //Use the same fields for CTP projects:
+    //CTP Project Request, CTP Mini-Grant Application, CTP Conference Project Request
+
     //Date -> createDate direct match
     //Project Title -> 'Title' direct match
 
     //Principal Investigator
     #[ORM\Column(type: 'text', nullable: true)]
-    private $inquiryPiName;
+    private $ctpPiName;
 
-    //Department or Institution
+    //CTP Institution
     #[ORM\Column(type: 'text', nullable: true)]
-    private $inquiryOrgName;
+    private $ctpInstitution;
+
+    //CTP Department
+    #[ORM\Column(type: 'text', nullable: true)]
+    private $ctpDepartment;
 
     #[ORM\Column(type: 'text', nullable: true)]
-    private $inquiryPhone;
+    private $ctpPhone;
 
     //Contact Name or External Collaborator Contact Name
     #[ORM\Column(type: 'text', nullable: true)]
-    private $inquiryContactName;
+    private $ctpContactName;
 
     //Contact Email Address
     #[ORM\Column(type: 'text', nullable: true)]
-    private $inquiryContactEmail;
+    private $ctpContactEmail;
 
     //Background (Provide background information on the project...) -> match to 'Brief Description'
 
     //Experimental Plan Summary (Summarize the experimental plan and methods...)
     #[ORM\Column(type: 'text', nullable: true)]
-    private $inquiryPlanSummary;
+    private $ctpPlanSummary;
 
     //Funding Source (List funding sources (if applicable)...)
     #[ORM\Column(type: 'text', nullable: true)]
-    private $inquiryFundingSource;
+    private $ctpFundingSource;
     ////// EOF CTP text fields to be able to merge CTP project Initial Inquiry //////
+
+
+
 
     public function __construct($user=null) {
 
@@ -3339,113 +3349,113 @@ class Project {
     /**
      * @return mixed
      */
-    public function getInquiryPiName()
+    public function getCtpPiName()
     {
-        return $this->inquiryPiName;
+        return $this->ctpPiName;
     }
 
     /**
-     * @param mixed $inquiryPiName
+     * @param mixed $ctpPiName
      */
-    public function setInquiryPiName($inquiryPiName)
+    public function setCtpPiName($ctpPiName)
     {
-        $this->inquiryPiName = $inquiryPiName;
-    }
-
-    /**
-     * @return mixed
-     */
-    public function getInquiryOrgName()
-    {
-        return $this->inquiryOrgName;
-    }
-
-    /**
-     * @param mixed $inquiryOrgName
-     */
-    public function setInquiryOrgName($inquiryOrgName)
-    {
-        $this->inquiryOrgName = $inquiryOrgName;
+        $this->ctpPiName = $ctpPiName;
     }
 
     /**
      * @return mixed
      */
-    public function getInquiryPhone()
+    public function getCtpOrgName()
     {
-        return $this->inquiryPhone;
+        return $this->ctpOrgName;
     }
 
     /**
-     * @param mixed $inquiryPhone
+     * @param mixed $ctpOrgName
      */
-    public function setInquiryPhone($inquiryPhone)
+    public function setCtpOrgName($ctpOrgName)
     {
-        $this->inquiryPhone = $inquiryPhone;
-    }
-
-    /**
-     * @return mixed
-     */
-    public function getInquiryContactName()
-    {
-        return $this->inquiryContactName;
-    }
-
-    /**
-     * @param mixed $inquiryContactName
-     */
-    public function setInquiryContactName($inquiryContactName)
-    {
-        $this->inquiryContactName = $inquiryContactName;
+        $this->ctpOrgName = $ctpOrgName;
     }
 
     /**
      * @return mixed
      */
-    public function getInquiryContactEmail()
+    public function getCtpPhone()
     {
-        return $this->inquiryContactEmail;
+        return $this->ctpPhone;
     }
 
     /**
-     * @param mixed $inquiryContactEmail
+     * @param mixed $ctpPhone
      */
-    public function setInquiryContactEmail($inquiryContactEmail)
+    public function setCtpPhone($ctpPhone)
     {
-        $this->inquiryContactEmail = $inquiryContactEmail;
-    }
-
-    /**
-     * @return mixed
-     */
-    public function getInquiryPlanSummary()
-    {
-        return $this->inquiryPlanSummary;
-    }
-
-    /**
-     * @param mixed $inquiryPlanSummary
-     */
-    public function setInquiryPlanSummary($inquiryPlanSummary)
-    {
-        $this->inquiryPlanSummary = $inquiryPlanSummary;
+        $this->ctpPhone = $ctpPhone;
     }
 
     /**
      * @return mixed
      */
-    public function getInquiryFundingSource()
+    public function getCtpContactName()
     {
-        return $this->inquiryFundingSource;
+        return $this->ctpContactName;
     }
 
     /**
-     * @param mixed $inquiryFundingSource
+     * @param mixed $ctpContactName
      */
-    public function setInquiryFundingSource($inquiryFundingSource)
+    public function setCtpContactName($ctpContactName)
     {
-        $this->inquiryFundingSource = $inquiryFundingSource;
+        $this->ctpContactName = $ctpContactName;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getCtpContactEmail()
+    {
+        return $this->ctpContactEmail;
+    }
+
+    /**
+     * @param mixed $ctpContactEmail
+     */
+    public function setCtpContactEmail($ctpContactEmail)
+    {
+        $this->ctpContactEmail = $ctpContactEmail;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getCtpPlanSummary()
+    {
+        return $this->ctpPlanSummary;
+    }
+
+    /**
+     * @param mixed $ctpPlanSummary
+     */
+    public function setCtpPlanSummary($ctpPlanSummary)
+    {
+        $this->ctpPlanSummary = $ctpPlanSummary;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getCtpFundingSource()
+    {
+        return $this->ctpFundingSource;
+    }
+
+    /**
+     * @param mixed $ctpFundingSource
+     */
+    public function setCtpFundingSource($ctpFundingSource)
+    {
+        $this->ctpFundingSource = $ctpFundingSource;
     }
     /////////// EOF CTP fields ///////////
 
@@ -3586,7 +3596,7 @@ class Project {
         if( $this->getCreateDate() ) {
             $createDateStr = " on " . $this->getCreateDate()->format('m/d/Y');
         }
-        //submitter can be null (e.g. projects created by the public CTP inquiry form)
+        //submitter can be null (e.g. projects created by the public CTP inquiry/project form)
         $submitterStr = "";
         $submitter = $this->getSubmitter();
         if( $submitter ) {
@@ -3608,7 +3618,7 @@ class Project {
     public function getProjectSubmitterDetails( $separator='; ' ) {
         $details = '';
 
-        //submitter can be null (e.g. projects created by the public CTP inquiry form)
+        //submitter can be null (e.g. projects created by the public CTP inquiry/project form)
         $submitter = $this->getSubmitter();
         if( !$submitter ) {
             return $details;

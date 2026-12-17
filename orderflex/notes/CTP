@@ -7,6 +7,7 @@ And then navigate to localhost:3000 on your local browser
 find folder: find / -type d -iname "path2path" 2>/dev/null
 
 
+If package.json changed -> npm install to update package-lock.json
 
 
 Department *
@@ -196,3 +197,39 @@ notification from view.med.cornell.edu , and the cron job on view.online/c/wcm/p
 will be the "safeguard" that will send out an email in case the syncing is failing.
 
 Please implement the above next (before anything else) and let us know when done.
+
+17 Dec 2026
+add these 3 new ones:
+
+“CTP Project Request”
+“CTP Mini-Grant Application”
+“CTP Conference Project Request”
+
+with the Internal vs External in that separate drop down menu on the “New” project selector page it should then look this way:
+
+“New Internal CTP Project Request”
+“New Internal CTP Mini-Grant Application”
+“New Internal CTP Conference Project Request”
+
+“New External CTP Project Request”
+“New External CTP Mini-Grant Application”
+“New External CTP Conference Project Request”
+
+CTP Project Request:
+New: Department plus Institution
+Background & Introduction (max 500 words)
+Experimental Plan Summary (max 500 words)
+Funding Source (max 100 words)
+
+please note in the new update that I had pushed to git,
+the comp path static page was removed and there is now a cytogenetics static page.
+
+On home page:
+CP Research Lab - removed
+new "Cytogenetics Lab"
+
+On Dashboard page:
+new "Cohort Slide Viewer & Annotation" - Cannot read properties of undefined (reading 'findMany')
+new "Hot Slide Cache" - Cannot read properties of undefined (reading 'findMany')
+
+
