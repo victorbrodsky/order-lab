@@ -373,16 +373,23 @@
                     {#{{ formmacros.field(form.description)|raw }}#}
 
                     {#Hide the fields (from $budgetSummary to $expectedCompletionDate)#}
-                    {% if form.budgetSummary is defined %}
+                    {% if form.budgetSummary is defined and not form.budgetSummary.rendered %}
                         {{ formmacros.field(form.budgetSummary) }}
-
+                    {% endif %}
+                    {% if form.objective is defined and not form.objective.rendered %}
                         {#{{ formmacros.field(form.hypothesis) }}#}
                         {{ formmacros.field(form.objective) }}
+                    {% endif %}
+                    {% if form.expectedResults is defined and not form.expectedResults.rendered %}
                         {{ formmacros.field(form.expectedResults) }}
-
+                    {% endif %}
+                    {% if form.numberOfCases is defined and not form.numberOfCases.rendered %}
                         {{ formmacros.field(form.numberOfCases) }}
+                    {% endif %}
+                    {% if form.numberOfCohorts is defined and not form.numberOfCohorts.rendered %}
                         {{ formmacros.field(form.numberOfCohorts) }}
-
+                    {% endif %}
+                    {% if form.expectedCompletionDate is defined and not form.expectedCompletionDate.rendered %}
                         {{ formmacros.fieldDateLabel(form.expectedCompletionDate,'allow-future-date') }}
                     {% endif %}
                     {#Hide the fields (from $budgetSummary to $expectedCompletionDate)#}

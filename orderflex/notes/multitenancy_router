@@ -1,0 +1,11 @@
+Problem: Cron jobs don't know what is the domain name to generate correct url.
+Currently, $liveSiteRootUrl = $userSecUtil->getSiteSettingParameter('liveSiteRootUrl'); is used but it's not ideal.
+
+Configuring the Request Context per Command . Set it to liveSiteRootUrl instead of localhost
+add new site settings parameter 'current server url' or 'Domain name' or 'hostname' for cron job emails (?)
+
+Or add 'Domain name' oleg_userdirectorybundle_tenantmanager[tenants][1][domainName] for cron job emails
+from https://view.online/tenant-manager/directory/settings/tenant-manager/configure/
+to http://symfony.com/doc/current/cookbook/console/request_context.html
+
+Rewrite routerGenerateWrapper with correct schema and domain name

@@ -1629,6 +1629,8 @@ class UserTenantUtil
 //        $tenant->setInstitutionTitle($tenantArr['institutiontitle']);
     }
 
+    //Configuring the Request Context per Command . Set it to liveSiteRootUrl instead of localhost
+    //TODO: see C:\Users\cinav\Documents\WCMC\ORDER\order-lab\orderflex\notes\multitenancy_router
     //Wrapper for $router->generate when run with command and HaProxy, the route does not have base url
     //For example it generates http://localhost/fellowship-applications/download/1507
     // instead of http://localhost/c/wcm/pathology/fellowship-applications/download/1507
