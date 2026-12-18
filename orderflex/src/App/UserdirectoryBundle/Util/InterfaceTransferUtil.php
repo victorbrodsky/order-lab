@@ -3282,6 +3282,19 @@ class InterfaceTransferUtil {
                 'ctpContactEmail',
                 'ctpPlanSummary',
                 'ctpFundingSource',
+
+                //CTP mini-grant fields
+                'ctpInnovation',
+                'ctpImpact',
+                'ctpPreliminary',
+                'ctpPitfall',
+                'ctpTimeline',
+                'ctpScope',
+                'ctpPersonnel',
+                'ctpRegulatory',
+                'ctpReferences',
+
+                'budgetSummary',
                 
                 //Files
                 'documents' => ['uploadDirectory','originalname','uniqueid','uniquename','type'=>['name']],

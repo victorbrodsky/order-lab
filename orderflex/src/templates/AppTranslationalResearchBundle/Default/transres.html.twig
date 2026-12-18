@@ -1394,12 +1394,19 @@ Show this accordion by default in an open + visible state.
 
 {% macro projectInitialInquiryRequesters( form, project, cycle ) %}
     {% import "AppOrderformBundle/Default/formmacros.html.twig" as formmacros %}
+    {% set projectSpecialtyStr = project.getProjectSpecialtyStr()|default('')|lower %}
     <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
         <div class="panel panel-default">
             <div class="panel-heading" role="tab" id="projectRequestersHeading">
                 <h4 class="panel-title">
                     <a role="button" data-toggle="collapse" data-parent="#accordion" href="#projectRequesters" aria-expanded="true">
-                        Project's Initial Inquiry
+                        {% if projectSpecialtyStr == 'ctpminigrant' %}
+                            CTP Mini-Grant Application
+                        {% elseif projectSpecialtyStr in ['ctp','ctpconference'] %}
+                            CTP Project Request
+                        {% else %}
+                            Project's Initial Inquiry
+                        {% endif %}
                     </a>
                 </h4>
             </div>
@@ -1428,9 +1435,44 @@ Show this accordion by default in an open + visible state.
                     {% if form.ctpContactEmail is defined %}
                         {{ formmacros.field(form.ctpContactEmail) }}
                     {% endif %}
+
+                    {#CTP Mini-Grant fields (rendered only for the 'CTP Mini-Grant Application' specialty)#}
+                    {% if form.ctpInnovation is defined %}
+                        {{ formmacros.field(form.ctpInnovation) }}
+                    {% endif %}
+                    {% if form.ctpImpact is defined %}
+                        {{ formmacros.field(form.ctpImpact) }}
+                    {% endif %}
+                    {% if form.ctpPreliminary is defined %}
+                        {{ formmacros.field(form.ctpPreliminary) }}
+                    {% endif %}
+
                     {% if form.ctpPlanSummary is defined %}
                         {{ formmacros.field(form.ctpPlanSummary) }}
                     {% endif %}
+
+                    {% if form.ctpPitfall is defined %}
+                        {{ formmacros.field(form.ctpPitfall) }}
+                    {% endif %}
+                    {% if form.ctpTimeline is defined %}
+                        {{ formmacros.field(form.ctpTimeline) }}
+                    {% endif %}
+                    {% if form.ctpScope is defined %}
+                        {{ formmacros.field(form.ctpScope) }}
+                    {% endif %}
+                    {% if form.ctpPersonnel is defined %}
+                        {{ formmacros.field(form.ctpPersonnel) }}
+                    {% endif %}
+                    {% if form.budgetSummary is defined %}
+                        {{ formmacros.field(form.budgetSummary) }}
+                    {% endif %}
+                    {% if form.ctpRegulatory is defined %}
+                        {{ formmacros.field(form.ctpRegulatory) }}
+                    {% endif %}
+                    {% if form.ctpReferences is defined %}
+                        {{ formmacros.field(form.ctpReferences) }}
+                    {% endif %}
+
                     {% if form.ctpFundingSource is defined %}
                         {{ formmacros.field(form.ctpFundingSource) }}
                     {% endif %}

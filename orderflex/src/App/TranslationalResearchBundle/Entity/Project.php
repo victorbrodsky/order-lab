@@ -3532,6 +3532,134 @@ class Project {
     {
         $this->ctpInnovation = $ctpInnovation;
     }
+
+    /**
+     * @return mixed
+     */
+    public function getCtpImpact()
+    {
+        return $this->ctpImpact;
+    }
+
+    /**
+     * @param mixed $ctpImpact
+     */
+    public function setCtpImpact($ctpImpact)
+    {
+        $this->ctpImpact = $ctpImpact;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getCtpPreliminary()
+    {
+        return $this->ctpPreliminary;
+    }
+
+    /**
+     * @param mixed $ctpPreliminary
+     */
+    public function setCtpPreliminary($ctpPreliminary)
+    {
+        $this->ctpPreliminary = $ctpPreliminary;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getCtpPitfall()
+    {
+        return $this->ctpPitfall;
+    }
+
+    /**
+     * @param mixed $ctpPitfall
+     */
+    public function setCtpPitfall($ctpPitfall)
+    {
+        $this->ctpPitfall = $ctpPitfall;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getCtpTimeline()
+    {
+        return $this->ctpTimeline;
+    }
+
+    /**
+     * @param mixed $ctpTimeline
+     */
+    public function setCtpTimeline($ctpTimeline)
+    {
+        $this->ctpTimeline = $ctpTimeline;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getCtpScope()
+    {
+        return $this->ctpScope;
+    }
+
+    /**
+     * @param mixed $ctpScope
+     */
+    public function setCtpScope($ctpScope)
+    {
+        $this->ctpScope = $ctpScope;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getCtpPersonnel()
+    {
+        return $this->ctpPersonnel;
+    }
+
+    /**
+     * @param mixed $ctpPersonnel
+     */
+    public function setCtpPersonnel($ctpPersonnel)
+    {
+        $this->ctpPersonnel = $ctpPersonnel;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getCtpRegulatory()
+    {
+        return $this->ctpRegulatory;
+    }
+
+    /**
+     * @param mixed $ctpRegulatory
+     */
+    public function setCtpRegulatory($ctpRegulatory)
+    {
+        $this->ctpRegulatory = $ctpRegulatory;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getCtpReferences()
+    {
+        return $this->ctpReferences;
+    }
+
+    /**
+     * @param mixed $ctpReferences
+     */
+    public function setCtpReferences($ctpReferences)
+    {
+        $this->ctpReferences = $ctpReferences;
+    }
     /////////// EOF CTP fields ///////////
 
 

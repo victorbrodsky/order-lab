@@ -48,7 +48,7 @@
         {{ transres.getProjectReviewPrototypeFormData(form,cycle,sitename) }}
 
         {#project.getProjectSpecialtyStr()={{ project.getProjectSpecialtyStr() }}#}
-        {% if (project.getProjectSpecialtyStr()|default('')|lower) == 'inquiry' %}
+        {% if (project.getProjectSpecialtyStr()|default('')|lower) in ['inquiry','ctp','ctpminigrant','ctpconference'] %}
             {{ transres.projectInitialInquiryRequesters(form,project,cycle) }}
         {% else %}
             {{ transres.projectRequesters(form,project,cycle) }}

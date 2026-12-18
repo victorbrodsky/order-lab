@@ -908,8 +908,12 @@ class ProjectType extends AbstractType
             }
         ));
 
+        $hypothesisLabel = "Hypothesis:";
+        if( $this->params['project']->getProjectSpecialtyStr() == 'CTPMINIGRANT' ) {
+            $hypothesisLabel = "Hypothesis & Goals:";
+        }
         $builder->add('hypothesis', null, array(
-            'label' => "Hypothesis:",
+            'label' => $hypothesisLabel,
             'attr' => array('class' => 'textarea form-control')
         ));
 
@@ -1409,6 +1413,111 @@ class ProjectType extends AbstractType
                 ));
                 $builder->add('ctpPlanSummary', null, array(
                     'label' => "Experimental Plan Summary:",
+                    'required' => false,
+                    'attr' => array('class' => 'textarea form-control')
+                ));
+            }
+        }
+
+        //CTP project request fields ('CTP Project', 'CTP Mini-Grant Application', 'CTP Conference Project')
+        if( in_array($this->params['project']->getProjectSpecialtyStr(), array('CTP','CTPMINIGRANT','CTPCONFERENCE')) ) {
+            $builder->add('ctpPiName', TextType::class, array(
+                'label' => "Principal Investigator:",
+                'required' => false,
+                'attr' => array('class' => 'form-control')
+            ));
+            $builder->add('ctpInstitution', TextType::class, array(
+                'label' => "Institution:",
+                'required' => false,
+                'attr' => array('class' => 'form-control')
+            ));
+            $builder->add('ctpDepartment', TextType::class, array(
+                'label' => "Department:",
+                'required' => false,
+                'attr' => array('class' => 'form-control')
+            ));
+            $builder->add('ctpPhone', TextType::class, array(
+                'label' => "Phone:",
+                'required' => false,
+                'attr' => array('class' => 'form-control')
+            ));
+            $builder->add('ctpContactName', TextType::class, array(
+                'label' => "Contact Name:",
+                'required' => false,
+                'attr' => array('class' => 'form-control')
+            ));
+            $builder->add('ctpContactEmail', TextType::class, array(
+                'label' => "Contact Email Address:",
+                'required' => false,
+                'attr' => array('class' => 'form-control')
+            ));
+
+            if( $this->params['project']->getProjectSpecialtyStr() == 'CTPMINIGRANT' ) {
+                //Mini-Grant specific fields
+                $builder->add('ctpPlanSummary', null, array(
+                    'label' => "Experimental Plan - Biostatistics:",
+                    'required' => false,
+                    'attr' => array('class' => 'textarea form-control')
+                ));
+                $builder->add('ctpInnovation', null, array(
+                    'label' => "Innovation:",
+                    'required' => false,
+                    'attr' => array('class' => 'textarea form-control')
+                ));
+                $builder->add('ctpImpact', null, array(
+                    'label' => "Clinical Relevance and Impact:",
+                    'required' => false,
+                    'attr' => array('class' => 'textarea form-control')
+                ));
+                $builder->add('ctpPreliminary', null, array(
+                    'label' => "Work to Date & Preliminary Data:",
+                    'required' => false,
+                    'attr' => array('class' => 'textarea form-control')
+                ));
+                $builder->add('ctpPitfall', null, array(
+                    'label' => "Pitfalls & Alternatives:",
+                    'required' => false,
+                    'attr' => array('class' => 'textarea form-control')
+                ));
+                $builder->add('ctpTimeline', null, array(
+                    'label' => "Timeline & Milestones:",
+                    'required' => false,
+                    'attr' => array('class' => 'textarea form-control')
+                ));
+                $builder->add('ctpScope', null, array(
+                    'label' => "Scope and Future Plans:",
+                    'required' => false,
+                    'attr' => array('class' => 'textarea form-control')
+                ));
+                $builder->add('ctpPersonnel', null, array(
+                    'label' => "Personnel:",
+                    'required' => false,
+                    'attr' => array('class' => 'textarea form-control')
+                ));
+                $builder->add('budgetSummary', null, array(
+                    'label' => "Budget:",
+                    'required' => false,
+                    'attr' => array('class' => 'textarea form-control')
+                ));
+                $builder->add('ctpRegulatory', null, array(
+                    'label' => "IRB and Regulatory Information:",
+                    'required' => false,
+                    'attr' => array('class' => 'textarea form-control')
+                ));
+                $builder->add('ctpReferences', null, array(
+                    'label' => "References:",
+                    'required' => false,
+                    'attr' => array('class' => 'textarea form-control')
+                ));
+            } else {
+                //'CTP Project' and 'CTP Conference Project' fields
+                $builder->add('ctpPlanSummary', null, array(
+                    'label' => "Experimental Plan Summary:",
+                    'required' => false,
+                    'attr' => array('class' => 'textarea form-control')
+                ));
+                $builder->add('ctpFundingSource', null, array(
+                    'label' => "Funding Source:",
                     'required' => false,
                     'attr' => array('class' => 'textarea form-control')
                 ));

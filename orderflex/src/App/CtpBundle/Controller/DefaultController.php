@@ -1166,24 +1166,81 @@ class DefaultController extends OrderAbstractController
                     $requestSummary[] = 'Experimental Plan - Biostatistics: '.$experimentalPlanBiostatistics;
                 }
 
-                //remaining mini-grant sections are recorded in the request summary (project[otherResource])
-                $minigrantFields = array(
-                    'innovation' => 'Innovation',
-                    'clinicalRelevance' => 'Clinical Relevance and Impact',
-                    'workToDate' => 'Work to Date & Preliminary Data',
-                    'pitfalls' => 'Pitfalls & Alternatives',
-                    'timeline' => 'Timeline & Milestones',
-                    'scope' => 'Scope and Future Plans',
-                    'personnel' => 'Personnel',
-                    'budget' => 'Budget',
-                    'irbInfo' => 'IRB and Regulatory Information',
-                    'references' => 'References',
-                );
-                foreach( $minigrantFields as $fieldName=>$label ) {
-                    $fieldValue = $this->getTrimmedRequestValue($request, $fieldName);
-                    if( $fieldValue ) {
-                        $requestSummary[] = $label.': '.$fieldValue;
+                //remaining mini-grant sections are mapped to dedicated CTP fields
+                // (also recorded in the request summary => project[otherResource])
+
+                //'Innovation' => project[ctpInnovation]
+                $innovation = $this->getTrimmedRequestValue($request, 'innovation');
+                if( $innovation ) {
+                    $project->setCtpInnovation($innovation);
+                    $requestSummary[] = 'Innovation: '.$innovation;
+                }
+
+                //'Clinical Relevance and Impact' => project[ctpImpact]
+                $clinicalRelevance = $this->getTrimmedRequestValue($request, 'clinicalRelevance');
+                if( $clinicalRelevance ) {
+                    $project->setCtpImpact($clinicalRelevance);
+                    $requestSummary[] = 'Clinical Relevance and Impact: '.$clinicalRelevance;
+                }
+
+                //'Work to Date & Preliminary Data' => project[ctpPreliminary]
+                $workToDate = $this->getTrimmedRequestValue($request, 'workToDate');
+                if( $workToDate ) {
+                    $project->setCtpPreliminary($workToDate);
+                    $requestSummary[] = 'Work to Date & Preliminary Data: '.$workToDate;
+                }
+
+                //'Pitfalls & Alternatives' => project[ctpPitfall]
+                $pitfalls = $this->getTrimmedRequestValue($request, 'pitfalls');
+                if( $pitfalls ) {
+                    $project->setCtpPitfall($pitfalls);
+                    $requestSummary[] = 'Pitfalls & Alternatives: '.$pitfalls;
+                }
+
+                //'Timeline & Milestones' => project[ctpTimeline]
+                $timeline = $this->getTrimmedRequestValue($request, 'timeline');
+                if( $timeline ) {
+                    $project->setCtpTimeline($timeline);
+                    $requestSummary[] = 'Timeline & Milestones: '.$timeline;
+                }
+
+                //'Scope and Future Plans' => project[ctpScope]
+                $scope = $this->getTrimmedRequestValue($request, 'scope');
+                if( $scope ) {
+                    $project->setCtpScope($scope);
+                    $requestSummary[] = 'Scope and Future Plans: '.$scope;
+                }
+
+                //'Personnel' => project[ctpPersonnel]
+                $personnel = $this->getTrimmedRequestValue($request, 'personnel');
+                if( $personnel ) {
+                    $project->setCtpPersonnel($personnel);
+                    $requestSummary[] = 'Personnel: '.$personnel;
+                }
+
+                //'Budget' => project[budgetSummary] (full text) and project[totalCost] (parsed 'Project budget amount ($)')
+                $budget = $this->getTrimmedRequestValue($request, 'budget');
+                if( $budget ) {
+                    $project->setBudgetSummary($budget);
+                    $budgetAmount = $project->strToDecimal($budget);
+                    if( $budgetAmount ) {
+                        $project->setTotalCost($budgetAmount);
                     }
+                    $requestSummary[] = 'Budget: '.$budget;
+                }
+
+                //'IRB and Regulatory Information' => project[ctpRegulatory]
+                $irbInfo = $this->getTrimmedRequestValue($request, 'irbInfo');
+                if( $irbInfo ) {
+                    $project->setCtpRegulatory($irbInfo);
+                    $requestSummary[] = 'IRB and Regulatory Information: '.$irbInfo;
+                }
+
+                //'References' => project[ctpReferences]
+                $references = $this->getTrimmedRequestValue($request, 'references');
+                if( $references ) {
+                    $project->setCtpReferences($references);
+                    $requestSummary[] = 'References: '.$references;
                 }
             } else {
                 //'Experimental Plan Summary' => project[ctpPlanSummary]
