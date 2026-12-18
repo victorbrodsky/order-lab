@@ -870,6 +870,49 @@ class Project {
     private $ctpFundingSource;
     ////// EOF CTP text fields to be able to merge CTP project Initial Inquiry //////
 
+    ///////// CTP Mini-Grant additional 10 fields ///////////
+    //3: Innovation, Clinical Relevance and Impact, Work to Date & Preliminary Data,
+    //4: Pitfalls & Alternatives, Timeline & Milestones, Scope and Future Plans, Personnel,
+    //3: Budget, IRB and Regulatory Information, References
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    private $ctpInnovation;
+
+    //Clinical Relevance and Impact
+    #[ORM\Column(type: 'text', nullable: true)]
+    private $ctpImpact;
+
+    //Work to Date & Preliminary Data
+    #[ORM\Column(type: 'text', nullable: true)]
+    private $ctpPreliminary;
+
+    //Pitfalls & Alternatives
+    #[ORM\Column(type: 'text', nullable: true)]
+    private $ctpPitfall;
+
+    //Timeline & Milestones
+    #[ORM\Column(type: 'text', nullable: true)]
+    private $ctpTimeline;
+
+    //Scope and Future Plans
+    #[ORM\Column(type: 'text', nullable: true)]
+    private $ctpScope;
+
+    //Personnel
+    #[ORM\Column(type: 'text', nullable: true)]
+    private $ctpPersonnel;
+
+    //Budget -> Project budget amount ($)
+
+    //IRB and Regulatory Information
+    #[ORM\Column(type: 'text', nullable: true)]
+    private $ctpRegulatory;
+
+    //References
+    #[ORM\Column(type: 'text', nullable: true)]
+    private $ctpReferences;
+    ///////// EOF CTP Mini-Grant additional fields ///////////
+
 
 
 
@@ -3472,6 +3515,22 @@ class Project {
     public function setCtpFundingSource($ctpFundingSource)
     {
         $this->ctpFundingSource = $ctpFundingSource;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getCtpInnovation()
+    {
+        return $this->ctpInnovation;
+    }
+
+    /**
+     * @param mixed $ctpInnovation
+     */
+    public function setCtpInnovation($ctpInnovation)
+    {
+        $this->ctpInnovation = $ctpInnovation;
     }
     /////////// EOF CTP fields ///////////
 

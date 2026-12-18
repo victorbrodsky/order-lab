@@ -236,3 +236,13 @@ Implement ability to submit the page http://127.0.0.1/center-for-translational-p
 For 'WCM Investigator Project Request' tab use project specialty 'CTP Project'
 For 'CTP Mini-Grant Application' tab use project specialty 'CTP Mini-Grant Application'
 For 'Conference Project Request (USCAP / AMP / AANP)' tab use project specialty 'CTP Conference Project'
+
+Not-matched fields:
+1) Mini-grant-only fields without entity homes:
+Innovation, Clinical Relevance and Impact, Work to Date & Preliminary Data,
+Pitfalls & Alternatives, Timeline & Milestones, Scope and Future Plans, Personnel,
+Budget, IRB and Regulatory Information, References → each becomes one summary line (the $minigrantFields loop).
+2) Two fields do have direct matches and are set on the entity and echoed into the summary:
+hypothesisGoals → Project.hypothesis, experimentalPlanBiostatistics → Project.ctpPlanSummary.
+3) Common fields (Date, Title, PI, Department, Phone, Institution, Contact Name/Email, Background)
+are also included, so the summary is a complete record of the form as submitted.
