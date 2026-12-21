@@ -4327,6 +4327,18 @@ class Project {
         return NULL;
     }
 
+    //Transferred projects: when the sync acknowledgement is received, the slave stores
+    //the master copy's globalId (e.g. "4084@WCMINT") and the ID column shows it instead
+    //of the local oid. In that case also show the original local oid:
+    //"CTPMINIGRANT4084@WCMINT (originally CTPMINIGRANT16)".
+    public function getOidWithOriginalId( $withExportId=true ) {
+        $globalIdInfo = $this->getGloablIdInfo();
+        if( $globalIdInfo && $this->oid ) {
+            return $globalIdInfo . " (originally " . $this->oid . ")";
+        }
+        return $this->getOid($withExportId);
+    }
+
     public function getRequesterGroupAbbreviation( $lowercase=true ) {
         $abbreviation = NULL;
         $requesterGroup = $this->getRequesterGroup();
