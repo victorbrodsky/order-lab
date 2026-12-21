@@ -170,15 +170,7 @@
             <form class="grid gap-5 mt-4" id="wcm-form" style="display: block;" method="post" action="{{ path('ctp_project_request') }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('ctp_project_request_submit') }}">
                 <input type="hidden" name="requestType" value="wcm">
-                <section class="grid gap-3 md:w-1/2">
-                    <div class="grid gap-1">
-                        <label class="text-sm text-gray-700">Date <span class="text-red-600">*</span></label>
-                        <input type="date" name="requestDate" required class="form-input" value="{{ app.request.request.get('requestDate')|default('') }}"/>
-                    </div>
-                </section>
 
-                <br>
-                <hr class="border-gray-200"/>
 
                 <section class="grid gap-3 md:grid-cols-2">
                     <div class="grid gap-1 md:col-span-2">
@@ -264,15 +256,7 @@
             <form class="grid gap-5 mt-4" id="ctp-form" style="display: none;" method="post" action="{{ path('ctp_project_request') }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('ctp_project_request_submit') }}">
                 <input type="hidden" name="requestType" value="minigrant">
-                <section class="grid gap-3 md:w-1/2">
-                    <div class="grid gap-1">
-                        <label class="text-sm text-gray-700">Date <span class="text-red-600">*</span></label>
-                        <input type="date" name="requestDate" required class="form-input" value="{{ app.request.request.get('requestDate')|default('') }}"/>
-                    </div>
-                </section>
 
-                <br>
-                <hr class="border-gray-200"/>
 
                 <section class="grid gap-3 md:grid-cols-2">
                     <div class="grid gap-1 md:col-span-2">
@@ -435,15 +419,7 @@
             <form class="grid gap-5 mt-4" id="conference-form" style="display: none;" method="post" action="{{ path('ctp_project_request') }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('ctp_project_request_submit') }}">
                 <input type="hidden" name="requestType" value="conference">
-                <section class="grid gap-3 md:w-1/2">
-                    <div class="grid gap-1">
-                        <label class="text-sm text-gray-700">Date <span class="text-red-600">*</span></label>
-                        <input type="date" name="requestDate" required class="form-input" value="{{ app.request.request.get('requestDate')|default('') }}"/>
-                    </div>
-                </section>
 
-                <br>
-                <hr class="border-gray-200"/>
 
                 <section class="grid gap-3 md:grid-cols-2">
                     <div class="grid gap-1 md:col-span-2">

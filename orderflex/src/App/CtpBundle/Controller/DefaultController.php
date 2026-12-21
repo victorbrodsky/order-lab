@@ -1119,11 +1119,8 @@ class DefaultController extends OrderAbstractController
             $requestSummary = array();
             $requestSummary[] = 'Request Type: '.$requestTypeLabel;
             $requestSummary[] = 'Submission Date: '.(new \DateTime())->format('m/d/Y');
-            //'Date' entered on the form is recorded in the summary; createDate keeps the server submission time
-            $requestDate = $this->getTrimmedRequestValue($request, 'requestDate');
-            if( $requestDate ) {
-                $requestSummary[] = 'Date: '.$requestDate;
-            }
+            //'Date' field was removed from the form; use the current date at submission time
+            $requestSummary[] = 'Date: '.(new \DateTime())->format('Y-m-d');
             $requestSummary[] = 'Project Title: '.$project->getTitle();
 
             //'Principal Investigator' => project[ctpPiName]
@@ -1424,7 +1421,6 @@ class DefaultController extends OrderAbstractController
     private function getRequiredProjectRequestFieldErrors(Request $request, string $requestType): array
     {
         $requiredFields = array(
-            'requestDate' => 'Date',
             'projectTitle' => 'Project Title',
             'principalInvestigator' => 'Principal Investigator',
             'department' => 'Department',
