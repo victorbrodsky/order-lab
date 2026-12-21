@@ -1,0 +1,1264 @@
+{% extends "AppCtpBundle/Default/base.html.twig" %}
+
+{% block title %}
+    Cytogenetics Lab | Center for Translational Pathology
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="/orderassets/AppCtpBundle/ctp_site/localhost_3000/_next/static/chunks/node_modules_next_dist_build_polyfills_polyfill-nomodule.js" nomodule></script>
+    {% if is_granted('ROLE_CTP_ADMIN') and isEditMode is defined and isEditMode %}
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                var textarea = document.getElementById('ctp-cytogenetics-page-content');
+                if (!textarea || typeof CodeMirror === 'undefined') {
+                    return;
+                }
+
+                var editor = CodeMirror.fromTextArea(textarea, {
+                    mode: 'htmlmixed',
+                    theme: 'default',
+                    lineNumbers: true,
+                    lineWrapping: true,
+                    viewportMargin: Infinity,
+                    indentUnit: 2,
+                    tabSize: 2
+                });
+                editor.setSize(null, 520);
+
+                var form = textarea.closest('form');
+                if (form) {
+                    form.addEventListener('submit', function() {
+                        editor.save();
+                    });
+                }
+            });
+        </script>
+    {% endif %}
+{% endblock %}
+
+{% block content_ctp %}
+    {% set defaultCytogeneticsPageContent %}
+    <main class="min-h-screen bg-zinc-50" id="top">
+        <div class="relative overflow-hidden border-b border-zinc-200 bg-white">
+            <div class="absolute inset-0 -z-10">
+                <div class="absolute -top-20 left-1/2 h-72 w-[60rem] -translate-x-1/2 rounded-full bg-zinc-100 blur-3xl"></div>
+                <div class="absolute -bottom-20 left-1/3 h-72 w-[60rem] -translate-x-1/2 rounded-full bg-zinc-100 blur-3xl"></div>
+            </div>
+            <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+                <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+                    <div class="max-w-2xl">
+                        <div class="mb-4 flex flex-wrap gap-2">
+                            <span class="inline-flex items-center rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-700">
+                                Translational Pathology
+                            </span>
+                            <span class="inline-flex items-center rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-700">
+                                Cytogenetics
+                            </span>
+                            <span class="inline-flex items-center rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-700">
+                                Shared Resource Core
+                            </span>
+                        </div>
+                        <h1 class="text-3xl font-semibold tracking-tight text-zinc-900 sm:text-4xl">
+                            Cytogenetics Lab
+                        </h1>
+                        <p class="mt-4 text-base leading-relaxed text-zinc-700">
+                            The
+                            <span class="font-semibold text-zinc-900">Cytogenetics Core Lab</span>
+                            is a shared resource of the Center for Translational Pathology within the Department of Pathology and Laboratory Medicine at Weill Cornell Medicine / NewYork-Presbyterian. We provide karyotyping analysis, FISH assays, chromosomal microarray, and cytogenomic specimen preparation services to support translational and clinical research.
+                        </p>
+                        <div class="mt-6 flex flex-wrap gap-3">
+                            <a href="#intake" class="rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-800">
+                                Request services
+                            </a>
+                            <a href="#services" class="rounded-xl border border-zinc-300 bg-white px-5 py-2.5 text-sm font-semibold text-zinc-900 transition hover:bg-zinc-50">
+                                View service menu
+                            </a>
+                        </div>
+                    </div>
+                    <div class="rounded-2xl border border-zinc-200 bg-white/80 shadow-sm backdrop-blur w-full p-5 lg:max-w-md">
+                        <div class="flex items-center gap-2 text-sm font-semibold text-zinc-900">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5 text-zinc-700">
+                                <path d="M13 2L3 14h7l-1 8 12-14h-7l-1-6z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                            </svg>
+                            What we offer
+                        </div>
+                        <ul class="mt-4 space-y-3 text-sm text-zinc-700">
+                            <li class="flex gap-2">
+                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5 mt-0.5 text-zinc-700">
+                                    <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                </svg>
+                                <span>Karyotyping for cell lines, iPSC, and cancer specimens (standard to high-complexity)</span>
+                            </li>
+                            <li class="flex gap-2">
+                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5 mt-0.5 text-zinc-700">
+                                    <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                </svg>
+                                <span>FISH assays on fresh and FFPE specimens with 70+ validated probes</span>
+                            </li>
+                            <li class="flex gap-2">
+                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5 mt-0.5 text-zinc-700">
+                                    <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                </svg>
+                                <span>Chromosomal microarray for genome-wide copy number variation and LOH</span>
+                            </li>
+                        </ul>
+                        <div class="mt-5 grid grid-cols-3 gap-3">
+                            <div class="rounded-2xl border border-zinc-200 bg-white px-5 py-4">
+                                <div class="text-xl font-semibold tracking-tight text-zinc-900">
+                                    Karyo
+                                </div>
+                                <div class="mt-1 text-sm text-zinc-600">
+                                    Karyotyping
+                                </div>
+                            </div>
+                            <div class="rounded-2xl border border-zinc-200 bg-white px-5 py-4">
+                                <div class="text-xl font-semibold tracking-tight text-zinc-900">
+                                    FISH
+                                </div>
+                                <div class="mt-1 text-sm text-zinc-600">
+                                    70+ probes
+                                </div>
+                            </div>
+                            <div class="rounded-2xl border border-zinc-200 bg-white px-5 py-4">
+                                <div class="text-xl font-semibold tracking-tight text-zinc-900">
+                                    CMA
+                                </div>
+                                <div class="mt-1 text-sm text-zinc-600">
+                                    Microarray
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-10 flex flex-wrap gap-2 text-sm">
+                    <a href="#overview" class="rounded-full border border-zinc-200 bg-white px-4 py-2 font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50">
+                        Overview
+                    </a>
+                    <a href="#services" class="rounded-full border border-zinc-200 bg-white px-4 py-2 font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50">
+                        Services
+                    </a>
+                    <a href="#probes" class="rounded-full border border-zinc-200 bg-white px-4 py-2 font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50">
+                        FISH Probes
+                    </a>
+                    <a href="#resources" class="rounded-full border border-zinc-200 bg-white px-4 py-2 font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50">
+                        Resources
+                    </a>
+                    <a href="#intake" class="rounded-full border border-zinc-200 bg-white px-4 py-2 font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50">
+                        Contact
+                    </a>
+                </div>
+            </div>
+        </div>
+        <section id="overview" class="scroll-mt-28">
+            <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+                <div class="mb-6">
+                    <div class="mb-2 text-sm font-semibold tracking-wide text-zinc-600">
+                        Cytogenomic assays for translational and clinical research
+                    </div>
+                    <h2 class="text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
+                        Core capabilities
+                    </h2>
+                </div>
+                <div class="grid gap-5 lg:grid-cols-3">
+                    <div class="rounded-2xl border border-zinc-200 bg-white/80 shadow-sm backdrop-blur p-5">
+                        <div class="flex items-center gap-2 text-sm font-semibold text-zinc-900">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5 text-zinc-700">
+                                <path d="M8 3c0 3 4 3 4 6s-4 3-4 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                                <path d="M16 3c0 3-4 3-4 6s4 3 4 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                                <path d="M5 9h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                                <path d="M5 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                            </svg>
+                            Karyotyping
+                        </div>
+                        <p class="mt-3 text-sm leading-relaxed text-zinc-700">
+                            Conventional cytogenetic analysis for cell line characterization (including stem and iPSC cells), and cancer specimen karyotyping from standard to high-complexity cases involving complex chromosomal abnormalities and clonality.
+                        </p>
+                    </div>
+                    <div class="rounded-2xl border border-zinc-200 bg-white/80 shadow-sm backdrop-blur p-5">
+                        <div class="flex items-center gap-2 text-sm font-semibold text-zinc-900">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5 text-zinc-700">
+                                <path d="M13 2L3 14h7l-1 8 12-14h-7l-1-6z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                            </svg>
+                            FISH Assays
+                        </div>
+                        <p class="mt-3 text-sm leading-relaxed text-zinc-700">
+                            Fluorescence in situ hybridization for gene mapping, copy number changes, and chromosomal rearrangements on both fresh and FFPE specimens, with a library of 70+ validated probes. Custom probes available upon request.
+                        </p>
+                    </div>
+                    <div class="rounded-2xl border border-zinc-200 bg-white/80 shadow-sm backdrop-blur p-5">
+                        <div class="flex items-center gap-2 text-sm font-semibold text-zinc-900">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5 text-zinc-700">
+                                <rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"></rect>
+                                <rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"></rect>
+                                <rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"></rect>
+                                <rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"></rect>
+                            </svg>
+                            Chromosomal Microarray
+                        </div>
+                        <p class="mt-3 text-sm leading-relaxed text-zinc-700">
+                            Array CGH / CMA for genome-wide copy number variation and loss of heterozygosity (LOH). Wet lab specimen preparation (CYT-4001) and dry lab computational analysis (CYT-4002) are available independently.
+                        </p>
+                    </div>
+                </div>
+                <div class="mt-6 rounded-2xl border border-zinc-200 bg-white p-6">
+                    <div class="text-sm font-semibold text-zinc-900">
+                        How the Cytogenetics Core operates
+                    </div>
+                    <p class="mt-2 text-sm leading-relaxed text-zinc-700">
+                        Projects are coordinated through CTP intake. Investigators are encouraged to discuss specimen requirements, complexity tier, and turnaround expectations prior to submission. Custom FISH probes are available upon request — contact intake to discuss target, availability, and pricing.
+                    </p>
+                </div>
+            </div>
+        </section>
+        <section id="services" class="scroll-mt-28">
+            <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+                <div class="mb-6">
+                    <div class="mb-2 text-sm font-semibold tracking-wide text-zinc-600">
+                        Fee schedule available upon request — contact CTP intake
+                    </div>
+                    <h2 class="text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
+                        Services
+                    </h2>
+                </div>
+                <div class="mb-6 rounded-2xl border border-zinc-200 bg-white p-5 flex items-start gap-3">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5 mt-0.5 shrink-0 text-zinc-500">
+                        <path d="M4 6h16v12H4V6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+                        <path d="M4 7l8 6 8-6" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+                    </svg>
+                    <p class="text-sm text-zinc-700">
+                        Pricing is available upon request. Email
+                        <a href="mailto:ctp-intake@med.cornell.edu" class="font-medium text-zinc-900 underline-offset-4 hover:underline">
+                            ctp-intake@med.cornell.edu
+                        </a>
+                        to receive the current fee schedule or discuss costs for your project.
+                    </p>
+                </div>
+                <div class="grid gap-8 lg:grid-cols-3">
+                    <div class="flex flex-col gap-8 lg:col-span-2">
+                        <div>
+                            <div class="mb-3 text-xs font-semibold uppercase tracking-widest text-zinc-500">
+                                Karyotyping Analysis
+                            </div>
+                            <div class="flex flex-col gap-3">
+                                <div class="rounded-xl border border-zinc-200 bg-white p-4">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="shrink-0 rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-zinc-600">
+                                            CYT-1001
+                                        </span>
+                                        <span class="font-medium text-zinc-900">Karyotyping analysis (cell line characterization)</span>
+                                    </div>
+                                    <p class="mt-1 text-sm italic leading-relaxed text-zinc-600">
+                                        Cell line characterization/authentication, including karyotyping analysis of stem and iPSC cells.
+                                    </p>
+                                </div>
+                                <div class="rounded-xl border border-zinc-200 bg-white p-4">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="shrink-0 rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-zinc-600">
+                                            CYT-1002
+                                        </span>
+                                        <span class="font-medium text-zinc-900">Karyotyping analysis (cancer specimens)</span>
+                                    </div>
+                                    <p class="mt-1 text-sm italic leading-relaxed text-zinc-600">
+                                        Characterization of chromosomal abnormalities and clonality in human cancer specimens.
+                                    </p>
+                                </div>
+                                <div class="rounded-xl border border-zinc-200 bg-white p-4">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="shrink-0 rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-zinc-600">
+                                            CYT-1003
+                                        </span>
+                                        <span class="font-medium text-zinc-900">Karyotyping analysis (high complexity, cancer specimens)</span>
+                                    </div>
+                                    <p class="mt-1 text-sm italic leading-relaxed text-zinc-600">
+                                        Analysis of highly complex chromosomal abnormalities and clonality in human cancer specimens.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="mb-3 text-xs font-semibold uppercase tracking-widest text-zinc-500">
+                                Cytogenetics Specimen Preparations
+                            </div>
+                            <div class="flex flex-col gap-3">
+                                <div class="rounded-xl border border-zinc-200 bg-white p-4">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="shrink-0 rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-zinc-600">
+                                            CYT-2001
+                                        </span>
+                                        <span class="font-medium text-zinc-900">Tissue culture (short term)</span>
+                                    </div>
+                                    <p class="mt-1 text-sm italic leading-relaxed text-zinc-600">
+                                        Tissue culture (short-term) preparations for karyotype analysis.
+                                    </p>
+                                </div>
+                                <div class="rounded-xl border border-zinc-200 bg-white p-4">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="shrink-0 rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-zinc-600">
+                                            CYT-2002
+                                        </span>
+                                        <span class="font-medium text-zinc-900">Tissue culture (long term)</span>
+                                    </div>
+                                    <p class="mt-1 text-sm italic leading-relaxed text-zinc-600">
+                                        Tissue culture (long-term culture) preparations for karyotype analysis.
+                                    </p>
+                                </div>
+                                <div class="rounded-xl border border-zinc-200 bg-white p-4">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="shrink-0 rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-zinc-600">
+                                            CYT-2003
+                                        </span>
+                                        <span class="font-medium text-zinc-900">Chromosome harvesting/banding</span>
+                                    </div>
+                                    <p class="mt-1 text-sm italic leading-relaxed text-zinc-600">
+                                        Cytogenetic specimen preparations, including harvest and G-banding.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="mb-3 text-xs font-semibold uppercase tracking-widest text-zinc-500">
+                                FISH Assays
+                            </div>
+                            <div class="flex flex-col gap-3">
+                                <div class="rounded-xl border border-zinc-200 bg-white p-4">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="shrink-0 rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-zinc-600">
+                                            CYT-3001
+                                        </span>
+                                        <span class="font-medium text-zinc-900">FISH assay (fresh specimens)</span>
+                                    </div>
+                                    <p class="mt-1 text-sm italic leading-relaxed text-zinc-600">
+                                        FISH analysis for gene mapping, copy number changes, and rearrangements (fresh specimens).
+                                    </p>
+                                </div>
+                                <div class="rounded-xl border border-zinc-200 bg-white p-4">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="shrink-0 rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-zinc-600">
+                                            CYT-3002
+                                        </span>
+                                        <span class="font-medium text-zinc-900">FISH assay (FFPE specimens)</span>
+                                    </div>
+                                    <p class="mt-1 text-sm italic leading-relaxed text-zinc-600">
+                                        FISH analysis for gene copy number changes and rearrangements (fixed specimens).
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="mb-3 text-xs font-semibold uppercase tracking-widest text-zinc-500">
+                                Chromosomal Microarray
+                            </div>
+                            <div class="flex flex-col gap-3">
+                                <div class="rounded-xl border border-zinc-200 bg-white p-4">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="shrink-0 rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-zinc-600">
+                                            CYT-4001
+                                        </span>
+                                        <span class="font-medium text-zinc-900">Chromosomal microarray (CMA) / array CGH — wet lab</span>
+                                    </div>
+                                    <p class="mt-1 text-sm italic leading-relaxed text-zinc-600">
+                                        Specimen preparations for CMA study of genome-wide copy number variation and loss of heterozygosity.
+                                    </p>
+                                </div>
+                                <div class="rounded-xl border border-zinc-200 bg-white p-4">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="shrink-0 rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-zinc-600">
+                                            CYT-4002
+                                        </span>
+                                        <span class="font-medium text-zinc-900">Chromosomal microarray analysis — dry lab</span>
+                                    </div>
+                                    <p class="mt-1 text-sm italic leading-relaxed text-zinc-600">
+                                        Genome-wide analysis of copy number variation and loss of heterozygosity.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rounded-2xl border border-zinc-200 bg-white/80 shadow-sm backdrop-blur p-6">
+                        <div class="text-sm font-semibold text-zinc-900">
+                            Typical request flow
+                        </div>
+                        <ol class="mt-4 space-y-3 text-sm text-zinc-700">
+                            <li class="flex gap-3">
+                                <div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-xs font-semibold text-white">
+                                    1
+                                </div>
+                                <span>Email CTP intake with specimen type, assay requested, and expected volume</span>
+                            </li>
+                            <li class="flex gap-3">
+                                <div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-xs font-semibold text-white">
+                                    2
+                                </div>
+                                <span>Align on workflow, complexity tier, and turnaround expectations</span>
+                            </li>
+                            <li class="flex gap-3">
+                                <div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-xs font-semibold text-white">
+                                    3
+                                </div>
+                                <span>Submit samples with required metadata and case information</span>
+                            </li>
+                            <li class="flex gap-3">
+                                <div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-xs font-semibold text-white">
+                                    4
+                                </div>
+                                <span>Receive results + optional consultation for interpretation or publication</span>
+                            </li>
+                        </ol>
+                        <a href="#intake" class="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-800">
+                            Start a request
+                        </a>
+                        <div class="mt-5 rounded-xl border border-zinc-200 bg-zinc-50 p-4">
+                            <div class="text-sm font-semibold text-zinc-900">
+                                Custom FISH probes
+                            </div>
+                            <p class="mt-1 text-sm text-zinc-700">
+                                Custom probes are available upon request. Contact intake to discuss target, availability, and pricing.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="probes" class="scroll-mt-28">
+            <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+                <div class="mb-6">
+                    <div class="mb-2 text-sm font-semibold tracking-wide text-zinc-600">
+                        2026 validated probe list — custom probes available upon request
+                    </div>
+                    <h2 class="text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
+                        FISH probe library
+                    </h2>
+                </div>
+                <div class="w-full overflow-x-auto rounded-xl border border-zinc-200 bg-white p-4">
+                    <svg viewBox="0 0 900 291" class="w-full" style="min-width:520px">
+                        <g>
+                            <rect x="32.5" y="18" width="9" height="49.69999999999999" rx="3" fill="#d4d4d8"></rect>
+                            <rect x="32.5" y="71.69999999999999" width="9" height="54.30000000000001" rx="3" fill="#d4d4d8"></rect>
+                            <text x="37" y="141" text-anchor="middle" font-size="8.5" fill="#71717a" font-family="system-ui,sans-serif">
+                                1
+                            </text>
+                        </g>
+                        <g>
+                            <rect x="106.5" y="21.092369477911646" width="9" height="39.69397590361446" rx="3" fill="#d4d4d8"></rect>
+                            <rect x="106.5" y="64.7863453815261" width="9" height="61.213654618473896" rx="3" fill="#d4d4d8"></rect>
+                            <text x="111" y="141" text-anchor="middle" font-size="8.5" fill="#71717a" font-family="system-ui,sans-serif">
+                                2
+                            </text>
+                        </g>
+                        <g>
+                            <rect x="180.5" y="40.53012048192771" width="9" height="38.23614457831326" rx="3" fill="#d4d4d8"></rect>
+                            <rect x="180.5" y="82.76626506024097" width="9" height="43.23373493975903" rx="3" fill="#d4d4d8"></rect>
+                            <text x="185" y="141" text-anchor="middle" font-size="8.5" fill="#71717a" font-family="system-ui,sans-serif">
+                                3
+                            </text>
+                        </g>
+                        <g>
+                            <rect x="254.5" y="44.06425702811245" width="9" height="30.734939759036138" rx="3" fill="#d4d4d8"></rect>
+                            <rect x="254.5" y="78.79919678714859" width="9" height="47.20080321285141" rx="3" fill="#d4d4d8"></rect>
+                            <text x="259" y="141" text-anchor="middle" font-size="8.5" fill="#71717a" font-family="system-ui,sans-serif">
+                                4
+                            </text>
+                        </g>
+                        <g>
+                            <rect x="328.5" y="48.04016064257027" width="9" height="35.581124497991965" rx="3" fill="#d4d4d8"></rect>
+                            <rect x="328.5" y="87.62128514056224" width="9" height="38.378714859437764" rx="3" fill="#d4d4d8"></rect>
+                            <text x="333" y="141" text-anchor="middle" font-size="8.5" fill="#71717a" font-family="system-ui,sans-serif">
+                                5
+                            </text>
+                        </g>
+                        <g>
+                            <rect x="402.5" y="52.4578313253012" width="9" height="28.216867469879517" rx="3" fill="#d4d4d8"></rect>
+                            <rect x="402.5" y="84.67469879518072" width="9" height="41.32530120481928" rx="3" fill="#d4d4d8"></rect>
+                            <text x="407" y="141" text-anchor="middle" font-size="8.5" fill="#71717a" font-family="system-ui,sans-serif">
+                                6
+                            </text>
+                        </g>
+                        <g>
+                            <rect x="476.5" y="57.75903614457832" width="9" height="28.906024096385536" rx="3" fill="#d4d4d8"></rect>
+                            <rect x="476.5" y="90.66506024096385" width="9" height="35.334939759036146" rx="3" fill="#d4d4d8"></rect>
+                            <text x="481" y="141" text-anchor="middle" font-size="8.5" fill="#71717a" font-family="system-ui,sans-serif">
+                                7
+                            </text>
+                        </g>
+                        <g>
+                            <rect x="550.5" y="63.502008032128515" width="9" height="26.37911646586346" rx="3" fill="#d4d4d8"></rect>
+                            <rect x="550.5" y="93.88112449799198" width="9" height="32.118875502008024" rx="3" fill="#d4d4d8"></rect>
+                            <text x="555" y="141" text-anchor="middle" font-size="8.5" fill="#71717a" font-family="system-ui,sans-serif">
+                                8
+                            </text>
+                        </g>
+                        <g>
+                            <rect x="624.5" y="65.71084337349397" width="9" height="20.42409638554217" rx="3" fill="#d4d4d8"></rect>
+                            <rect x="624.5" y="90.13493975903614" width="9" height="35.86506024096386" rx="3" fill="#d4d4d8"></rect>
+                            <text x="629" y="141" text-anchor="middle" font-size="8.5" fill="#71717a" font-family="system-ui,sans-serif">
+                                9
+                            </text>
+                        </g>
+                        <g>
+                            <rect x="698.5" y="68.36144578313252" width="9" height="21.855421686746993" rx="3" fill="#d4d4d8"></rect>
+                            <rect x="698.5" y="94.21686746987952" width="9" height="31.783132530120476" rx="3" fill="#d4d4d8"></rect>
+                            <text x="703" y="141" text-anchor="middle" font-size="8.5" fill="#71717a" font-family="system-ui,sans-serif">
+                                10
+                            </text>
+                        </g>
+                        <g>
+                            <rect x="772.5" y="68.36144578313252" width="9" height="24.240963855421683" rx="3" fill="#d4d4d8"></rect>
+                            <rect x="772.5" y="96.6024096385542" width="9" height="29.397590361445786" rx="3" fill="#d4d4d8"></rect>
+                            <text x="777" y="141" text-anchor="middle" font-size="8.5" fill="#71717a" font-family="system-ui,sans-serif">
+                                11
+                            </text>
+                        </g>
+                        <g>
+                            <rect x="846.5" y="69.24497991967871" width="9" height="21.502008032128515" rx="3" fill="#d4d4d8"></rect>
+                            <rect x="846.5" y="94.74698795180723" width="9" height="31.253012048192765" rx="3" fill="#d4d4d8"></rect>
+                            <text x="851" y="141" text-anchor="middle" font-size="8.5" fill="#71717a" font-family="system-ui,sans-serif">
+                                12
+                            </text>
+                        </g>
+                        <g>
+                            <rect x="32.5" y="214.63855421686748" width="9" height="6.561445783132541" rx="3" fill="#d4d4d8"></rect>
+                            <rect x="32.5" y="225.20000000000002" width="9" height="37.79999999999998" rx="3" fill="#d4d4d8"></rect>
+                            <text x="37" y="278" text-anchor="middle" font-size="8.5" fill="#71717a" font-family="system-ui,sans-serif">
+                                13
+                            </text>
+                        </g>
+                        <g>
+                            <rect x="106.5" y="217.7309236947791" width="9" height="6.981124497991971" rx="3" fill="#d4d4d8"></rect>
+                            <rect x="106.5" y="228.71204819277108" width="9" height="34.287951807228914" rx="3" fill="#d4d4d8"></rect>
+                            <text x="111" y="278" text-anchor="middle" font-size="8.5" fill="#71717a" font-family="system-ui,sans-serif">
+                                14
+                            </text>
+                        </g>
+                        <g>
+                            <rect x="180.5" y="219.93975903614458" width="9" height="7.01204819277109" rx="3" fill="#d4d4d8"></rect>
+                            <rect x="180.5" y="230.95180722891567" width="9" height="32.04819277108433" rx="3" fill="#d4d4d8"></rect>
+                            <text x="185" y="278" text-anchor="middle" font-size="8.5" fill="#71717a" font-family="system-ui,sans-serif">
+                                15
+                            </text>
+                        </g>
+                        <g>
+                            <rect x="254.5" y="225.24096385542168" width="9" height="15.891566265060248" rx="3" fill="#d4d4d8"></rect>
+                            <rect x="254.5" y="245.13253012048193" width="9" height="17.86746987951806" rx="3" fill="#d4d4d8"></rect>
+                            <text x="259" y="278" text-anchor="middle" font-size="8.5" fill="#71717a" font-family="system-ui,sans-serif">
+                                16
+                            </text>
+                        </g>
+                        <g>
+                            <rect x="328.5" y="228.33333333333334" width="9" height="10.466666666666669" rx="3" fill="#d4d4d8"></rect>
+                            <rect x="328.5" y="242.8" width="9" height="20.199999999999996" rx="3" fill="#d4d4d8"></rect>
+                            <text x="333" y="278" text-anchor="middle" font-size="8.5" fill="#71717a" font-family="system-ui,sans-serif">
+                                17
+                            </text>
+                        </g>
+                        <g>
+                            <rect x="402.5" y="229.65863453815263" width="9" height="14.610441767068266" rx="3" fill="#d4d4d8"></rect>
+                            <rect x="402.5" y="248.2690763052209" width="9" height="14.730923694779122" rx="3" fill="#d4d4d8"></rect>
+                            <text x="407" y="278" text-anchor="middle" font-size="8.5" fill="#71717a" font-family="system-ui,sans-serif">
+                                18
+                            </text>
+                        </g>
+                        <g>
+                            <rect x="476.5" y="238.93574297188755" width="9" height="9.989558232931728" rx="3" fill="#d4d4d8"></rect>
+                            <rect x="476.5" y="252.92530120481928" width="9" height="10.074698795180723" rx="3" fill="#d4d4d8"></rect>
+                            <text x="481" y="278" text-anchor="middle" font-size="8.5" fill="#71717a" font-family="system-ui,sans-serif">
+                                19
+                            </text>
+                        </g>
+                        <g>
+                            <rect x="550.5" y="237.1686746987952" width="9" height="10.245783132530107" rx="3" fill="#d4d4d8"></rect>
+                            <rect x="550.5" y="251.4144578313253" width="9" height="11.58554216867471" rx="3" fill="#d4d4d8"></rect>
+                            <text x="555" y="278" text-anchor="middle" font-size="8.5" fill="#71717a" font-family="system-ui,sans-serif">
+                                20
+                            </text>
+                        </g>
+                        <g>
+                            <rect x="624.5" y="244.23694779116465" width="9" height="3.6060240963855392" rx="3" fill="#d4d4d8"></rect>
+                            <rect x="624.5" y="251.8429718875502" width="9" height="11.157028112449801" rx="3" fill="#d4d4d8"></rect>
+                            <text x="629" y="278" text-anchor="middle" font-size="8.5" fill="#71717a" font-family="system-ui,sans-serif">
+                                21
+                            </text>
+                        </g>
+                        <g>
+                            <rect x="698.5" y="242.46987951807228" width="9" height="4.3084337349397686" rx="3" fill="#d4d4d8"></rect>
+                            <rect x="698.5" y="250.77831325301204" width="9" height="12.221686746987942" rx="3" fill="#d4d4d8"></rect>
+                            <text x="703" y="278" text-anchor="middle" font-size="8.5" fill="#71717a" font-family="system-ui,sans-serif">
+                                22
+                            </text>
+                        </g>
+                        <g>
+                            <rect x="772.5" y="196.5261044176707" width="9" height="24.70481927710844" rx="3" fill="#d4d4d8"></rect>
+                            <rect x="772.5" y="225.23092369477914" width="9" height="37.76907630522088" rx="3" fill="#d4d4d8"></rect>
+                            <text x="777" y="278" text-anchor="middle" font-size="8.5" fill="#71717a" font-family="system-ui,sans-serif">
+                                X
+                            </text>
+                        </g>
+                        <g>
+                            <rect x="846.5" y="238.93574297188755" width="9" height="5.819277108433738" rx="3" fill="#d4d4d8"></rect>
+                            <rect x="846.5" y="248.7550200803213" width="9" height="14.244979919678713" rx="3" fill="#d4d4d8"></rect>
+                            <text x="851" y="278" text-anchor="middle" font-size="8.5" fill="#71717a" font-family="system-ui,sans-serif">
+                                Y
+                            </text>
+                        </g>
+                        <circle cx="37" cy="29.07857142857143" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="37" cy="87.51388888888889" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="37" cy="21.692857142857143" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="37" cy="93.99166666666666" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="37" cy="90.75277777777777" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="481" cy="249.64070567986232" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="37" cy="93.99166666666666" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="111" cy="43.42842799770511" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="111" cy="41.939357429718875" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="111" cy="61.11858634538153" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="185" cy="101.75903614457832" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="185" cy="103.0710843373494" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="185" cy="104.38313253012048" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="259" cy="69.7845668387837" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="111" cy="250.1102409638554" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="259" cy="75.48979919678715" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="259" cy="79.64368585452922" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="333" cy="78.9103700516351" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="333" cy="110.34220214190094" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="333" cy="112.69657518964748" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="407" cy="70.80378657487091" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="111" cy="250.1102409638554" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="407" cy="68.64543889845095" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="629" cy="114.71164658634538" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="407" cy="66.48709122203098" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="407" cy="97.78313253012047" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="407" cy="99.04216867469879" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="481" cy="87.42881927710843" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="481" cy="87.42881927710843" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="481" cy="87.42881927710843" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="481" cy="111.61044176706828" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="481" cy="87.42881927710843" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="481" cy="112.70307898259705" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="481" cy="114.88835341365461" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="555" cy="90.74595983935743" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="555" cy="105.92735385988398" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="555" cy="90.74595983935743" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="629" cy="114.71164658634538" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="555" cy="105.92735385988398" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="111" cy="250.1102409638554" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="555" cy="102.91744756804998" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="629" cy="254.89531459170013" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="629" cy="79.32547332185887" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="629" cy="87.23797590361445" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="629" cy="76.92289156626505" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="629" cy="87.23797590361445" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="629" cy="114.71164658634538" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="703" cy="249.42718072289156" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="629" cy="114.71164658634538" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="703" cy="91.26265060240964" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="777" cy="97.38554216867469" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="111" cy="250.1102409638554" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="777" cy="97.38554216867469" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="777" cy="105.73493975903614" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="777" cy="106.66265060240963" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="777" cy="105.73493975903614" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="407" cy="251.99241410084784" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="703" cy="91.26265060240964" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="777" cy="106.66265060240963" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="777" cy="107.59036144578312" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="851" cy="90.2289156626506" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="851" cy="90.2289156626506" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="629" cy="254.89531459170013" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="851" cy="91.80690763052209" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="37" cy="227.84444444444446" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="37" cy="227.84444444444446" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="37" cy="227.84444444444446" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="111" cy="228.24356626506022" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="111" cy="250.1102409638554" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="111" cy="250.1102409638554" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="111" cy="250.1102409638554" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="259" cy="251.02911646586344" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="111" cy="250.1102409638554" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="407" cy="251.99241410084784" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="111" cy="250.1102409638554" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="407" cy="251.99241410084784" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="111" cy="250.1102409638554" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="481" cy="252.09819277108434" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="111" cy="250.1102409638554" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="555" cy="250.2803212851406" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="185" cy="228.59132530120482" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="185" cy="224.44578313253012" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="333" cy="248.19444444444446" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="259" cy="250.42168674698794" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="333" cy="239.46428571428572" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="333" cy="239.46428571428572" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="333" cy="240.30133333333333" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="333" cy="239.46428571428572" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="333" cy="241.768" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="333" cy="239.46428571428572" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="333" cy="240.30133333333333" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="407" cy="251.99241410084784" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="481" cy="249.64070567986232" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="481" cy="252.09819277108434" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="481" cy="249.64070567986232" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="555" cy="250.2803212851406" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="629" cy="254.89531459170013" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="703" cy="249.42718072289156" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="777" cy="211.78600114744694" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="851" cy="246.44224899598393" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="777" cy="211.78600114744694" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="851" cy="246.44224899598393" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="777" cy="222.1627309236948" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                        <circle cx="851" cy="246.44224899598393" r="3" fill="#ef4444" stroke="white" stroke-width="1" style="cursor:pointer"></circle>
+                    </svg>
+                    <p class="mt-2 flex items-center gap-1.5 text-xs text-zinc-500">
+                        <svg viewBox="0 0 10 10" class="inline-block h-3 w-3 shrink-0" aria-hidden="true">
+                            <circle cx="5" cy="5" r="4" fill="#ef4444" stroke="white" stroke-width="1"></circle>
+                        </svg>
+                        Hover a marker to see probe name · 69 probes mapped across chromosomes 1–22, X, Y
+                    </p>
+                </div>
+                <details class="mt-4 rounded-xl border border-zinc-200 bg-white">
+                    <summary class="cursor-pointer select-none px-5 py-3 text-sm font-medium text-zinc-700 hover:bg-zinc-50 rounded-xl">
+                        Full probe list (alphabetical)
+                    </summary>
+                    <div class="grid gap-x-6 gap-y-0 px-5 pb-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">CDKN2C/CKS1B</span>
+                            <span class="text-xs text-zinc-500">1p32.3/1q21.3</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">TP73/ANGPTL1</span>
+                            <span class="text-xs text-zinc-500">1p36.3/1q25.2</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">PBX1/TCF3/E2A</span>
+                            <span class="text-xs text-zinc-500">1q23.3/19p13.3</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">ABL2</span>
+                            <span class="text-xs text-zinc-500">1q25.2</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">ALK</span>
+                            <span class="text-xs text-zinc-500">2p23</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">MYCN/CEP2</span>
+                            <span class="text-xs text-zinc-500">2p24.3/2p11-q11</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">MECOM/EVI1</span>
+                            <span class="text-xs text-zinc-500">3q26.2</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">BCL6</span>
+                            <span class="text-xs text-zinc-500">3q27</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">TP63</span>
+                            <span class="text-xs text-zinc-500">3q28</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">FGFR3/IGH</span>
+                            <span class="text-xs text-zinc-500">4p16.3/14q32.3</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">CEP 4</span>
+                            <span class="text-xs text-zinc-500">4p11-q11</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">PDGFRα</span>
+                            <span class="text-xs text-zinc-500">4q12</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">D5S23,D5S721/EGR1</span>
+                            <span class="text-xs text-zinc-500">5p15.2/5q31.2</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">PDGFRB</span>
+                            <span class="text-xs text-zinc-500">5q33</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">CCND3/IGH</span>
+                            <span class="text-xs text-zinc-500">6p21.1/14q32.3</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">DEK/NUP214</span>
+                            <span class="text-xs text-zinc-500">6p23/9q34.12</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">DUSP22/IRF4</span>
+                            <span class="text-xs text-zinc-500">6p25</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">ROS1</span>
+                            <span class="text-xs text-zinc-500">6q22.1</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">MYB</span>
+                            <span class="text-xs text-zinc-500">6q23.2-q23.3</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">EGFR/CEP7</span>
+                            <span class="text-xs text-zinc-500">7p11.2/7p11.1-q11.1</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">D7Z1/D7S486</span>
+                            <span class="text-xs text-zinc-500">7p11.1-q11.2/7q31</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">EGFR/IRF5</span>
+                            <span class="text-xs text-zinc-500">7p11.2/7q32.1</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">TCRB</span>
+                            <span class="text-xs text-zinc-500">7q34</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">D8Z2</span>
+                            <span class="text-xs text-zinc-500">8p11.1-q11.1</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">MYC</span>
+                            <span class="text-xs text-zinc-500">8q24.21</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">FGFR1</span>
+                            <span class="text-xs text-zinc-500">8p11.23-p11.22</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">ABL1</span>
+                            <span class="text-xs text-zinc-500">9q34.12-q34.13</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">MYC/IGH</span>
+                            <span class="text-xs text-zinc-500">8q24.21/14q32.3</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">RUNX1T1/RUNX1</span>
+                            <span class="text-xs text-zinc-500">8q21.3/21q22.12</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">CDKN2A,P16/CEP9</span>
+                            <span class="text-xs text-zinc-500">9p21/9p11-q11</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">JAK2</span>
+                            <span class="text-xs text-zinc-500">9p24.1</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">CEP9</span>
+                            <span class="text-xs text-zinc-500">9p11-q11</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">ABL1/BCR</span>
+                            <span class="text-xs text-zinc-500">9q34.12/22q11.23</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">ASS1</span>
+                            <span class="text-xs text-zinc-500">9q34</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">CEP10</span>
+                            <span class="text-xs text-zinc-500">10p11.1-10q11.1</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">CCND1-MYEOV/IGH</span>
+                            <span class="text-xs text-zinc-500">11q13.3/14q32.3</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">CCND1/IGH</span>
+                            <span class="text-xs text-zinc-500">11q13.3</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">ATM</span>
+                            <span class="text-xs text-zinc-500">11q22.3</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">KMT2A/MLL</span>
+                            <span class="text-xs text-zinc-500">11q23</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">BIRC3,AP12/MALT1</span>
+                            <span class="text-xs text-zinc-500">11q22.2/18q21.32</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">CEP 11/D11S4559/D11S4612</span>
+                            <span class="text-xs text-zinc-500">10p11.1-10q11.1/11q23.3/11q24.3</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">ETV6</span>
+                            <span class="text-xs text-zinc-500">12p13</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">ETV6/RUNX1</span>
+                            <span class="text-xs text-zinc-500">12p13.3/21q22.12</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">CEP12/D13S319/LSI 13q34</span>
+                            <span class="text-xs text-zinc-500">12p11.1-12q11.1/13q14/13q14.3</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">RB1</span>
+                            <span class="text-xs text-zinc-500">13q14</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">TRA/D,TCR</span>
+                            <span class="text-xs text-zinc-500">14q11.2</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">TCL1</span>
+                            <span class="text-xs text-zinc-500">14q32.13</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">IGH</span>
+                            <span class="text-xs text-zinc-500">14q32.3</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">IGH/MAF</span>
+                            <span class="text-xs text-zinc-500">14q32.3/16q23.2</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">IGH/BCL2</span>
+                            <span class="text-xs text-zinc-500">14q32.2/18q21.32</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">IGH/MALT1</span>
+                            <span class="text-xs text-zinc-500">14q32.2/18q21.32</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">IGH/BCL3</span>
+                            <span class="text-xs text-zinc-500">14q32.2/19q13.31</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">IGH/MAFB</span>
+                            <span class="text-xs text-zinc-500">14q32.2/20q12</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">CEP15</span>
+                            <span class="text-xs text-zinc-500">15p11.1-q11.1</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">PML/RARA</span>
+                            <span class="text-xs text-zinc-500">15p24.1/17q21.2</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">CBFB</span>
+                            <span class="text-xs text-zinc-500">16q22</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">TP53</span>
+                            <span class="text-xs text-zinc-500">17p13.1</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">TP53/CEP17</span>
+                            <span class="text-xs text-zinc-500">17p13.1/17p11.2-q11.2</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">TP53/NF1</span>
+                            <span class="text-xs text-zinc-500">17p13/17q11.2</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">CEP17</span>
+                            <span class="text-xs text-zinc-500">17p13/17p11.2-q11.2</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">BCL2</span>
+                            <span class="text-xs text-zinc-500">18q21</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">ZNF443/GLTSCR1</span>
+                            <span class="text-xs text-zinc-500">19p13.2/19q13.3</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">EPOR</span>
+                            <span class="text-xs text-zinc-500">19p13.2</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">D20S108</span>
+                            <span class="text-xs text-zinc-500">20q12</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">ERG</span>
+                            <span class="text-xs text-zinc-500">21q22.2</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">IGL</span>
+                            <span class="text-xs text-zinc-500">22q11.2</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">CRLF2</span>
+                            <span class="text-xs text-zinc-500">Xp22.33/Yp11.32</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">P2RY8</span>
+                            <span class="text-xs text-zinc-500">Xp22.33/Yp11.32</span>
+                        </div>
+                        <div class="flex flex-col border-b border-zinc-100 py-2 last:border-0">
+                            <span class="text-sm font-medium text-zinc-900">CEPX/CEPY</span>
+                            <span class="text-xs text-zinc-500">Xp11.1-q11.1/Yp11.1-q11.1</span>
+                        </div>
+                    </div>
+                    <p class="px-5 pb-4 text-xs text-zinc-500">
+                        * Custom probes available upon request — contact CTP intake to discuss availability and pricing.
+                    </p>
+                </details>
+            </div>
+        </section>
+        <section id="resources" class="scroll-mt-28">
+            <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+                <div class="mb-6">
+                    <div class="mb-2 text-sm font-semibold tracking-wide text-zinc-600">
+                        Quick links for investigators
+                    </div>
+                    <h2 class="text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
+                        Resources
+                    </h2>
+                </div>
+                <div class="grid gap-4 lg:grid-cols-2">
+                    <a href="#" class="group flex items-start justify-between gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-left transition hover:border-zinc-300 hover:bg-zinc-50">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 font-medium text-zinc-900">
+                                <span class="truncate">Cytogenetics Core Lab Fee Schedule (2026)</span>
+                                <span class="inline-flex items-center rounded-md border border-zinc-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-zinc-700">
+                                    PDF
+                                </span>
+                            </div>
+                            <div class="mt-0.5 text-sm text-zinc-600">
+                                Full pricing for karyotyping, FISH, microarray, and specimen preparation
+                            </div>
+                        </div>
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5 mt-0.5 shrink-0 text-zinc-500 transition group-hover:text-zinc-700">
+                            <path d="M14 3h7v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                            <path d="M10 14L21 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                            <path d="M21 14v7H3V3h7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                    </a>
+                    <a href="#" class="group flex items-start justify-between gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-left transition hover:border-zinc-300 hover:bg-zinc-50">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 font-medium text-zinc-900">
+                                <span class="truncate">FISH Probe List (2026)</span>
+                                <span class="inline-flex items-center rounded-md border border-zinc-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-zinc-700">
+                                    PDF
+                                </span>
+                            </div>
+                            <div class="mt-0.5 text-sm text-zinc-600">
+                                Complete validated probe list with chromosome locations
+                            </div>
+                        </div>
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5 mt-0.5 shrink-0 text-zinc-500 transition group-hover:text-zinc-700">
+                            <path d="M14 3h7v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                            <path d="M10 14L21 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                            <path d="M21 14v7H3V3h7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                    </a>
+                    <a href="#" class="group flex items-start justify-between gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-left transition hover:border-zinc-300 hover:bg-zinc-50">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 font-medium text-zinc-900">
+                                <span class="truncate">Sample submission checklist</span>
+                                <span class="inline-flex items-center rounded-md border border-zinc-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-zinc-700">
+                                    PDF
+                                </span>
+                            </div>
+                            <div class="mt-0.5 text-sm text-zinc-600">
+                                Required metadata and pre-submission QC items
+                            </div>
+                        </div>
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5 mt-0.5 shrink-0 text-zinc-500 transition group-hover:text-zinc-700">
+                            <path d="M14 3h7v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                            <path d="M10 14L21 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                            <path d="M21 14v7H3V3h7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                    </a>
+                    <a href="#" class="group flex items-start justify-between gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-left transition hover:border-zinc-300 hover:bg-zinc-50">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 font-medium text-zinc-900">
+                                <span class="truncate">Publications</span>
+                                <span class="inline-flex items-center rounded-md border border-zinc-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-zinc-700">
+                                    LIST
+                                </span>
+                            </div>
+                            <div class="mt-0.5 text-sm text-zinc-600">
+                                Selected publications supported by the Cytogenetics Core
+                            </div>
+                        </div>
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5 mt-0.5 shrink-0 text-zinc-500 transition group-hover:text-zinc-700">
+                            <path d="M14 3h7v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                            <path d="M10 14L21 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                            <path d="M21 14v7H3V3h7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+        <section id="intake" class="scroll-mt-28">
+            <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+                <div class="mb-6">
+                    <div class="mb-2 text-sm font-semibold tracking-wide text-zinc-600">
+                        CTP intake coordinates core requests
+                    </div>
+                    <h2 class="text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
+                        Contact
+                        &amp;
+                        intake
+                    </h2>
+                </div>
+                <div class="grid gap-6 lg:grid-cols-3">
+                    <div class="rounded-2xl border border-zinc-200 bg-white/80 shadow-sm backdrop-blur p-6 lg:col-span-2">
+                        <div class="grid gap-5 sm:grid-cols-2">
+                            <div class="flex gap-3">
+                                <div class="mt-0.5">
+                                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5 text-zinc-700">
+                                        <path d="M4 6h16v12H4V6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+                                        <path d="M4 7l8 6 8-6" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-semibold text-zinc-900">
+                                        Email
+                                    </div>
+                                    <a href="mailto:ctp-intake@med.cornell.edu" class="mt-1 block text-sm text-zinc-700 underline-offset-4 hover:underline">
+                                        ctp-intake@med.cornell.edu
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="flex gap-3">
+                                <div class="mt-0.5">
+                                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5 text-zinc-700">
+                                        <path d="M22 16.92v3a2 2 0 01-2.18 2 19.86 19.86 0 01-8.63-3.07A19.5 19.5 0 013.15 10.8 19.86 19.86 0 01.08 2.18 2 2 0 012.06 0h3a2 2 0 012 1.72c.12.86.3 1.7.54 2.5a2 2 0 01-.45 2.11L6 7.09a16 16 0 006.91 6.91l.76-1.15a2 2 0 012.11-.45c.8.24 1.64.42 2.5.54A2 2 0 0122 16.92z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-semibold text-zinc-900">
+                                        Phone
+                                    </div>
+                                    <div class="mt-1 text-sm text-zinc-700">
+                                        Main: (212) 746-6464
+                                    </div>
+                                    <div class="text-sm text-zinc-700">
+                                        CTP Lab: (212) 746-6255
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex gap-3 sm:col-span-2">
+                                <div class="mt-0.5">
+                                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5 text-zinc-700">
+                                        <path d="M12 22s7-4.35 7-12a7 7 0 10-14 0c0 7.65 7 12 7 12z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+                                        <path d="M12 10a2 2 0 100-4 2 2 0 000 4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-semibold text-zinc-900">
+                                        Location
+                                    </div>
+                                    <div class="mt-1 text-sm text-zinc-700">
+                                        Weill Cornell Medicine · 413 E 69th St, F512
+                                        <br>
+                                        New York, NY 10021
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-6 rounded-2xl border border-zinc-200 bg-zinc-50 p-5">
+                            <div class="text-sm font-semibold text-zinc-900">
+                                What to include in your request
+                            </div>
+                            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                                <div class="flex gap-2 text-sm text-zinc-700">
+                                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5 mt-0.5 text-zinc-700">
+                                        <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                    </svg>
+                                    <span>Specimen type (cell line, cancer, iPSC) and fixation state (fresh/FFPE)</span>
+                                </div>
+                                <div class="flex gap-2 text-sm text-zinc-700">
+                                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5 mt-0.5 text-zinc-700">
+                                        <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                    </svg>
+                                    <span>Assay requested (karyotyping tier, FISH probe(s), microarray wet/dry lab)</span>
+                                </div>
+                                <div class="flex gap-2 text-sm text-zinc-700">
+                                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5 mt-0.5 text-zinc-700">
+                                        <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                    </svg>
+                                    <span>Sample count, desired turnaround, and any complexity flags</span>
+                                </div>
+                                <div class="flex gap-2 text-sm text-zinc-700">
+                                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5 mt-0.5 text-zinc-700">
+                                        <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                    </svg>
+                                    <span>IRB or protocol number if applicable; contact info for results reporting</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rounded-2xl border border-zinc-200 bg-white/80 shadow-sm backdrop-blur p-6">
+                        <div class="text-sm font-semibold text-zinc-900">
+                            Related CTP pages
+                        </div>
+                        <div class="mt-4 space-y-3 text-sm">
+                            <a class="block rounded-xl border border-zinc-200 bg-white px-4 py-3 font-medium text-zinc-900 transition hover:bg-zinc-50" href="{{ path('ctp_histocore_and_ihc_lab') }}">
+                                HistoCore
+                                &amp;
+                                IHC Lab
+                            </a>
+                            <a class="block rounded-xl border border-zinc-200 bg-white px-4 py-3 font-medium text-zinc-900 transition hover:bg-zinc-50" href="{{ path('ctp_misi-lab') }}">
+                                MISI / Multiplex Lab
+                            </a>
+                            <a class="block rounded-xl border border-zinc-200 bg-white px-4 py-3 font-medium text-zinc-900 transition hover:bg-zinc-50" href="{{ path('ctp_new-project-inquiry') }}">
+                                Start a New Project
+                            </a>
+                        </div>
+                        <div class="mt-6 rounded-2xl border border-zinc-200 bg-white p-5">
+                            <div class="text-sm font-semibold text-zinc-900">
+                                Get started
+                            </div>
+                            <p class="mt-2 text-sm text-zinc-700">
+                                Not sure which assay tier fits your study? Send a brief intake email and we'll help scope the right workflow.
+                            </p>
+                            <a href="mailto:ctp-intake@med.cornell.edu?subject=Cytogenetics%20Core%20-%20Project%20Intake" class="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-800">
+                                Email intake
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <div class="border-t border-zinc-200 bg-white">
+            <div class="mx-auto max-w-6xl px-4 py-8 text-sm text-zinc-600 sm:px-6 lg:px-8">
+                <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        Cytogenetics Lab —
+                        <a href="{{ department_url }}" target="_blank">{{ department_name }}</a>
+                        —
+                        <a href="{{ subinstitution_url }}" target="_blank">{{ subinstitution_name }}</a>
+                    </div>
+                    <a href="#top" class="font-medium text-zinc-900 underline-offset-4 hover:underline">Back to top</a>
+                </div>
+            </div>
+        </div>
+    </main>
+    {% endset %}
+
+    {% set effectiveCytogeneticsPageContent = cytogeneticsPageContent is defined and cytogeneticsPageContent ? cytogeneticsPageContent : defaultCytogeneticsPageContent %}
+
+    {% if is_granted('ROLE_CTP_ADMIN') and isEditMode is defined and isEditMode %}
+        <div class="mx-auto max-w-6xl px-6 py-6">
+            <h2 class="text-xl font-semibold text-wcm-red">Edit Cytogenetics Lab Page Content</h2>
+            <p class="mt-2 text-sm text-gray-700">Update the page HTML below. Click Save to publish changes.</p>
+
+            <form method="post" action="{{ path('ctp_cytogenetics_lab') }}" class="mt-4">
+                <input type="hidden" name="_token" value="{{ csrf_token('ctp_cytogenetics_lab_page_content') }}">
+                <input type="hidden" name="editMode" value="1">
+                <textarea id="ctp-cytogenetics-page-content" name="pageContent" class="form-control" style="min-height: 520px; font-family: monospace;">{{ effectiveCytogeneticsPageContent|e }}</textarea>
+
+                <div class="mt-4 flex items-center gap-3">
+                    <button type="submit" class="inline-flex rounded-md bg-wcm-red px-4 py-2 text-white font-medium shadow hover:bg-wcm-red/90 transition">Save</button>
+                    <a href="{{ path('ctp_cytogenetics_lab') }}" class="inline-flex rounded-md border border-gray-300 px-4 py-2 text-gray-700 font-medium hover:bg-gray-100 transition">Cancel</a>
+                </div>
+            </form>
+        </div>
+    {% else %}
+        {{ effectiveCytogeneticsPageContent|raw }}
+    {% endif %}
+{% endblock %}

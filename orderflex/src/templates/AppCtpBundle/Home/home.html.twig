@@ -158,10 +158,37 @@
                 </div>
             </a>
 
-            {# Comp Path Lab #}
-            <a class="group block h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-wcm-red focus-visible:ring-offset-2 rounded-xl" 
-               aria-label="Go to Computational Path Lab" 
-               {#href="/ctp_site/localhost_3000/computational-pathology.html"#}
+            {# Cytogenetics Lab #}
+            <a class="group block h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-wcm-red focus-visible:ring-offset-2 rounded-xl"
+               aria-label="Go to Cytogenetics Lab"
+               {#href="/ctp_site/localhost_3000/cytogenetics.html"#}
+               href="{{ path('ctp_cytogenetics_lab') }}"
+            >
+                <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm h-full">
+                    <div class="p-5 flex flex-col gap-2 min-h-[220px]">
+                        <div class="flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-microscope w-10 h-10 text-wcm-red shrink-0" aria-hidden="true">
+                                <path d="M6 18h8"></path>
+                                <path d="M3 22h18"></path>
+                                <path d="M14 22a7 7 0 1 0 0-14h-1"></path>
+                                <path d="M9 14h2"></path>
+                                <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"></path>
+                                <path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"></path>
+                            </svg>
+                            <h3 class="text-lg font-semibold text-wcm-red leading-snug clamp-2">Cytogenetics Lab</h3>
+                        </div>
+                        <p class="text-gray-600 clamp-3">Karyotyping, FISH, chromosome microarray, and cytogenomic workflow support.</p>
+                        <p class="mt-auto text-sm font-medium text-wcm-red opacity-0 transition group-hover:opacity-100">Explore →</p>
+                    </div>
+                    <div class="relative h-44 md:h-52 overflow-hidden">
+                        <img alt="Cytogenetics laboratory illustration" loading="lazy" class="object-cover w-full h-full transition duration-300 group-hover:scale-[1.02]" src="/orderassets/AppCtpBundle/ctp_site/localhost_3000/_next/comp3.jpg"/>
+                    </div>
+                </div>
+            </a>
+
+            {# Comp Path Lab card - commented out (hidden for now; may be needed later). Original static href: /ctp_site/localhost_3000/computational-pathology.html
+            <a class="group block h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-wcm-red focus-visible:ring-offset-2 rounded-xl"
+               aria-label="Go to Computational Path Lab"
                href="{{ path('ctp_comppathlab') }}"
             >
                 <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm h-full">
@@ -193,6 +220,7 @@
                     </div>
                 </div>
             </a>
+            #}
 
             {# Genomics Lab #}
             <a class="group block h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-wcm-red focus-visible:ring-offset-2 rounded-xl" 
@@ -228,10 +256,9 @@
                 </div>
             </a>
 
-            {# CP Research Lab #}
-            <a class="group block h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-wcm-red focus-visible:ring-offset-2 rounded-xl" 
-               aria-label="Go to CP Research Lab" 
-               {#href="/ctp_site/localhost_3000/cp-research.html"#}
+            {# CP Research Lab card - commented out (hidden for now; may be needed later). Original static href: /ctp_site/localhost_3000/cp-research.html
+            <a class="group block h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-wcm-red focus-visible:ring-offset-2 rounded-xl"
+               aria-label="Go to CP Research Lab"
                href="{{ path('ctp_cpresearchlab') }}"
             >
                 <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm h-full">
@@ -250,6 +277,7 @@
                     </div>
                 </div>
             </a>
+            #}
 
             {# Exp Cell Therapy Lab #}
             <a class="group block h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-wcm-red focus-visible:ring-offset-2 rounded-xl" 

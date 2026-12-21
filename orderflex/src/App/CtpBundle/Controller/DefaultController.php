@@ -761,6 +761,51 @@ class DefaultController extends OrderAbstractController
         );
     }
 
+    //Cytogenetics Lab
+    #[Route(path: '/cytogenetics-lab', name: 'ctp_cytogenetics_lab', methods: ['GET', 'POST'])]
+    #[Template('AppCtpBundle/Home/cytogenetics-lab.html.twig')]
+    public function cytogeneticsLabAction( Request $request ) {
+        $title = 'Center for Translational Pathology';
+
+        $pageName = 'ctp_cytogenetics_lab';
+        $csrfTokenId = 'ctp_cytogenetics_lab_page_content';
+
+        $em = $this->getDoctrine()->getManager();
+        $pageContentEntity = $this->getPageContentEntity($pageName, false);
+        $isAdmin = $this->isGranted('ROLE_CTP_ADMIN');
+        $editMode = $isAdmin && ($request->query->getBoolean('edit') || $request->request->getBoolean('editMode'));
+
+        if( $request->isMethod('POST') && !$isAdmin ) {
+            throw $this->createAccessDeniedException('Only CTP admins can edit cytogenetics page content');
+        }
+
+        if( $request->isMethod('POST') && $isAdmin ) {
+            $csrfToken = $request->request->get('_token');
+            if( !$this->isCsrfTokenValid($csrfTokenId, $csrfToken) ) {
+                throw $this->createAccessDeniedException('Invalid CSRF token for CTP cytogenetics page content update');
+            }
+
+            if( !$pageContentEntity ) {
+                $pageContentEntity = $this->getPageContentEntity($pageName, true);
+            }
+
+            $pageContent = $request->request->get('pageContent');
+            $pageContentEntity->setPageContent($pageContent);
+            $pageContentEntity->setUpdatedby($this->getUser());
+
+            $em->persist($pageContentEntity);
+            $em->flush();
+
+            return $this->redirectToRoute('ctp_cytogenetics_lab');
+        }
+
+        return array(
+            'title' => $title,
+            'cytogeneticsPageContent' => $pageContentEntity ? $pageContentEntity->getPageContent() : null,
+            'isEditMode' => $editMode,
+        );
+    }
+
     //Exp Cell Therapy Lab
     #[Route(path: '/experimental-cellular-therapy-lab', name: 'ctp_ect', methods: ['GET', 'POST'])]
     #[Template('AppCtpBundle/Home/ect.html.twig')]
