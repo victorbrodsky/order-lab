@@ -1660,7 +1660,15 @@ class InterfaceTransferUtil {
                         );
                     }
 
-                    $resStr = $actionStr." "
+                    //liveSiteRootUrl or instanceId
+                    $serverName = $userSecUtil->getSiteSettingParameter('liveSiteRootUrl');
+                    if( !$serverName ) {
+                        $serverName = $userSecUtil->getSiteSettingParameter('instanceId');
+                    }
+                    if( !$serverName ) {
+                        $serverName = 'Unknown';
+                    }
+                    $resStr = $actionStr." on server ".$serverName." " //Created new Project on server ...
                         . "ID=". $transferableEntity->getId()
                         . "; sourceId=" . $transferableEntity->getSourceId() //WCMINT - product server, WCMTEST - test server
                         . "; oid=" . $transferableEntity->getOid()
@@ -1687,11 +1695,38 @@ class InterfaceTransferUtil {
                     );
 
                     //send email when project transfered
+                    $senderEmail = $transresUtil->getTransresSiteProjectParameter('fromEmail',$transferableEntity);
                     $emailUtil = $this->container->get('user_mailer_utility');
                     $systemEmail = $userSecUtil->getSiteSettingParameter('siteEmail');
                     //$adminsCcs = $transresUtil->getTransResAdminEmails($transferableEntity,true,true);
                     $subject = $eventType.' ID '.$transferableEntity->getId().': '.$actionStr;
-                    $emailUtil->sendEmail($systemEmail,$subject,$resStr );
+                    $emailUtil->sendEmail($systemEmail,$subject,$resStr,null,$senderEmail);
+
+                    //////////// send email to the submitter /////////////
+                    $submitterEmail = NULL;
+                    //project->ctpContactEmail
+                    if( method_exists($transferableEntity,'getCtpContactEmail') ) {
+                        $ctpContactEmail = $transferableEntity->getCtpContactEmail();
+                        if( $ctpContactEmail ) {
+                            $submitterEmail = $ctpContactEmail;
+                        }
+                    }
+
+                    //for other projects get submitter's email: $submitter->getSingleEmail(); or PI $submitterEmail = $project->getSubmitter()->getSingleEmail(false);
+                    if( !$submitterEmail && method_exists($transferableEntity,'getSubmitter') ) {
+                        $submitter = $transferableEntity->getSubmitter();
+                        if( $submitter && method_exists($submitter,'getSingleEmail') ) {
+                            $submitterEmail = $submitter->getSingleEmail();
+                        }
+                    }
+
+                    if( $submitterEmail ) {
+                        $subject = $actionStr." on server ".$serverName //Created new Project on server
+                            . " with ID ".$transferableEntity->getOid();
+                        $body = $subject . " and title ".$transferableEntity->getTitle();
+                        $emailUtil->sendEmail($submitterEmail,$subject,$body,null,$senderEmail);
+                    }
+                    //////////// EOF send email to the submitter /////////////
 
                     //Send Notification emails for projects involving Computational Pathology or a request for a bioinformatician
                     if( $transferableEntity->sendComputationalEmail() ) {
