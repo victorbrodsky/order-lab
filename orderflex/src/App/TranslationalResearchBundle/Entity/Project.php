@@ -4331,6 +4331,7 @@ class Project {
     //the master copy's globalId (e.g. "4084@WCMINT") and the ID column shows it instead
     //of the local oid. In that case also show the original local oid:
     //"CTPMINIGRANT4084@WCMINT (originally CTPMINIGRANT16)".
+    //When globalId is set AND gid != getId() -> that condition is the "transferred" marker
     public function getOidWithOriginalId( $withExportId=true ) {
         $globalIdInfo = $this->getGloablIdInfo();
         if( $globalIdInfo && $this->oid ) {

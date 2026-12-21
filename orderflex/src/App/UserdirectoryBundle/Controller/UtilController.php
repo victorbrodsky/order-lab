@@ -1453,8 +1453,9 @@ class UtilController extends OrderAbstractController {
         //clean $search
         $search = str_replace("'","",$search);
         $search = str_replace('"','',$search);
-        $search = preg_replace('/[^A-Za-z0-9\-]/', '', $search); // Removes special chars.
+        //$search = preg_replace('/[^A-Za-z0-9\-]/', '', $search); // Removes special chars.
 
+        //type=cwid<br>search=jess<br>limit=5<br>
         //echo "type=".$type."<br>";
         //echo "search=".$search."<br>";
         //echo "limit=".$limit."<br>";

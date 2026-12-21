@@ -38,7 +38,7 @@ function initTypeaheadUserSiteSearch() {
     //console.log('locale testUrl='+testUrl);
     ///// EOF Testing routing /////
 
-    var suggestions_limit = 5;
+    var suggestions_limit = 10; //5;
     var rateLimitBy = 'debounce'; //Can be either debounce or throttle. Defaults to debounce
     var rateLimitWait = 30; //The time interval in milliseconds that will be used by rateLimitBy. Defaults to 300
 
@@ -47,9 +47,9 @@ function initTypeaheadUserSiteSearch() {
     //Don't use prefetch because the results will be stored in the browser cache and will not be updated on the user search
 
     var userDBprefetch = null;
-    var institutionDBprefetch = null;
+    //var institutionDBprefetch = null;
     var cwidDBprefetch = null;
-    var admintitleDBprefetch = null;
+    //var admintitleDBprefetch = null;
     var singleDbprefetch = null;
     //if( document.getElementById("multiple-datasets-typeahead-search") ) { //navbar-multiple-datasets-typeahead-search present only on the other pages in he navbar
         //console.log('Home page');
@@ -57,16 +57,16 @@ function initTypeaheadUserSiteSearch() {
         var searchLimit = 100;
         //userDBprefetch = getCommonBaseUrl("util/common/user-data-search/user/"+searchLimit+"/prefetchmin","employees");
         userDBprefetch = Routing.generate('employees_user-data-search',{type: 'user', limit: searchLimit, search: 'prefetchmin'});
-        console.log('userDBprefetch='+userDBprefetch);
+        //console.log('userDBprefetch='+userDBprefetch);
 
         //institutionDBprefetch = getCommonBaseUrl("util/common/user-data-search/institution/"+searchLimit+"/prefetchmin","employees");
-        institutionDBprefetch = Routing.generate('employees_user-data-search',{type: 'institution', limit: searchLimit, search: 'prefetchmin'});
+        //institutionDBprefetch = Routing.generate('employees_user-data-search',{type: 'institution', limit: searchLimit, search: 'prefetchmin'});
 
         //cwidDBprefetch = getCommonBaseUrl("util/common/user-data-search/cwid/"+searchLimit+"/prefetchmin","employees");
         cwidDBprefetch = Routing.generate('employees_user-data-search',{type: 'cwid', limit: searchLimit, search: 'prefetchmin'});
 
         //admintitleDBprefetch = getCommonBaseUrl("util/common/user-data-search/admintitle/"+searchLimit+"/prefetchmin","employees");
-        admintitleDBprefetch = Routing.generate('employees_user-data-search',{type: 'admintitle', limit: searchLimit, search: 'prefetchmin'});
+        //admintitleDBprefetch = Routing.generate('employees_user-data-search',{type: 'admintitle', limit: searchLimit, search: 'prefetchmin'});
 
         //singleDbprefetch = getCommonBaseUrl("util/common/user-data-search/single/"+searchLimit+"/prefetchmin","employees");
         singleDbprefetch = Routing.generate('employees_user-data-search',{type: 'single', limit: searchLimit, search: 'prefetchmin'});
@@ -90,19 +90,25 @@ function initTypeaheadUserSiteSearch() {
             rateLimitWait: rateLimitWait
         });
 
-        var remoteUrl = Routing.generate('employees_user-data-search',{type: 'institution', limit: suggestions_limit});
-        remoteUrl = remoteUrl + "/%QUERY";
-        var institutionDB = new Bloodhound({
-            datumTokenizer: Bloodhound.tokenizers.obj.whitespace('text'),
-            queryTokenizer: Bloodhound.tokenizers.whitespace,
-            prefetch: institutionDBprefetch,   //getCommonBaseUrl("util/common/user-data-search/institution/prefetchmin","employees"),
-            //remote: getCommonBaseUrl("util/common/user-data-search/institution/" + suggestions_limit + "/%QUERY", "employees"),
-            remote: remoteUrl, //Routing.generate('employees_user-data-search',{type: 'institution', limit: suggestions_limit, search: "%QUERY"}),
-            dupDetector: duplicationDetector,
-            limit: suggestions_limit,
-            rateLimitBy: rateLimitBy,
-            rateLimitWait: rateLimitWait
-        });
+        //disable institution search - too many users
+        if( 0 ) {
+            var remoteUrl = Routing.generate('employees_user-data-search', {
+                type: 'institution',
+                limit: suggestions_limit
+            });
+            remoteUrl = remoteUrl + "/%QUERY";
+            var institutionDB = new Bloodhound({
+                datumTokenizer: Bloodhound.tokenizers.obj.whitespace('text'),
+                queryTokenizer: Bloodhound.tokenizers.whitespace,
+                prefetch: institutionDBprefetch,   //getCommonBaseUrl("util/common/user-data-search/institution/prefetchmin","employees"),
+                //remote: getCommonBaseUrl("util/common/user-data-search/institution/" + suggestions_limit + "/%QUERY", "employees"),
+                remote: remoteUrl, //Routing.generate('employees_user-data-search',{type: 'institution', limit: suggestions_limit, search: "%QUERY"}),
+                dupDetector: duplicationDetector,
+                limit: suggestions_limit,
+                rateLimitBy: rateLimitBy,
+                rateLimitWait: rateLimitWait
+            });
+        }
 
         var remoteUrl = Routing.generate('employees_user-data-search',{type: 'cwid', limit: suggestions_limit});
         remoteUrl = remoteUrl + "/%QUERY";
@@ -118,19 +124,25 @@ function initTypeaheadUserSiteSearch() {
             rateLimitWait: rateLimitWait
         });
 
-        var remoteUrl = Routing.generate('employees_user-data-search',{type: 'admintitle', limit: suggestions_limit});
-        remoteUrl = remoteUrl + "/%QUERY";
-        var admintitleDB = new Bloodhound({
-            datumTokenizer: Bloodhound.tokenizers.obj.whitespace('text'),
-            queryTokenizer: Bloodhound.tokenizers.whitespace,
-            prefetch: admintitleDBprefetch, //getCommonBaseUrl("util/common/user-data-search/admintitle/prefetchmin","employees"),
-            //remote: getCommonBaseUrl("util/common/user-data-search/admintitle/" + suggestions_limit + "/%QUERY", "employees"),
-            remote: remoteUrl, //Routing.generate('employees_user-data-search',{type: 'admintitle', limit: suggestions_limit, search: "%QUERY"}),
-            dupDetector: duplicationDetector,
-            limit: suggestions_limit,
-            rateLimitBy: rateLimitBy,
-            rateLimitWait: rateLimitWait
-        });
+        //disable admin title search - too many users
+        if( 0 ) {
+            var remoteUrl = Routing.generate('employees_user-data-search', {
+                type: 'admintitle',
+                limit: suggestions_limit
+            });
+            remoteUrl = remoteUrl + "/%QUERY";
+            var admintitleDB = new Bloodhound({
+                datumTokenizer: Bloodhound.tokenizers.obj.whitespace('text'),
+                queryTokenizer: Bloodhound.tokenizers.whitespace,
+                prefetch: admintitleDBprefetch, //getCommonBaseUrl("util/common/user-data-search/admintitle/prefetchmin","employees"),
+                //remote: getCommonBaseUrl("util/common/user-data-search/admintitle/" + suggestions_limit + "/%QUERY", "employees"),
+                remote: remoteUrl, //Routing.generate('employees_user-data-search',{type: 'admintitle', limit: suggestions_limit, search: "%QUERY"}),
+                dupDetector: duplicationDetector,
+                limit: suggestions_limit,
+                rateLimitBy: rateLimitBy,
+                rateLimitWait: rateLimitWait
+            });
+        }
 
 //    var academictitleDB = new Bloodhound({
 //        datumTokenizer: Bloodhound.tokenizers.obj.whitespace('text'),
@@ -151,9 +163,9 @@ function initTypeaheadUserSiteSearch() {
 //    });
 
         userDB.initialize();
-        institutionDB.initialize();
+        //institutionDB.initialize();
         cwidDB.initialize();
-        admintitleDB.initialize();
+        //admintitleDB.initialize();
 
         //academictitleDB.initialize();
         //medicaltitleDB.initialize();
@@ -192,14 +204,14 @@ function initTypeaheadUserSiteSearch() {
                     header: '<h3 class="search-name">Preferred Display Name</h3>'
                 }
             },
-            {
-                name: 'admintitle',
-                displayKey: 'text',
-                source: admintitleDB.ttAdapter(),
-                templates: {
-                    header: '<h3 class="search-name">Administrative Title</h3>'
-                }
-            },
+            // {
+            //     name: 'admintitle',
+            //     displayKey: 'text',
+            //     source: admintitleDB.ttAdapter(),
+            //     templates: {
+            //         header: '<h3 class="search-name">Administrative Title</h3>'
+            //     }
+            // },
 //        {
 //            name: 'academictitle',
 //            displayKey: 'text',
@@ -216,14 +228,14 @@ function initTypeaheadUserSiteSearch() {
 //                header: '<h3 class="search-name">Medical Title</h3>'
 //            }
 //        },
-            {
-                name: 'institution',
-                displayKey: 'text',
-                source: institutionDB.ttAdapter(),
-                templates: {
-                    header: '<h3 class="search-name">Organization</h3>'
-                }
-            },
+//             {
+//                 name: 'institution',
+//                 displayKey: 'text',
+//                 source: institutionDB.ttAdapter(),
+//                 templates: {
+//                     header: '<h3 class="search-name">Organization</h3>'
+//                 }
+//             },
             {
                 name: 'cwid',
                 displayKey: 'text',
