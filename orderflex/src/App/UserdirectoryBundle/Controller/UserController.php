@@ -515,7 +515,8 @@ class UserController extends OrderAbstractController
         //clean $search
         $search = str_replace("'","",$search);
         $search = str_replace('"','',$search);
-        $search = preg_replace('/[^A-Za-z0-9\-]/', '', $search); // Removes special chars.
+        //$search = preg_replace('/[^A-Za-z0-9\-]/', '', $search); // Removes special chars.
+        //$search = preg_replace('/[^A-Za-z0-9\- ]/', '', $search); // Keeps letters, numbers, hyphens, and spaces.
 
         //echo "all=".$all."<br>";
 
