@@ -1694,7 +1694,7 @@ class InterfaceTransferUtil {
                         $eventType
                     );
 
-                    //send email when project transfered
+                    ///////////// send email when project transfered /////////////
                     $senderEmail = $transresUtil->getTransresSiteProjectParameter('fromEmail',$transferableEntity);
                     $emailUtil = $this->container->get('user_mailer_utility');
                     $systemEmail = $userSecUtil->getSiteSettingParameter('siteEmail');
@@ -1703,30 +1703,27 @@ class InterfaceTransferUtil {
                     $emailUtil->sendEmail($systemEmail,$subject,$resStr,null,$senderEmail);
 
                     //////////// send email to the submitter /////////////
-                    $submitterEmail = NULL;
-                    //project->ctpContactEmail
-                    if( method_exists($transferableEntity,'getCtpContactEmail') ) {
-                        $ctpContactEmail = $transferableEntity->getCtpContactEmail();
-                        if( $ctpContactEmail ) {
-                            $submitterEmail = $ctpContactEmail;
+                    //send the same submission notification email as the public project request/inquiry forms
+                    //(use 'project inquiry' or 'project request' according to the project specialty)
+                    if( $transferableEntity instanceof \App\TranslationalResearchBundle\Entity\Project ) {
+                        $transferredSubmissionType = 'project request';
+                        if( $transferableEntity->getProjectSpecialtyStr() === 'INQUIRY' ) {
+                            $transferredSubmissionType = 'project inquiry';
                         }
-                    }
-
-                    //for other projects get submitter's email: $submitter->getSingleEmail(); or PI $submitterEmail = $project->getSubmitter()->getSingleEmail(false);
-                    if( !$submitterEmail && method_exists($transferableEntity,'getSubmitter') ) {
-                        $submitter = $transferableEntity->getSubmitter();
-                        if( $submitter && method_exists($submitter,'getSingleEmail') ) {
-                            $submitterEmail = $submitter->getSingleEmail();
+                        $transferredSubmissionSummary = array();
+                        if( $transferableEntity->getOtherResource() ) {
+                            $transferredSubmissionSummary = explode("\n", $transferableEntity->getOtherResource());
                         }
-                    }
-
-                    if( $submitterEmail ) {
-                        $subject = $actionStr." on server ".$serverName //Created new Project on server
-                            . " with ID ".$transferableEntity->getOid();
-                        $body = $subject . " and title ".$transferableEntity->getTitle();
-                        $emailUtil->sendEmail($submitterEmail,$subject,$body,null,$senderEmail);
+                        $transresUtil->sendProjectNotificationEmail(
+                            $transferableEntity,
+                            $transferredSubmissionType,
+                            null,
+                            $transferredSubmissionSummary,
+                            $transferableEntity->getCtpContactEmail()
+                        );
                     }
                     //////////// EOF send email to the submitter /////////////
+                    ///////////// EOF send email when project transfered /////////////
 
                     //Send Notification emails for projects involving Computational Pathology or a request for a bioinformatician
                     if( $transferableEntity->sendComputationalEmail() ) {

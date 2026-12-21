@@ -248,3 +248,7 @@ hypothesisGoals → Project.hypothesis, experimentalPlanBiostatistics → Projec
 are also included, so the summary is a complete record of the form as submitted.
 
 Verify: title, phone number
+
+Check email notification:
+"Thank you for your submission" - orderflex\src\App\CtpBundle\Controller\DefaultController.php
+

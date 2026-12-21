@@ -3853,6 +3853,77 @@ class TransResUtil
         return 'Subject:'.$compEmailSubject.'; receivers: '.implode(', ',$compEmails);
     }
 
+    //Send notification emails on project submission (used by the CTP project inquiry/project
+    //request actions and by the slave->master transfer in getSlaveToMasterTransfer):
+    //1) confirmation email to the requester(s)
+    //2) a copy to the admin and ctp intake email (use $senderEmail)
+    //$submissionType - 'project inquiry' or 'project request' (used for
+    // "To view this ..." link text and "Submitted inquiry/request details" header)
+    //$submissionLabel - descriptive label used in the thank-you and admin sentences
+    // (e.g. "WCM investigator project inquiry", "WCM Investigator Project Request")
+    //$submissionSummary - array of "Label: value" lines appended to the email body
+    //$submitterContactEmail - the contact email entered on the public form; it is always added to
+    // the requester emails (the project may have no submitter/contacts when submitted anonymously)
+    //Return true if the notification emails were sent, false if 'sendProjectEmail' site setting is disabled
+    public function sendProjectNotificationEmail( $project, $submissionType, $submissionLabel=null, $submissionSummary=array(), $submitterContactEmail=null ) {
+        $sendProjectEmail = $this->getTransresSiteProjectParameter('sendProjectEmail',$project);
+        if( $sendProjectEmail !== true ) {
+            return false;
+        }
+
+        if( !$submissionLabel ) {
+            $submissionLabel = $submissionType;
+        }
+        $submissionSummary = is_array($submissionSummary) ? $submissionSummary : array();
+        $detailsHeader = (stripos((string)$submissionType,'inquiry') !== false) ? 'Submitted inquiry details' : 'Submitted request details';
+
+        $break = "<br>";
+        $projectUrl = $this->getProjectShowUrl($project);
+
+        $emailUtil = $this->container->get('user_mailer_utility');
+        $senderEmail = $this->getTransresSiteProjectParameter('fromEmail',$project);
+        $requesterEmails = $this->getRequesterMiniEmails($project);
+        if( $submitterContactEmail ) {
+            $requesterEmails[] = $submitterContactEmail;
+            $requesterEmails = array_unique($requesterEmails);
+        }
+        $adminsCcs = $this->getTransResAdminEmails($project,true,true);
+
+        //1) confirmation email to the requester(s)
+        $msg = "Thank you for your submission! Your $submissionLabel '".$project->getTitle().
+            "' has been received and assigned the following ID ".$project->getOid().".".
+            " It will be reviewed and you should receive notifications regarding its approval status by email.";
+        $emailSubject = "Your $submissionType has been received and assigned the following ID: ".$project->getOid();
+        $emailBody = $msg . $break.$break.
+            "To view this $submissionType, please visit the link below:".
+            $break.$projectUrl;
+        if( count($submissionSummary) > 0 ) {
+            $emailBody .= $break.$break.$detailsHeader.$break;
+            $emailBody .= implode($break, array_map('htmlspecialchars', $submissionSummary));
+        }
+        if( $requesterEmails || $adminsCcs ) {
+            $emailUtil->sendEmail($requesterEmails,$emailSubject,$emailBody,$adminsCcs,$senderEmail);
+        }
+
+        //2) send a new email to the admin and ctp intake email (use $senderEmail)
+        $emailSubject = "New $submissionLabel ".
+            "has been submitted and assigned the following ID: ".$project->getOid();
+        $emailBody = "A new $submissionLabel '".$project->getTitle().
+            "' has been submitted with ID ".$project->getOid().".";
+        $emailBody = $emailBody . $break.$break.
+            "To view this $submissionType, please visit the link below:".
+            $break.$projectUrl;
+        if( count($submissionSummary) > 0 ) {
+            $emailBody .= $break.$break.$detailsHeader.$break;
+            $emailBody .= implode($break, array_map('htmlspecialchars', $submissionSummary));
+        }
+        if( $senderEmail || $adminsCcs ) {
+            $emailUtil->sendEmail($senderEmail, $emailSubject, $emailBody, $adminsCcs, $senderEmail);
+        }
+
+        return true;
+    }
+
     public function getTransResCollaborationDivs() {
         //process.py script: replaced namespace by ::class: ['AppTranslationalResearchBundle:CollDivList'] by [CollDivList::class]
         $collDivs = $this->em->getRepository(CollDivList::class)->findBy(

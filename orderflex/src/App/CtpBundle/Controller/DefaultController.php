@@ -461,95 +461,11 @@ class DefaultController extends OrderAbstractController
 
             ///////////// Send notification email if $sendProjectEmail is true /////////////
             // same confirmation email as newProjectAction's startProjectReview block
-            $sendProjectEmail = $transresUtil->getTransresSiteProjectParameter('sendProjectEmail',$project);
-            if( $sendProjectEmail === true ) {
-                $break = "<br>";
-                $msg = "Thank you for your submission! Your $inquiryTypeLabel project request '".$project->getTitle().
-                    "' has been received and assigned the following ID ".$project->getOid().".".
-                    " It will be reviewed and you should receive notifications regarding its approval status by email.";
-                $emailSubject = "Your project request has been received and assigned the following ID: ".$project->getOid();
-                $projectUrl = $transresUtil->getProjectShowUrl($project);
-                $emailBody = $msg . $break.$break.
-                    "To view this project inquiry, please visit the link below:".
-                    $break.$projectUrl;
-
-                //For INQUIRY specialty projects, include the submitted inquiry content fields
-                if( $project->getProjectSpecialtyStr() === 'INQUIRY' ) {
-//                    $inquiryFields = array(
-//                        'Submission Date' => $project->getCreateDate() ? $project->getCreateDate()->format('m/d/Y') : null,
-//                        'Project Title' => $project->getTitle(),
-//                        'Principal Investigator' => $project->getCtpPiName(),
-//                        'Department' => $project->getCtpDepartment(),
-//                        'Phone' => $project->getCtpPhone(),
-//                        'Contact Name' => $project->getCtpContactName(),
-//                        'Contact Email Address' => $project->getCtpContactEmail(),
-//                        'Background' => $project->getDescription(),
-//                        'Experimental Plan Summary' => $project->getCtpPlanSummary(),
-//                        'Funding Source' => $project->getCtpFundingSource(),
-//                    );
-//                    $emailBody .= $break.$break."Submitted inquiry details".$break;
-//                    foreach( $inquiryFields as $label=>$value ) {
-//                        $emailBody .= $label.": ".htmlspecialchars((string)$value).$break;
-//                    }
-                    $emailBody .= $break.$break."Submitted inquiry details".$break;
-                    $emailBody .= implode($break, array_map('htmlspecialchars', $inquirySummary));
-                }
-
-                $emailUtil = $this->container->get('user_mailer_utility');
-                $senderEmail = $transresUtil->getTransresSiteProjectParameter('fromEmail',$project);
-                $requesterEmails = $transresUtil->getRequesterMiniEmails($project);
-                //Add to $requesterEmails = contactEmail or externalContactEmail:
-                //the inquiry submitter always gets the submission confirmation email
-                //(the project may have no submitter/contacts when submitted anonymously)
-                $ctpContactEmail = $externalContactEmail ? $externalContactEmail : $contactEmail;
-                if( $ctpContactEmail ) {
-                    $requesterEmails[] = $ctpContactEmail;
-                    $requesterEmails = array_unique($requesterEmails);
-                }
-
-                $adminsCcs = $transresUtil->getTransResAdminEmails($project,true,true);
-                if( $requesterEmails || $adminsCcs ) {
-                    $emailUtil->sendEmail($requesterEmails,$emailSubject,$emailBody,$adminsCcs,$senderEmail);
-
-                    //Testing
-                    $requesterEmailsStr = is_array($requesterEmails)
-                        ? implode(', ', $requesterEmails)
-                        : (string) $requesterEmails;
-                    $adminsCcsStr = is_array($adminsCcs)
-                        ? implode(', ', $adminsCcs)
-                        : (string) $adminsCcs;
-                    $logger->notice(
-                        "Project inquiry: email to requester: specialty=".$project->getProjectSpecialtyStr()."; ".
-                        "to=$requesterEmailsStr, adminsCcs=$adminsCcsStr, senderEmail=$senderEmail"
-                    );
-                }
-
-                //send a new email to the admin and ctp intake email (use $senderEmail)
-                if( $project->getProjectSpecialtyStr() === 'INQUIRY' ) {
-                    $emailSubject = "New $inquiryTypeLabel project inquiry ".
-                        "has been submitted and assigned the following ID: ".$project->getOid();
-
-                    $emailBody = "A new $inquiryTypeLabel project inquiry '".$project->getTitle().
-                        "' has been submitted with ID ".$project->getOid().".";
-                    $emailBody = $emailBody . $break.$break.
-                        "To view this project inquiry, please visit the link below:".
-                        $break.$projectUrl;
-                    $emailBody .= $break.$break."Submitted inquiry details".$break;
-                    $emailBody .= implode($break, array_map('htmlspecialchars', $inquirySummary));
-                    if( $senderEmail || $adminsCcs ) {
-                        $emailUtil->sendEmail($senderEmail, $emailSubject, $emailBody, $adminsCcs, $senderEmail);
-
-                        //Testing
-                        $adminsCcsStr = is_array($adminsCcs)
-                            ? implode(', ', $adminsCcs)
-                            : (string) $adminsCcs;
-                        $logger->notice(
-                            "Project inquiry: email to admin and ctp intake: specialty=".$project->getProjectSpecialtyStr()."; ".
-                            "to=$senderEmail, adminsCcs=$adminsCcsStr, senderEmail=$senderEmail"
-                        );
-                    }
-                }
-            }
+            //Add to $requesterEmails = contactEmail or externalContactEmail:
+            //the inquiry submitter always gets the submission confirmation email
+            //(the project may have no submitter/contacts when submitted anonymously)
+            $ctpContactEmail = $externalContactEmail ? $externalContactEmail : $contactEmail;
+            $transresUtil->sendProjectNotificationEmail($project,'project inquiry',"$inquiryTypeLabel project inquiry",$inquirySummary,$ctpContactEmail);
 
 //            $this->addFlash(
 //                'notice',
@@ -1341,71 +1257,7 @@ class DefaultController extends OrderAbstractController
 
             ///////////// Send notification email if $sendProjectEmail is true /////////////
             // same confirmation email as the project inquiry submission
-            $sendProjectEmail = $transresUtil->getTransresSiteProjectParameter('sendProjectEmail',$project);
-            if( $sendProjectEmail === true ) {
-                $break = "<br>";
-                $msg = "Thank you for your submission! Your $requestTypeLabel '".$project->getTitle().
-                    "' has been received and assigned the following ID ".$project->getOid().".".
-                    " It will be reviewed and you should receive notifications regarding its approval status by email.";
-                $emailSubject = "Your project request has been received and assigned the following ID: ".$project->getOid();
-                $emailBody = $msg . $break.$break.
-                    "To view this project request, please visit the link below:".
-                    $break.$projectUrl;
-
-                $emailBody .= $break.$break."Submitted request details".$break;
-                $emailBody .= implode($break, array_map('htmlspecialchars', $requestSummary));
-
-                $emailUtil = $this->container->get('user_mailer_utility');
-                $senderEmail = $transresUtil->getTransresSiteProjectParameter('fromEmail',$project);
-                $requesterEmails = $transresUtil->getRequesterMiniEmails($project);
-                //the request submitter always gets the submission confirmation email
-                //(the project may have no submitter/contacts when submitted anonymously)
-                if( $contactEmail ) {
-                    $requesterEmails[] = $contactEmail;
-                    $requesterEmails = array_unique($requesterEmails);
-                }
-
-                $adminsCcs = $transresUtil->getTransResAdminEmails($project,true,true);
-                if( $requesterEmails || $adminsCcs ) {
-                    $emailUtil->sendEmail($requesterEmails,$emailSubject,$emailBody,$adminsCcs,$senderEmail);
-
-                    //Testing
-                    $requesterEmailsStr = is_array($requesterEmails)
-                        ? implode(', ', $requesterEmails)
-                        : (string) $requesterEmails;
-                    $adminsCcsStr = is_array($adminsCcs)
-                        ? implode(', ', $adminsCcs)
-                        : (string) $adminsCcs;
-                    $logger->notice(
-                        "Project request: email to requester: specialty=".$project->getProjectSpecialtyStr()."; ".
-                        "to=$requesterEmailsStr, adminsCcs=$adminsCcsStr, senderEmail=$senderEmail"
-                    );
-                }
-
-                //send a new email to the admin and ctp intake email (use $senderEmail)
-                $emailSubject = "New $requestTypeLabel ".
-                    "has been submitted and assigned the following ID: ".$project->getOid();
-
-                $emailBody = "A new $requestTypeLabel '".$project->getTitle().
-                    "' has been submitted with ID ".$project->getOid().".";
-                $emailBody = $emailBody . $break.$break.
-                    "To view this project request, please visit the link below:".
-                    $break.$projectUrl;
-                $emailBody .= $break.$break."Submitted request details".$break;
-                $emailBody .= implode($break, array_map('htmlspecialchars', $requestSummary));
-                if( $senderEmail || $adminsCcs ) {
-                    $emailUtil->sendEmail($senderEmail, $emailSubject, $emailBody, $adminsCcs, $senderEmail);
-
-                    //Testing
-                    $adminsCcsStr = is_array($adminsCcs)
-                        ? implode(', ', $adminsCcs)
-                        : (string) $adminsCcs;
-                    $logger->notice(
-                        "Project request: email to admin and ctp intake: specialty=".$project->getProjectSpecialtyStr()."; ".
-                        "to=$senderEmail, adminsCcs=$adminsCcsStr, senderEmail=$senderEmail"
-                    );
-                }
-            }
+            $transresUtil->sendProjectNotificationEmail($project,'project request',$requestTypeLabel,$requestSummary,$contactEmail);
 
             return $this->redirectToRoute('ctp_home');
         }
