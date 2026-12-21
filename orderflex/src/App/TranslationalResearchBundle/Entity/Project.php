@@ -4334,7 +4334,7 @@ class Project {
     public function getOidWithOriginalId( $withExportId=true ) {
         $globalIdInfo = $this->getGloablIdInfo();
         if( $globalIdInfo && $this->oid ) {
-            return $globalIdInfo . " (originally " . $this->oid . ")";
+            return $globalIdInfo . " (submitted as " . $this->oid . ")";
         }
         return $this->getOid($withExportId);
     }
