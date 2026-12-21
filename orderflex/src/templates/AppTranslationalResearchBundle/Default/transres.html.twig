@@ -1484,6 +1484,19 @@ Show this accordion by default in an open + visible state.
                         {{ formmacros.field(form.ctpFundingSource) }}
                     {% endif %}
 
+                    {#On display-only pages, mark the full-form requester fields as rendered so they are not dumped by form_rest.
+                      On submittable pages (review/resubmit/edit) they must stay unrendered: they are rendered by projectRequesters
+                      and would otherwise be submitted as null.#}
+                    {% if cycle == 'show' or cycle == 'pdf' %}
+                        {% if form.principalInvestigators is defined %}{% do form.principalInvestigators.setRendered %}{% endif %}
+                        {% if form.principalIrbInvestigator is defined %}{% do form.principalIrbInvestigator.setRendered %}{% endif %}
+                        {% if form.submitInvestigators is defined %}{% do form.submitInvestigators.setRendered %}{% endif %}
+                        {% if form.coInvestigators is defined %}{% do form.coInvestigators.setRendered %}{% endif %}
+                        {% if form.pathologists is defined %}{% do form.pathologists.setRendered %}{% endif %}
+                        {% if form.contacts is defined %}{% do form.contacts.setRendered %}{% endif %}
+                        {% if form.billingContact is defined %}{% do form.billingContact.setRendered %}{% endif %}
+                    {% endif %}
+
                     {% if 0 and cycle == 'show' %}
                         {#{% do form.requesterGroup.setRendered %}#}
                         {#{% if not form.requesterGroup.vars.rendered %}#}

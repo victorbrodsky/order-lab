@@ -1383,11 +1383,12 @@ class ProjectController extends OrderAbstractController
         }
 
         //Separate minimalistic flow for "Investigator's Initial Project Inquiry" (specialty 'inquiry')
-        if( strtolower($specialtyStr) == 'inquiry' ) {
+        //and the CTP project request specialties ('ctp', 'ctpminigrant', 'ctpconference')
+        if( in_array(strtolower($specialtyStr),array('inquiry','ctp','ctpminigrant','ctpconference')) ) {
             //return $this->redirectToRoute('translationalresearch_initproject_new',$request->query->all());
             return $this->forward(
                 InitProjectController::class.'::initProjectNewAction',
-                $request->query->all()
+                array('specialtyStr' => $specialtyStr) + $request->query->all()
                 //$request
             );
         }
@@ -1715,9 +1716,10 @@ class ProjectController extends OrderAbstractController
     #[Template('AppTranslationalResearchBundle/Project/edit.html.twig')]
     public function editAction(Request $request, #[MapEntity] Project $project)
     {
-        //Redirect "Investigator's Initial Project Inquiry" (init) projects to the minimalistic edit page
+        //Redirect "Investigator's Initial Project Inquiry" (init) and CTP specialty projects
+        //('ctp', 'ctpminigrant', 'ctpconference') to the minimalistic edit page
         $projectSpecialty = $project->getProjectSpecialty();
-        if( $projectSpecialty && strtolower($projectSpecialty->getAbbreviation()) == 'inquiry' ) {
+        if( $projectSpecialty && in_array(strtolower($projectSpecialty->getAbbreviation()),array('inquiry','ctp','ctpminigrant','ctpconference')) ) {
             //return $this->redirectToRoute('translationalresearch_initproject_edit',array('id'=>$project->getId()));
             return $this->forward(
                 InitProjectController::class.'::initProjectEditAction',
@@ -2159,9 +2161,10 @@ class ProjectController extends OrderAbstractController
             return $this->redirect($this->generateUrl('translationalresearch-nopermission'));
         }
 
-        //Redirect "Investigator's Initial Project Inquiry" (init) projects to the minimalistic show page
+        //Redirect "Investigator's Initial Project Inquiry" (init) and CTP specialty projects
+        //('ctp', 'ctpminigrant', 'ctpconference') to the minimalistic show page
         $projectSpecialty = $project->getProjectSpecialty();
-        if( $projectSpecialty && strtolower($projectSpecialty->getAbbreviation()) == 'inquiry' ) {
+        if( $projectSpecialty && in_array(strtolower($projectSpecialty->getAbbreviation()),array('inquiry','ctp','ctpminigrant','ctpconference')) ) {
             //return $this->redirectToRoute('translationalresearch_initproject_show',array('id'=>$project->getId()));
             return $this->forward(
                 InitProjectController::class.'::initProjectShowAction',

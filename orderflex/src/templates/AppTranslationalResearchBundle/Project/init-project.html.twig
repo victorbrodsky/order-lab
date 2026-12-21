@@ -30,6 +30,8 @@
 
     <br>
 
+    {% set projectSpecialtyStr = specialtyStr|default('inquiry') %}
+
     {{ form_start(form) }}
 
         {{ form_errors(form) }}
@@ -37,7 +39,9 @@
         <div class="panel panel-default">
             <div class="panel-heading">
                 <h4 class="panel-title">
-                    {% if inquiryType is defined and inquiryType == 'external' %}
+                    {% if projectSpecialtyStr in ['ctp','ctpminigrant','ctpconference'] %}
+                        {{ project.getProjectSpecialty() ? project.getProjectSpecialty().getName() : 'CTP Project Request' }}
+                    {% elseif inquiryType is defined and inquiryType == 'external' %}
                         External Collaboration Project Inquiry
                     {% else %}
                         Project's Initial Inquiry
@@ -55,31 +59,94 @@
                     }}
                 {% endif %}
 
-                {% if form.title is defined %}
-                    {{ formmacros.field(form.title) }}
-                {% endif %}
-                {% if form.ctpPiName is defined %}
-                    {{ formmacros.field(form.ctpPiName) }}
-                {% endif %}
-                {% if form.ctpInstitution is defined %}
-                    {{ formmacros.field(form.ctpInstitution) }}
-                {% endif %}
-                {% if form.ctpDepartment is defined %}
-                    {{ formmacros.field(form.ctpDepartment) }}
-                {% endif %}
-                {% if form.ctpPhone is defined %}
-                    {{ formmacros.field(form.ctpPhone) }}
-                {% endif %}
-                {% if form.ctpContactName is defined %}
-                    {{ formmacros.field(form.ctpContactName) }}
-                {% endif %}
-                {% if form.ctpContactEmail is defined %}
-                    {{ formmacros.field(form.ctpContactEmail) }}
-                {% endif %}
-                {{ formmacros.field(form.description) }}
-                {{ formmacros.field(form.ctpPlanSummary) }}
-                {% if form.ctpFundingSource is defined %}
-                    {{ formmacros.field(form.ctpFundingSource) }}
+                {% if projectSpecialtyStr in ['ctp','ctpminigrant','ctpconference'] %}
+                    {#CTP project request fields (in the order of the CTP project-request page)#}
+                    {% if form.title is defined %}
+                        {{ formmacros.field(form.title) }}
+                    {% endif %}
+                    {% if form.ctpPiName is defined %}
+                        {{ formmacros.field(form.ctpPiName) }}
+                    {% endif %}
+                    {% if form.ctpDepartment is defined %}
+                        {{ formmacros.field(form.ctpDepartment) }}
+                    {% endif %}
+                    {% if form.ctpPhone is defined %}
+                        {{ formmacros.field(form.ctpPhone) }}
+                    {% endif %}
+                    {% if form.ctpInstitution is defined %}
+                        {{ formmacros.field(form.ctpInstitution) }}
+                    {% endif %}
+                    {% if form.ctpContactName is defined %}
+                        {{ formmacros.field(form.ctpContactName) }}
+                    {% endif %}
+                    {% if form.ctpContactEmail is defined %}
+                        {{ formmacros.field(form.ctpContactEmail) }}
+                    {% endif %}
+                    {{ formmacros.field(form.description) }}
+                    {% if form.hypothesis is defined %}
+                        {{ formmacros.field(form.hypothesis) }}
+                    {% endif %}
+                    {% if form.ctpInnovation is defined %}
+                        {{ formmacros.field(form.ctpInnovation) }}
+                    {% endif %}
+                    {% if form.ctpImpact is defined %}
+                        {{ formmacros.field(form.ctpImpact) }}
+                    {% endif %}
+                    {% if form.ctpPreliminary is defined %}
+                        {{ formmacros.field(form.ctpPreliminary) }}
+                    {% endif %}
+                    {{ formmacros.field(form.ctpPlanSummary) }}
+                    {% if form.ctpPitfall is defined %}
+                        {{ formmacros.field(form.ctpPitfall) }}
+                    {% endif %}
+                    {% if form.ctpTimeline is defined %}
+                        {{ formmacros.field(form.ctpTimeline) }}
+                    {% endif %}
+                    {% if form.ctpScope is defined %}
+                        {{ formmacros.field(form.ctpScope) }}
+                    {% endif %}
+                    {% if form.ctpPersonnel is defined %}
+                        {{ formmacros.field(form.ctpPersonnel) }}
+                    {% endif %}
+                    {% if form.budgetSummary is defined %}
+                        {{ formmacros.field(form.budgetSummary) }}
+                    {% endif %}
+                    {% if form.ctpRegulatory is defined %}
+                        {{ formmacros.field(form.ctpRegulatory) }}
+                    {% endif %}
+                    {% if form.ctpReferences is defined %}
+                        {{ formmacros.field(form.ctpReferences) }}
+                    {% endif %}
+                    {% if form.ctpFundingSource is defined %}
+                        {{ formmacros.field(form.ctpFundingSource) }}
+                    {% endif %}
+                {% else %}
+                    {% if form.title is defined %}
+                        {{ formmacros.field(form.title) }}
+                    {% endif %}
+                    {% if form.ctpPiName is defined %}
+                        {{ formmacros.field(form.ctpPiName) }}
+                    {% endif %}
+                    {% if form.ctpInstitution is defined %}
+                        {{ formmacros.field(form.ctpInstitution) }}
+                    {% endif %}
+                    {% if form.ctpDepartment is defined %}
+                        {{ formmacros.field(form.ctpDepartment) }}
+                    {% endif %}
+                    {% if form.ctpPhone is defined %}
+                        {{ formmacros.field(form.ctpPhone) }}
+                    {% endif %}
+                    {% if form.ctpContactName is defined %}
+                        {{ formmacros.field(form.ctpContactName) }}
+                    {% endif %}
+                    {% if form.ctpContactEmail is defined %}
+                        {{ formmacros.field(form.ctpContactEmail) }}
+                    {% endif %}
+                    {{ formmacros.field(form.description) }}
+                    {{ formmacros.field(form.ctpPlanSummary) }}
+                    {% if form.ctpFundingSource is defined %}
+                        {{ formmacros.field(form.ctpFundingSource) }}
+                    {% endif %}
                 {% endif %}
 
             </div>

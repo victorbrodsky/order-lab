@@ -58,7 +58,11 @@
 
     {{ form_start(form) }}
 
-        {{ transres.projectRequesters(form,project,cycle) }}
+        {% if (project.getProjectSpecialtyStr()|default('')|lower) in ['inquiry','ctp','ctpminigrant','ctpconference'] %}
+            {{ transres.projectInitialInquiryRequesters(form,project,cycle) }}
+        {% else %}
+            {{ transres.projectRequesters(form,project,cycle) }}
+        {% endif %}
 
         {{ transres.projectFormShow(form,project,cycle) }}
 

@@ -38,11 +38,13 @@ use Symfony\Component\Routing\Annotation\Route;
 class InitProjectController extends OrderAbstractController
 {
     /**
-     * New "Investigator's Initial Project Inquiry" project request
+     * New "Investigator's Initial Project Inquiry" or CTP project request.
+     * $specialtyStr is passed as a forward attribute by ProjectController::newProjectAction
+     * (inquiry, ctp, ctpminigrant, ctpconference) or via the 'specialty' query parameter.
      */
     #[Route(path: '/init-project/new', name: 'translationalresearch_initproject_new', methods: ['GET', 'POST'])]
     #[Template('AppTranslationalResearchBundle/Project/init-project.html.twig')]
-    public function initProjectNewAction(Request $request)
+    public function initProjectNewAction(Request $request, ?string $specialtyStr = null)
     {
         $transresPermissionUtil = $this->container->get('transres_permission_util');
         $transresUtil = $this->container->get('transres_util');
@@ -50,7 +52,14 @@ class InitProjectController extends OrderAbstractController
         $user = $this->getUser();
         $em = $this->getDoctrine()->getManager();
 
-        $specialtyStr = 'inquiry';
+        if( !$specialtyStr ) {
+            $specialtyStr = $request->query->get('specialty','inquiry');
+        }
+        $specialtyStr = strtolower($specialtyStr);
+        if( !in_array($specialtyStr,array('inquiry','ctp','ctpminigrant','ctpconference')) ) {
+            $specialtyStr = 'inquiry';
+        }
+        $isCtpSpecialty = ($specialtyStr != 'inquiry');
         $specialty = $transresUtil->getSpecialtyObject($specialtyStr);
 
         if( false === $transresPermissionUtil->hasProjectPermission('create',null,$specialty) ) {
@@ -123,6 +132,7 @@ class InitProjectController extends OrderAbstractController
             'cycle' => $cycle,
             'disabled' => false,
             'inquiryType' => $inquiryType,
+            'specialtyStr' => $specialtyStr,
             'saveAsDraft' => true,
             'submitIrbReview' => true,
             'updateProject' => false,
@@ -219,12 +229,20 @@ class InitProjectController extends OrderAbstractController
         if( $inquiryType === 'external' ) {
             $title = "New External Collaboration Project Inquiry";
         }
+        if( $isCtpSpecialty ) {
+            $specialtyTitle = $specialty->getName();
+            if( stripos($specialtyTitle,'Application') === false && stripos($specialtyTitle,'Request') === false ) {
+                $specialtyTitle .= ' Request';
+            }
+            $title = "New " . $specialtyTitle;
+        }
 
         return array(
             'project' => $project,
             'form' => $form->createView(),
             'cycle' => $cycle,
             'inquiryType' => $inquiryType,
+            'specialtyStr' => $specialtyStr,
             'title' => $title,
         );
     }
@@ -257,12 +275,14 @@ class InitProjectController extends OrderAbstractController
         }
 
         $inquiryType = $this->getInquiryType($project);
+        $specialtyStr = strtolower((string)$project->getProjectSpecialtyStr());
 
         $cycle = 'edit';
         $params = array(
             'cycle' => $cycle,
             'disabled' => false,
             'inquiryType' => $inquiryType,
+            'specialtyStr' => $specialtyStr,
             'saveAsDraft' => false,
             'submitIrbReview' => false,
             'updateProject' => true,
@@ -289,12 +309,22 @@ class InitProjectController extends OrderAbstractController
             return $this->redirectToRoute('translationalresearch_initproject_show',array('id'=>$project->getId()));
         }
 
+        $title = "Edit Investigator's Initial Project Inquiry ".$project->getOid();
+        if( $specialtyStr && $specialtyStr != 'inquiry' && $project->getProjectSpecialty() ) {
+            $specialtyTitle = $project->getProjectSpecialty()->getName();
+            if( stripos($specialtyTitle,'Application') === false && stripos($specialtyTitle,'Request') === false ) {
+                $specialtyTitle .= ' Request';
+            }
+            $title = "Edit ".$specialtyTitle." ".$project->getOid();
+        }
+
         return array(
             'project' => $project,
             'form' => $form->createView(),
             'cycle' => $cycle,
             'inquiryType' => $inquiryType,
-            'title' => "Edit Investigator's Initial Project Inquiry ".$project->getOid(),
+            'specialtyStr' => $specialtyStr,
+            'title' => $title,
         );
     }
 
@@ -321,11 +351,13 @@ class InitProjectController extends OrderAbstractController
 
         $canEdit = $transresPermissionUtil->hasProjectPermission("update",$project);
         $inquiryType = $this->getInquiryType($project);
+        $specialtyStr = strtolower((string)$project->getProjectSpecialtyStr());
 
         return array(
             'project' => $project,
             'cycle' => 'show',
             'inquiryType' => $inquiryType,
+            'specialtyStr' => $specialtyStr,
             'title' => $project->getProjectInfoName(),
             'canEdit' => $canEdit,
         );

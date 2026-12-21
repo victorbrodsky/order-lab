@@ -246,3 +246,5 @@ Budget, IRB and Regulatory Information, References → each becomes one summary 
 hypothesisGoals → Project.hypothesis, experimentalPlanBiostatistics → Project.ctpPlanSummary.
 3) Common fields (Date, Title, PI, Department, Phone, Institution, Contact Name/Email, Background)
 are also included, so the summary is a complete record of the form as submitted.
+
+Verify: title, phone number
