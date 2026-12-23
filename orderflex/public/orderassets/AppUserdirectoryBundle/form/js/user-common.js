@@ -1368,7 +1368,8 @@ function generalConfirmAction() {
     //console.log("generalConfirmAction");
 
     //$('a[general-data-confirm], button[general-data-confirm]')
-    $('a[general-data-confirm]').click(function (ev) {
+    //delegated binding so it also works for lazily loaded (AJAX injected) content
+    $(document).on('click', 'a[general-data-confirm]', function (ev) {
 
         var href = $(this).attr('href');
         var target = $(this).attr('target'); //e.g. _blank to open in a new tab
@@ -2415,9 +2416,33 @@ $(document).on('show.bs.collapse', '.lazy-panel-placeholder', function () {
         }
         panelEl.replaceWith(newContent);
         newContent.find('.panel-collapse').first().collapse('show');
+        initLazyPanelContent(newContent);
     }).fail(function () {
         collapseEl.find('.panel-body').html('<p class="text-danger">Failed to load this section.</p>');
     }).always(function () {
         collapseEl.data('lazy-loading', false);
     });
 });
+
+//Re-run the document-ready widget initializers on lazily loaded content (e.g. site
+//settings panels injected by AJAX), so comboboxes/select2, datepickers and other
+//widgets inside the injected HTML are initialized the same as on a full page load.
+function initLazyPanelContent( holder ) {
+
+    //the hidden #formcycle input lives inside some lazily loaded panels
+    if( typeof cycle === 'undefined' || !cycle ) {
+        var formcycle = $("#formcycle").val();
+        cycle = formcycle ? formcycle : 'show';
+    }
+
+    try { regularCombobox(holder); } catch(e) { console.log(e); }
+    try { initAllComboboxGeneric(holder); } catch(e) { console.log(e); }
+    try { getComboboxCompositetree(holder); } catch(e) { console.log(e); }
+    try { getComboboxResidencyspecialty(holder); } catch(e) { console.log(e); }
+    try { initDatepicker(holder); } catch(e) { console.log(e); }
+    try { initDatetimepicker(); } catch(e) { console.log(e); }
+    try { expandTextarea(holder); } catch(e) { console.log(e); }
+    try { initTreeSelect(); } catch(e) { console.log(e); }
+    try { initFileUpload(holder); } catch(e) { console.log(e); }
+    try { initTooltips(); } catch(e) { console.log(e); }
+}
