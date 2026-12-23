@@ -681,7 +681,7 @@ class UserController extends OrderAbstractController
         if( $search ) {
             $search = str_replace("'", "", $search);
             $search = str_replace('"', '', $search);
-            $search = preg_replace('/[^A-Za-z0-9\-]/', '', $search); // Removes special chars.
+            //$search = preg_replace('/[^A-Za-z0-9\-]/', '', $search); // Removes special chars.
         }
 
         //$request = $this->container->get('request');
@@ -884,7 +884,7 @@ class UserController extends OrderAbstractController
         //clean $search
         $search = str_replace("'","",$search);
         $search = str_replace('"','',$search);
-        $search = preg_replace('/[^A-Za-z0-9\-]/', '', $search); // Removes special chars.
+        //$search = preg_replace('/[^A-Za-z0-9\-]/', '', $search); // Removes special chars.
 
         //last name
         $criteriastr .= "LOWER(infos.lastName) LIKE LOWER(:search) OR ";

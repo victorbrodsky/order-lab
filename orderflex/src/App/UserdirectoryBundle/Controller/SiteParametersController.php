@@ -109,22 +109,7 @@ class SiteParametersController extends OrderAbstractController
         //$emailUtil = $this->container->get('user_mailer_utility');
         //$emailUtil->sendEmail( "oli2002@med.cornell.edu", "testing email", "testing email" );
 
-        $em = $this->getDoctrine()->getManager();
-
-        $entities = $em->getRepository(SiteParameters::class)->findAll();
-
-        //make sure sitesettings is initialized
-        if( count($entities) != 1 ) {
-            $userServiceUtil = $this->container->get('user_service_utility');
-            $userServiceUtil->generateSiteParameters();
-            $entities = $em->getRepository(SiteParameters::class)->findAll();
-        }
-
-        if( count($entities) != 1 ) {
-            throw new \Exception( 'Must have only one parameter object. Found '.count($entities).' object(s)' );
-        }
-
-        $entity = $entities[0];
+        $entity = $this->getSiteParameterEntity();
 
         $routeName = $request->attributes->get('_route');
         $routeArr = explode("_", $routeName);
@@ -140,8 +125,6 @@ class SiteParametersController extends OrderAbstractController
 //                return $this->redirect( $this->generateUrl('employees-nopermission') );
 //            }
 //        }
-
-        $disabled = true;
 
         //Hide password
         if(0) {
@@ -176,11 +159,6 @@ class SiteParametersController extends OrderAbstractController
 //            print_r($groupDefault->getRoles());
 //        }
 
-        $singleField = false;
-
-        //$sitename,SiteParameters $entity, $param=null, $disabled=false
-        $editForm = $this->createEditForm($sitename,$entity,null,$disabled,$singleField);
-
         //$link = realpath($_SERVER['DOCUMENT_ROOT']).DIRECTORY_SEPARATOR.'scanorder'.DIRECTORY_SEPARATOR.'Scanorders2'.
         //    DIRECTORY_SEPARATOR.'app'.DIRECTORY_SEPARATOR.'config'.DIRECTORY_SEPARATOR.'parameters.yml';
         $link = 'parameters.yml';
@@ -196,13 +174,153 @@ class SiteParametersController extends OrderAbstractController
 
         return array(
             'entity'      => $entity,
-            'edit_form'   => $editForm->createView(),
             'cycle' => 'show',
             'link' => $link,
             'uploadPath' => $uploadPath,
             'sitename' => $sitename,
             'phphostname' => gethostname()
         );
+    }
+
+    private function getSiteParameterEntity() {
+        $em = $this->getDoctrine()->getManager();
+
+        $entities = $em->getRepository(SiteParameters::class)->findAll();
+
+        //make sure sitesettings is initialized
+        if( count($entities) != 1 ) {
+            $userServiceUtil = $this->container->get('user_service_utility');
+            $userServiceUtil->generateSiteParameters();
+            $entities = $em->getRepository(SiteParameters::class)->findAll();
+        }
+
+        if( count($entities) != 1 ) {
+            throw new \Exception( 'Must have only one parameter object. Found '.count($entities).' object(s)' );
+        }
+
+        return $entities[0];
+    }
+
+    /**
+     * Renders a single site settings panel body (lazy-loaded by AJAX when a panel is expanded).
+     */
+    #[Route(path: '/panel/{sitename}/{panel}', name: 'employees_siteparameters_panel', methods: ['GET'])]
+    public function panelAction(Request $request, $sitename, $panel)
+    {
+        $panels = array(
+            'platform-settings' => array(
+                'template' => 'AppUserdirectoryBundle/SiteParameters/panels/platform-settings.html.twig',
+                'role' => 'ROLE_PLATFORM_DEPUTY_ADMIN'
+            ),
+            'organizational-group-defaults' => array(
+                'template' => 'AppUserdirectoryBundle/SiteParameters/organizational-group-defaults.html.twig',
+                'role' => 'ROLE_PLATFORM_DEPUTY_ADMIN',
+                'form' => true
+            ),
+            'third-party-software' => array(
+                'template' => 'AppUserdirectoryBundle/SiteParameters/third-party-software-content.html.twig',
+                'role' => 'ROLE_PLATFORM_DEPUTY_ADMIN'
+            ),
+            'telephony' => array(
+                'template' => 'AppUserdirectoryBundle/TelephonySiteParameters/telephony.html.twig',
+                'role' => 'ROLE_PLATFORM_DEPUTY_ADMIN'
+            ),
+            'fellapp' => array(
+                'template' => 'AppUserdirectoryBundle/SiteParameters/fellapp-content.html.twig',
+                'role' => 'ROLE_PLATFORM_DEPUTY_ADMIN'
+            ),
+            'resapp' => array(
+                'template' => 'AppUserdirectoryBundle/SiteParameters/resapp-content.html.twig',
+                'role' => 'ROLE_PLATFORM_DEPUTY_ADMIN'
+            ),
+            'calllog' => array(
+                'template' => 'AppUserdirectoryBundle/SiteParameters/calllog-content.html.twig',
+                'role' => 'ROLE_PLATFORM_DEPUTY_ADMIN'
+            ),
+            'crn' => array(
+                'template' => 'AppUserdirectoryBundle/SiteParameters/crn-content.html.twig',
+                'role' => 'ROLE_PLATFORM_DEPUTY_ADMIN'
+            ),
+            'transres' => array(
+                'template' => 'AppUserdirectoryBundle/SiteParameters/transres-content.html.twig',
+                'role' => 'ROLE_TRANSRES_ADMIN'
+            ),
+            'vacreq' => array(
+                'template' => 'AppUserdirectoryBundle/SiteParameters/vacreq-content.html.twig',
+                'role' => 'ROLE_PLATFORM_DEPUTY_ADMIN'
+            ),
+            'deidentifier' => array(
+                'template' => 'AppUserdirectoryBundle/SiteParameters/deidentifier-content.html.twig',
+                'role' => 'ROLE_PLATFORM_DEPUTY_ADMIN'
+            ),
+            'scan' => array(
+                'template' => 'AppUserdirectoryBundle/SiteParameters/scan-content.html.twig',
+                'role' => 'ROLE_PLATFORM_DEPUTY_ADMIN'
+            ),
+            'dashboard' => array(
+                'template' => 'AppUserdirectoryBundle/SiteParameters/dashboard-content.html.twig',
+                'role' => 'ROLE_PLATFORM_DEPUTY_ADMIN'
+            ),
+            'ctp' => array(
+                'template' => 'AppUserdirectoryBundle/SiteParameters/ctp-content.html.twig',
+                'role' => 'ROLE_CTP_ADMIN'
+            ),
+            'gmail-instructions' => array(
+                'template' => 'AppUserdirectoryBundle/SiteParameters/panels/gmail-instructions.html.twig',
+                'role' => 'ROLE_PLATFORM_DEPUTY_ADMIN'
+            ),
+            'installation-instructions' => array(
+                'template' => 'AppUserdirectoryBundle/SiteParameters/panels/installation-instructions.html.twig',
+                'role' => 'ROLE_PLATFORM_DEPUTY_ADMIN'
+            ),
+            'miscellaneous' => array(
+                'template' => 'AppUserdirectoryBundle/SiteParameters/miscellaneous.html.twig',
+                'role' => 'ROLE_PLATFORM_DEPUTY_ADMIN'
+            ),
+        );
+
+        if( !isset($panels[$panel]) ) {
+            throw $this->createNotFoundException('Unknown settings panel: '.$panel);
+        }
+
+        $panelConfig = $panels[$panel];
+
+        if( false === $this->isGranted($panelConfig['role']) ) {
+            return new Response('Access denied', 403);
+        }
+
+        $entity = $this->getSiteParameterEntity();
+
+        $projectDir = $this->container->get('kernel')->getProjectDir();
+        $uploadPath = $projectDir . DIRECTORY_SEPARATOR . 'private' . DIRECTORY_SEPARATOR;
+
+        $params = array(
+            'entity'      => $entity,
+            'cycle' => 'show',
+            'link' => 'parameters.yml',
+            'uploadPath' => $uploadPath,
+            'sitename' => $sitename,
+            'phphostname' => gethostname()
+        );
+
+        if( !empty($panelConfig['form']) ) {
+            $em = $this->getDoctrine()->getManager();
+            $formParams = array(
+                'sitename'=>$sitename,
+                'cycle'=>'edit',
+                'em'=>$em,
+                'param'=>null,
+                'roles'=>$this->getUserRoles(),
+                'singleField'=>false
+            );
+            $editForm = $this->createForm(SiteParametersType::class, $entity, array(
+                'form_custom_value' => $formParams,
+                'disabled' => true
+            ));
+            $params['edit_form'] = $editForm->createView();
+        }
+
+        return $this->render($panelConfig['template'], $params);
     }
 
     /**

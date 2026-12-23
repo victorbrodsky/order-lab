@@ -2395,3 +2395,29 @@ function selectExistingUserComboboxes(clickedDomEl, userId, fieldId) {
     //document.getElementById("user-add-btn-dismiss").click();
     holder.find("#user-add-btn-dismiss").click();
 }
+
+//Lazy-load site settings panels: the settings index page renders only the collapsed
+//panel headers; each panel's content is fetched from the server on the first expand.
+$(document).on('show.bs.collapse', '.lazy-panel-placeholder', function () {
+    var collapseEl = $(this);
+    var url = collapseEl.data('lazy-url');
+
+    if (!url || collapseEl.data('lazy-loading')) {
+        return;
+    }
+    collapseEl.data('lazy-loading', true);
+
+    $.get(url).done(function (html) {
+        var panelEl = collapseEl.closest('.panel');
+        var newContent = $(html).filter('.panel');
+        if (newContent.length === 0) {
+            newContent = $(html);
+        }
+        panelEl.replaceWith(newContent);
+        newContent.find('.panel-collapse').first().collapse('show');
+    }).fail(function () {
+        collapseEl.find('.panel-body').html('<p class="text-danger">Failed to load this section.</p>');
+    }).always(function () {
+        collapseEl.data('lazy-loading', false);
+    });
+});
