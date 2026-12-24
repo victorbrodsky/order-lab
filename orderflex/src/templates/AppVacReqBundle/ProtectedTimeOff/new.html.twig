@@ -14,15 +14,17 @@
     limitations under the License.
 #}
 
-{#"Request protected time off" mock up page to track faculty sick leave#}
+{#"Request protected time off" page to track faculty sick leave#}
 {#Collection of period subsections added/removed via#}
 {#addNewObject/removeExistingObject (user-basetitles.js),#}
 {#the same mechanism as the transres work request "Product or Service" subsections.#}
+{#Same template is used for new/edit/show cycles.#}
 
 {% extends "AppVacReqBundle/Default/base.html.twig" %}
 
 {% import "AppOrderformBundle/Default/formmacros.html.twig" as formmacros %}
 {% import "AppUserdirectoryBundle/Default/usermacros.html.twig" as usermacros %}
+{% import "AppUserdirectoryBundle/Default/userformmacros.html.twig" as userform %}
 {% import _self as timeaway %}
 
 {% block title %}
@@ -37,52 +39,148 @@
         {{ title }}
     </h4>
 
-    <div class="alert alert-info center-block" style="width: 80%;">
-        <p>
-            Under New York State Labor Law &sect; 196-b and New York City's Earned Safe and Sick Time Act (ESSTA),
-            eligible employees accrue <b>1 hour</b> of paid Protected Time Off for every <b>30 hours worked</b>,
-            up to <b>56 hours</b> per calendar year.
-            <i>(Full-time non-union staff covered under the
-            <a href="https://postdocs.weill.cornell.edu/sites/default/files/2026_wcm_benefits_guide_3.pdf#page=17"
-               target="_blank">Weill Cornell Medicine 2026 Benefits Guide</a>
-            accrue at a higher institutional rate of <b>7 hours per month</b>, or 84 hours per year.)</i>
-            You begin each calendar year with <b>0 newly accrued hours</b> plus any unused hours carried over
-            from the prior year, and you may use up to 56 statutory hours per year
-            (or up to your available institutional balance, if higher).
-            Under NYC law, you also receive <b>32 hours of unpaid Protected Time Off</b> at the start of each
-            calendar year, which do not carry over.
-        </p>
-        <p>
-            You have used <b>[X]</b> hours of Protected Time Off this year and have <b>[Y]</b> hours remaining to use.
-        </p>
-    </div>
+    {% if cycle == 'show' or cycle == 'edit' %}
+        <div align="center">
+            <a href="{{ path('vacreq_myprotectedrequests') }}">My Protected Time Off Requests</a>
+            {% if is_granted('ROLE_VACREQ_APPROVER') or is_granted('ROLE_VACREQ_SUPERVISOR') or is_granted('ROLE_VACREQ_ADMIN') %}
+                |
+                <a href="{{ path('vacreq_protectedrequests') }}">Incoming Protected Time Off Requests</a>
+            {% endif %}
+        </div>
+    {% endif %}
 
-    {{ form_start(form) }}
+    {% if cycle == 'show' and entity.user.id is defined %}
+        {{ userform.snapshot_steve(entity.user,vacreq_sitename,cycle) }}
+    {% endif %}
+
+    {% if summary is defined and summary %}
+        <div class="alert alert-info center-block" style="width: 80%;">
+            <p>
+                Under New York State Labor Law &sect; 196-b and New York City's Earned Safe and Sick Time Act (ESSTA),
+                eligible employees accrue <b>{{ summary.earnedHours }} hour</b> of paid Protected Time Off
+                for every <b>{{ summary.workedHours }} hours worked</b>,
+                up to <b>{{ summary.statutoryCap }} hours</b> per calendar year.
+                <i>(Full-time non-union staff covered under the
+                <a href="{{ summary.benefitsGuideUrl }}"
+                   target="_blank">Weill Cornell Medicine Benefits Guide</a>
+                accrue at a higher institutional rate of <b>{{ summary.monthlyRate }} hours per month</b>,
+                or {{ summary.annualCap }} hours per year.)</i>
+                You begin each calendar year with <b>0 newly accrued hours</b> plus any unused hours carried over
+                from the prior year, and you may use up to {{ summary.statutoryCap }} statutory hours per year
+                (or up to your available institutional balance, if higher).
+                Under NYC law, you also receive <b>{{ summary.unpaidTotal }} hours of unpaid Protected Time Off</b> at the start of each
+                calendar year, which do not carry over.
+            </p>
+            <p>
+                You have used <b>{{ summary.usedPaid }}</b> hours of Protected Time Off this year
+                and have <b>{{ summary.remainingPaid }}</b> hours remaining to use
+                ({{ summary.accrued }} accrued + {{ summary.carryOver }} carried over).
+                Unpaid Protected Time Off remaining: <b>{{ summary.unpaidRemaining }}</b> of {{ summary.unpaidTotal }} hours.
+            </p>
+        </div>
+    {% endif %}
+
+    {{ form_start(form,{'attr': {'id': 'vacreq-protected-form'}}) }}
+
+        {% if not form.vars.valid %}
+            <div class="alert alert-danger" style="background-color: #f2dede; border-color: #ebccd1; color: #a94442;">
+                Error: This form contains not valid fields. Please check the fields below.
+            </div>
+        {% endif %}
+
+        {% if form.approver is defined %}
+            {{ formmacros.field(form.approver) }}
+        {% endif %}
+
+        {% if form.submitter is defined %}
+            {{ formmacros.field(form.submitter) }}
+        {% endif %}
+
+        {% if form.user is defined %}
+            {{ formmacros.field(form.user) }}
+        {% endif %}
+
+        {% if form.institution is defined %}
+            {{ formmacros.field(form.institution) }}
+        {% endif %}
+
+        {% if form.phone is defined %}
+            {{ usermacros.emailPhoneField(form.phone,cycle,'phone',"") }}
+        {% endif %}
+
+        <hr>
+
+        {% if form.status is defined %}
+            <div class="well well-sm">
+                {{ formmacros.field(form.status) }}
+                {{ formmacros.field(form.approverComment) }}
+            </div>
+        {% endif %}
+
+        {% if form.leaveType is defined %}
+            {{ formmacros.field(form.leaveType) }}
+        {% endif %}
 
         {#prototype for the 'timeaway-periods' collection entries;#}
         {#classname 'timeaway-periods' => placeholder '__periods__' is replaced by the entry index in userInitBaseAdd#}
-        <div id="form-prototype-data"
-             data-prototype-timeaway-periods="{{ timeaway.periodForm(form.periods,'timeaway-periods','prototype')|e }}"
-        ></div>
+        {% if form.periods is defined %}
+            <div id="form-prototype-data"
+                 data-prototype-timeaway-periods="{{ timeaway.periodForm(form.periods,'timeaway-periods','prototype')|e }}"
+            ></div>
 
-        <div class="timeaway-periods-holder">
-            {% for period in form.periods %}
-                {{ timeaway.periodForm(period,'timeaway-periods','noprototype') }}
-            {% endfor %}
-        </div>
+            <div class="timeaway-periods-holder">
+                {% for period in form.periods %}
+                    {{ timeaway.periodForm(period,'timeaway-periods','noprototype') }}
+                {% endfor %}
+            </div>
 
-        {{ usermacros.addNewObjectBtn('new','timeaway-periods','Add period','timeaway-add-period-btn') }}
+            {% if cycle == 'new' or cycle == 'edit' %}
+                {{ usermacros.addNewObjectBtn('new','timeaway-periods','Add period','timeaway-add-period-btn') }}
+            {% endif %}
+        {% endif %}
 
-        <br>
-
-        <div align="center">
-            <button type="button" class="btn btn-warning">Submit</button>
-        </div>
+        {% if form.comment is defined %}
+            {{ formmacros.field(form.comment) }}
+        {% endif %}
 
         {#prevent form_rest from rendering the already rendered collection again#}
-        {% do form.periods.setRendered %}
+        {% if form.periods is defined %}
+            {% do form.periods.setRendered %}
+        {% endif %}
 
-    {{ form_end(form) }}
+        {{ form_row(form._token) }}
+
+    {{ form_end(form,{'render_rest': false}) }}
+
+    <div id="error-box" class="alert alert-danger" style="display: none; margin: 5px;"></div>
+
+    {% if cycle == "new" or cycle == "edit" %}
+        <p>
+            <button id="btnCreateProtected"
+                    class="btn btn-warning"
+                    name="btnCreate"
+                    type="button"
+                    onclick="validateVacReqProtectedForm(this)">Submit</button>
+            {% if cycle == "edit" %}
+                <a class="btn btn-primary" href="{{ path('vacreq_protected_show',{'id':entity.id}) }}">Cancel</a>
+            {% endif %}
+        </p>
+    {% endif %}
+
+    {% if cycle == "show" %}
+        <p>
+            {% if vacreq_protected_util.canUpdateProtected(entity) %}
+                <a class="btn btn_margin_top btn-primary" href="{{ path('vacreq_protected_edit',{'id':entity.id}) }}">Edit</a>
+            {% endif %}
+            {% if entity.status != 'canceled' and vacreq_protected_util.canChangeStatusProtected(entity) %}
+                <a class="btn btn_margin_top btn-danger"
+                   general-data-confirm="Are you sure you would like to Cancel this Protected Time Off request with ID #{{ entity.id }}?"
+                   href="{{ path('vacreq_protected_status_change', { 'id': entity.id, 'status': 'canceled' }) }}">
+                    Cancel Request
+                </a>
+            {% endif %}
+        </p>
+    {% endif %}
 
 {% endblock %}
 
@@ -127,6 +225,69 @@
         quantityField.val( Math.round(hours*100)/100 );
     }
 
+    function validateVacReqProtectedForm(btn) {
+        var lbtn = Ladda.create( document.getElementById("btnCreateProtected") );
+        lbtn.start();
+
+        var inst = $('#oleg_vacreqbundle_protectedtimeoff_institution').select2('val');
+        if( !inst ) {
+            $('#error-box').html("Please select the organizational group").show();
+            lbtn.stop();
+            return false;
+        }
+
+        var subjectUserId = $('#oleg_vacreqbundle_protectedtimeoff_user').select2('val');
+        if( !subjectUserId ) {
+            $('#error-box').html("Person away is not specified.").show();
+            lbtn.stop();
+            return false;
+        }
+
+        var leaveType = $('input[name="oleg_vacreqbundle_protectedtimeoff[leaveType]"]:checked').val();
+        if( !leaveType ) {
+            $('#error-box').html("Please select the protected leave type.").show();
+            lbtn.stop();
+            return false;
+        }
+
+        var validPeriods = 0;
+        var periodsValid = true;
+        $('.timeaway-periods').each(function() {
+            var periodEl = $(this);
+            var fromDate = periodEl.find('.timeaway-from-date').val();
+            var fromTime = periodEl.find('.timeaway-from-time').val();
+            var toDate = periodEl.find('.timeaway-to-date').val();
+            var toTime = periodEl.find('.timeaway-to-time').val();
+
+            //completely empty subsection is allowed (server ignores it)
+            if( !fromDate && !fromTime && !toDate && !toTime ) {
+                return true;
+            }
+
+            var from = timeAwayParseDateTime(fromDate,fromTime);
+            var to = timeAwayParseDateTime(toDate,toTime);
+            if( !from || !to || to <= from ) {
+                periodsValid = false;
+                return false;
+            }
+            validPeriods++;
+        });
+
+        if( !periodsValid ) {
+            $('#error-box').html("Each period must have a valid 'From' and 'To' date/time with 'To' after 'From'.").show();
+            lbtn.stop();
+            return false;
+        }
+
+        if( validPeriods == 0 ) {
+            $('#error-box').html("Please add at least one time away period.").show();
+            lbtn.stop();
+            return false;
+        }
+
+        $('#vacreq-protected-form').submit();
+    }
+
     $(document).ready(function() {
         //delegated listener: also covers period subsections added later by 'Add period'
         //('changeDate' is fired by bootstrap-datepicker on the .input-group.date element)
@@ -162,13 +323,13 @@
         </div>
         <br>
 
-        {{ formmacros.fieldDateLabel(formperiod.fromDate,'allow-future-date') }}
+        {{ formmacros.fieldDateLabel(formperiod.startDate,'allow-future-date') }}
 
-        {{ formmacros.field(formperiod.fromTime) }}
+        {{ formmacros.field(formperiod.startTime) }}
 
-        {{ formmacros.fieldDateLabel(formperiod.toDate,'allow-future-date') }}
+        {{ formmacros.fieldDateLabel(formperiod.endDate,'allow-future-date') }}
 
-        {{ formmacros.field(formperiod.toTime) }}
+        {{ formmacros.field(formperiod.endTime) }}
 
         {{ formmacros.field(formperiod.quantityHours) }}
 

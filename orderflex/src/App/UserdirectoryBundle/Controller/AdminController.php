@@ -7797,6 +7797,7 @@ class AdminController extends OrderAbstractController
 
             "VacReqRequest" => array("",array("vacreq")), //"Business/Vacation Request"
             "VacReqRequestFloating" => array("",array("vacreq")), //"Floating Day Request"
+            "VacReqProtectedTimeOff" => array("",array("vacreq")), //"Protected Time Off Request"
 
             //"Call Log Entry" => array("",array("calllog")),
             //"Complex Patient" => array("",array("calllog")), //TODEL
@@ -9359,12 +9360,14 @@ class AdminController extends OrderAbstractController
             //$count = $count + $userSecUtil->checkAndAddPermissionToRole($role,"Submit a Vacation Request","VacReqRequest","create");
             $count = $count + $userSecUtil->checkAndAddPermissionToRole($role,"Approve a Vacation Request","VacReqRequest","changestatus");
             $count = $count + $userSecUtil->checkAndAddPermissionToRole($role,"Approve a Floating Day Request","VacReqRequestFloating","changestatus");
+            $count = $count + $userSecUtil->checkAndAddPermissionToRole($role,"Cancel a Protected Time Off Request","VacReqProtectedTimeOff","changestatus");
         }
 
         //ROLE_VACREQ_APPROVER: permission="Approve a Vacation Request", object="VacReqRequest", action="create"
         if( strpos((string)$role, "ROLE_VACREQ_SUBMITTER") !== false ) {
             $count = $count + $userSecUtil->checkAndAddPermissionToRole($role,"Submit a Vacation Request","VacReqRequest","create");
             $count = $count + $userSecUtil->checkAndAddPermissionToRole($role,"Submit a Floating Day Request","VacReqRequestFloating","create");
+            $count = $count + $userSecUtil->checkAndAddPermissionToRole($role,"Submit a Protected Time Off Request","VacReqProtectedTimeOff","create");
         }
 
         //ROLE_VACREQ_SUPERVISOR: permission="Approve a Carry Over Request", object="VacReqRequest", action="changestatus-carryover"
@@ -9375,11 +9378,15 @@ class AdminController extends OrderAbstractController
 
             $count = $count + $userSecUtil->checkAndAddPermissionToRole($role,"Submit a Floating Day Request","VacReqRequestFloating","create");
             $count = $count + $userSecUtil->checkAndAddPermissionToRole($role,"Approve a Floating Day Request","VacReqRequestFloating","changestatus");
+
+            $count = $count + $userSecUtil->checkAndAddPermissionToRole($role,"Submit a Protected Time Off Request","VacReqProtectedTimeOff","create");
+            $count = $count + $userSecUtil->checkAndAddPermissionToRole($role,"Cancel a Protected Time Off Request","VacReqProtectedTimeOff","changestatus");
         }
 
         if( strpos((string)$role, "ROLE_VACREQ_PROXYSUBMITTER") !== false ) {
             $count = $count + $userSecUtil->checkAndAddPermissionToRole($role,"Proxy Submit a Vacation Request","VacReqRequest","create");
             $count = $count + $userSecUtil->checkAndAddPermissionToRole($role,"Proxy Submit a Floating Day Request","VacReqRequestFloating","create");
+            $count = $count + $userSecUtil->checkAndAddPermissionToRole($role,"Proxy Submit a Protected Time Off Request","VacReqProtectedTimeOff","create");
         }
 
         return $count;

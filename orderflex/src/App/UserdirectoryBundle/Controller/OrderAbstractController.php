@@ -52,6 +52,7 @@ use App\UtilBundles\FOSCommentBundle\Util\FosCommentListenerUtil;
 use App\UtilBundles\FOSCommentBundle\Util\UserCommentUtil;
 use App\VacReqBundle\Util\VacReqCalendarUtil;
 use App\VacReqBundle\Util\VacReqImportData;
+use App\VacReqBundle\Util\VacReqProtectedUtil;
 use App\VacReqBundle\Util\VacReqUtil;
 use Doctrine\Persistence\ManagerRegistry;
 use Knp\Component\Pager\PaginatorInterface;
@@ -138,6 +139,7 @@ class OrderAbstractController extends AbstractController {
         $subscribedServices['vacreq_util'] = '?'.VacReqUtil::class;
         $subscribedServices['vacreq_import_data'] = '?'.VacReqImportData::class;
         $subscribedServices['vacreq_calendar_util'] = '?'.VacReqCalendarUtil::class;
+        $subscribedServices['vacreq_protected_util'] = '?'.VacReqProtectedUtil::class;
 
         $subscribedServices['scanorder_utility'] = '?'.OrderUtil::class;
         $subscribedServices['search_utility'] = '?'.SearchUtil::class;

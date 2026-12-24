@@ -10,6 +10,7 @@ namespace App\VacReqBundle\EventListener;
 
 use App\VacReqBundle\Entity\VacReqRequest; //process.py script: replaced namespace by ::class: added use line for classname=VacReqRequest
 use App\VacReqBundle\Entity\VacReqRequestFloating; //process.py script: replaced namespace by ::class: added use line for classname=VacReqRequestFloating
+use App\VacReqBundle\Entity\VacReqProtectedTimeOff;
 use App\UserdirectoryBundle\Entity\Institution; //process.py script: replaced namespace by ::class: added use line for classname=Institution
 
 //use CalendarBundle\CalendarEvents;
@@ -73,6 +74,8 @@ class CalendarSubscriber implements EventSubscriberInterface
         $this->setCalendar($calendarEvent, "requestVacation", $startDate, $endDate, $filter);
 
         $this->setFloatingCalendar($calendarEvent, $startDate, $endDate, $filter);
+
+        $this->setProtectedTimeOffCalendar($calendarEvent, $startDate, $endDate, $filter);
 
         //set Calendar for observed holidays
         $this->setObservedHolidaysCalendar($calendarEvent, $startDate, $endDate, $filter);
@@ -465,6 +468,131 @@ class CalendarSubscriber implements EventSubscriberInterface
 //            ));
 
         }//foreach
+
+    }
+
+    //protected time off (sick leave): one calendar event per period (datetime range in hours)
+    public function setProtectedTimeOffCalendar( $calendarEvent, $startDate, $endDate, $filter ) {
+
+        $dateformat = 'M d Y';
+        $timeformat = 'g:i a';
+
+        if( isset($filter['groupId']) ) {
+            $groupId = $filter['groupId'];
+        } else {
+            $groupId = NULL;
+        }
+
+        $repository = $this->em->getRepository(VacReqProtectedTimeOff::class);
+        $dql = $repository->createQueryBuilder('request');
+
+        $dql->select('request');
+
+        //eager-select user display fields (see setCalendar)
+        $dql->leftJoin("request.user", "user")->addSelect("user");
+        $dql->leftJoin("user.infos", "infos")->addSelect("infos");
+        $dql->leftJoin("user.keytype", "keytype")->addSelect("keytype");
+
+        $dql->leftJoin("request.periods", "period")->addSelect("period");
+
+        $dql->andWhere('request.status = :statusApproved OR request.status = :statusPending');
+        $dql->andWhere('(period.startDate BETWEEN :startDate and :endDate)');
+
+        if( $groupId ) {
+            $dql->leftJoin("request.institution","institution");
+            $institution = $this->em->getRepository(Institution::class)->find($groupId);
+            $instStr = $this->em->getRepository(Institution::class)->selectNodesUnderParentNode($institution,"institution",false);
+            $dql->andWhere($instStr);
+        }
+
+        $query = $dql->getQuery();
+
+        $query->setParameter('statusPending', 'pending');
+        $query->setParameter('statusApproved', 'approved');
+        $query->setParameter('startDate', $startDate->format('Y-m-d'));
+        $query->setParameter('endDate', $endDate->format('Y-m-d'));
+
+        $requests = $query->getResult();
+
+        //protected time off color
+        $backgroundColor = "#9467bd"; //purple
+
+        foreach( $requests as $protectedRequest ) {
+
+            foreach( $protectedRequest->getPeriods() as $period ) {
+
+                $periodStart = $period->getStartDateTime();
+                $periodEnd = $period->getEndDateTime();
+                if( !$periodStart || !$periodEnd ) {
+                    continue;
+                }
+
+                if( $this->fast ) {
+                    $url = $this->container->get('router')->generate(
+                        'vacreq_showuser',
+                        array(
+                            'id' => $protectedRequest->getUser()->getId()
+                        )
+                    );
+                } else {
+                    if( false == $this->security->isGranted("read", $protectedRequest) )
+                    {
+                        $url = $this->container->get('router')->generate(
+                            'vacreq_protected_show',
+                            array(
+                                'id' => $protectedRequest->getId()
+                            )
+                        );
+                    } else {
+                        $url = $this->container->get('router')->generate(
+                            'vacreq_showuser',
+                            array(
+                                'id' => $protectedRequest->getUser()->getId()
+                            )
+                        );
+                    }
+                }
+
+                //e.g. "Paid Protected Time Off for Victor Brodsky, MD (Mar 4 2026 9:00 am - 5:00 pm, 8h)"
+                $title = $protectedRequest->getLeaveTypeName() .
+                    " for " . $protectedRequest->getUser()->getUsernameOptimal();
+
+                $title .= " (" . $periodStart->format($dateformat." ".$timeformat) .
+                    " - " . $periodEnd->format($timeformat) .
+                    ", " . $period->getQuantityHours() . "h)";
+
+                if( $protectedRequest->getStatus() == 'pending' ) {
+                    $backgroundColorCalendar = "#fcf8e3";
+                    $textColor = '#2F4F4F';
+                    $title = $title." Pending Approval";
+                } else {
+                    $backgroundColorCalendar = $backgroundColor;
+                    $textColor = '#d1e6e6';
+                }
+
+                $eventEntity = new Event($title, $periodStart, $periodEnd);
+
+                $eventEntity->setAllDay(false); //period is an hour range, not an all day event
+
+                $eventEntity->setOptions([
+                    'backgroundColor' => $backgroundColorCalendar,
+                    'textColor' => $textColor,
+                    'classNames' => 'calendar-custom-class',
+                ]);
+
+                if( $url ) {
+                    $eventEntity->addOption(
+                        'url',
+                        $url
+                    );
+                }
+
+                //finally, add the event to the CalendarEvent for displaying on the calendar
+                $calendarEvent->addEvent($eventEntity);
+
+            }//foreach periods
+
+        }//foreach requests
 
     }
 

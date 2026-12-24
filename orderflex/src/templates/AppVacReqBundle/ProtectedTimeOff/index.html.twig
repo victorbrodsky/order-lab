@@ -1,0 +1,241 @@
+{#
+    Copyright 2017 Cornell University
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+#}
+
+{% extends "AppVacReqBundle/Default/base.html.twig" %}
+
+{% import "AppVacReqBundle/Default/vacreqmacros.html.twig" as vacreqmacros %}
+
+{% block title %}
+    {{ title }}
+{% endblock %}
+
+
+{% block content %}
+
+    <h4 class="text-info" align="center">
+        {{ title }}
+    </h4>
+
+    <div align="center">
+        <a href="{{ path('vacreq_request_protected_time_off') }}">Request Protected Time Off (Sick Leave)</a>
+        |
+        <a href="{{ path('vacreq_myprotectedrequests') }}">My Requests</a>
+        {% if is_granted('ROLE_VACREQ_APPROVER') or is_granted('ROLE_VACREQ_SUPERVISOR') or is_granted('ROLE_VACREQ_ADMIN') %}
+            |
+            <a href="{{ path('vacreq_protectedrequests') }}">Incoming Requests</a>
+        {% endif %}
+        {% if is_granted('ROLE_VACREQ_ADMIN') %}
+            |
+            <a href="{{ path('vacreq_protected_summary') }}">Balance Summary</a>
+        {% endif %}
+    </div>
+    <br>
+
+    {% if routename == 'vacreq_protectedrequests' %}
+        {% set showUserInfo = true %}
+    {% else %}
+        {% set showUserInfo = false %}
+    {% endif %}
+
+    <table class="records_list table table-hover table-condensed text-left table-bordered">
+        <thead>
+        <tr>
+            <th>{{ knp_pagination_sortable(pagination, 'Request ID', 'request.id') }}</th>
+
+            <th>{{ knp_pagination_sortable(pagination, 'Date Submitted', 'request.createDate') }}</th>
+
+            {% if showUserInfo %}
+                <th>
+                    {{ knp_pagination_sortable(pagination, 'Person Away', 'infos.displayName') }}
+                </th>
+            {% endif %}
+
+            <th>{{ knp_pagination_sortable(pagination, 'Group', 'institution.name') }}</th>
+
+            <th>{{ knp_pagination_sortable(pagination, 'Leave Type', 'request.leaveType') }}</th>
+
+            <th>Periods</th>
+
+            <th>Total Hours</th>
+
+            <th>{{ knp_pagination_sortable(pagination, 'Status', 'request.status') }}</th>
+
+            {% if showUserInfo %}
+                <th>{{ knp_pagination_sortable(pagination, 'Date Status Changed', 'request.approvedRejectDate') }}</th>
+            {% endif %}
+
+            <th style="border-left: 2px solid gray;">
+                Actions
+            </th>
+        </tr>
+        </thead>
+        <tbody data-link="row" class="rowlink">
+
+        {% for entity in pagination %}
+
+            {% set tdclassname = "" %}
+            {% if entity %}
+                {% if entity.getStatus() == 'pending' %}
+                    {% set tdclassname = "alert alert-warning" %}
+                {% endif %}
+                {% if entity.getStatus() == 'approved' %}
+                    {% set tdclassname = "alert alert-success" %}
+                {% endif %}
+                {% if entity.getStatus() == 'rejected' %}
+                    {% set tdclassname = "alert alert-danger" %}
+                {% endif %}
+            {% endif %}
+
+            {% if entity.getUser().getId() != entity.getSubmitter().getId() %}
+                {% set onBehalfTooltip = "'S' - This request has been submitted by "
+                    ~ entity.getSubmitter().getUsernameShortest() ~
+                    " on behalf of " ~ entity.getUser().getUsernameShortest()
+                %}
+            {% else %}
+                {% set onBehalfTooltip = null %}
+            {% endif %}
+
+            <tr class="{{ tdclassname }}">
+
+                {% if onBehalfTooltip %}
+                    <td data-toggle="tooltip" title="{{ onBehalfTooltip }}" data-container="body">
+                    <a href="{{ path('vacreq_protected_show', { 'id': entity.id }) }}">{{ entity.id }}</a> S
+                {% else %}
+                    <td>
+                    <a href="{{ path('vacreq_protected_show', { 'id': entity.id }) }}">{{ entity.id }}</a>
+                {% endif %}
+
+                <td>{% if entity.createDate %}{{ entity.createDate|date('m/d/Y H:i:s') }}{% endif %}</td>
+
+                {% if showUserInfo %}
+                    <td class="rowlink-skip">
+                        {% if entity.user %}
+                            {{ vacreqmacros.personAwayInfo(entity.user,entity.phone,vacreq_sitename) }}
+                        {% endif %}
+                    </td>
+                {% endif %}
+
+                <td>
+                    {% if entity.institution %}
+                        {{ entity.institution }}
+                    {% endif %}
+                </td>
+
+                <td>
+                    {{ entity.getLeaveTypeName }}
+                </td>
+
+                <td>
+                    {% for period in entity.periods %}
+                        {{ period }}
+                        {% if not loop.last %}<br>{% endif %}
+                    {% endfor %}
+                </td>
+
+                <td>{{ entity.getTotalHours }}</td>
+
+                <td>
+                    {% if entity.status  %}
+                        {{ entity.status|capitalize }}
+                    {% endif %}
+                </td>
+
+                {% if showUserInfo %}
+                    <td>
+                        {% if entity.approvedRejectDate %}
+                            {{ entity.approvedRejectDate|date('m/d/Y H:i:s') }}
+                        {% endif %}
+                    </td>
+                {% endif %}
+
+                {#Action#}
+                <td class="rowlink-skip" style="border-left: 2px solid gray;">
+
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown">
+                            Action <span class="caret"></span>
+                        </button>
+
+                        <ul class="dropdown-menu dropdown-menu-right">
+
+                            <li>
+                                <a href="{{ path('vacreq_showuser', { 'id': entity.user.id }) }}" target="_blank">View User Details</a>
+                            </li>
+
+                            <li>
+                                <a href="{{ path('vacreq_protected_show', { 'id': entity.id }) }}" target="_blank">View</a>
+                            </li>
+
+                            {% if vacreq_protected_util.canUpdateProtected(entity) %}
+                                <li>
+                                    <a href="{{ path('vacreq_protected_edit', { 'id': entity.id }) }}">Edit</a>
+                                </li>
+                            {% endif %}
+
+                            {% if entity.status != 'canceled' and vacreq_protected_util.canChangeStatusProtected(entity) %}
+                                <li class="divider">
+                                <li>
+                                    <a
+                                        general-data-confirm="Are you sure you would like to Cancel this Protected Time Off request with ID #{{ entity.id }}?"
+                                        href="{{ path('vacreq_protected_status_change', { 'id': entity.id, 'status': 'canceled' }) }}">
+                                            Cancel request
+                                    </a>
+                                </li>
+                            {% endif %}
+
+                            {% if entity.status == 'canceled' and vacreq_protected_util.canChangeStatusProtected(entity) %}
+                                <li class="divider">
+                                <li>
+                                    <a
+                                        general-data-confirm="Are you sure you would like to Re-Submit this Protected Time Off request with ID #{{ entity.id }}?"
+                                        href="{{ path('vacreq_protected_status_change', { 'id': entity.id, 'status': 'pending' }) }}">
+                                            Re-Submit
+                                        </a>
+                                </li>
+                            {% endif %}
+
+                        </ul>
+
+                    </div>
+
+                </td>
+
+            </tr>
+
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="navigation">
+        {{ knp_pagination_render(pagination) }}
+    </div>
+
+{% endblock %}
+
+
+{% block additionaljs %}
+
+    <script language="Javascript">
+
+        $(document).ready(function() {
+
+            $('[data-toggle="tooltip"]').tooltip({html: true});
+
+        });
+
+    </script>
+
+{% endblock %}

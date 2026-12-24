@@ -151,6 +151,64 @@ class VacReqSiteParameter
     #[ORM\OrderBy(['createdate' => 'ASC'])]
     private $travelIntakePdfs;
 
+    ////////// Protected Time Off (faculty sick leave) //////////
+    /**
+     * checkbox field titled "Enable Protected Time Off Requests" (show/hide new protected time off page link)
+     */
+    #[ORM\Column(type: 'boolean', nullable: true)]
+    private $enableProtectedTimeOff;
+
+    /**
+     * field titled "Quantity of protected time earned (hours)" with a default value of 1
+     * (statutory accrual rate: earned hours per worked hours)
+     */
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private $protectedTimeEarnedHours;
+
+    /**
+     * field titled "Quantity of time worked required to earn protected time off (hours)" with a default value of 30
+     */
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private $protectedTimeWorkedHours;
+
+    /**
+     * field titled "Benefits Guide URL" with a default value of
+     * https://postdocs.weill.cornell.edu/sites/default/files/2026_wcm_benefits_guide_3.pdf#page=17
+     */
+    #[ORM\Column(type: 'text', nullable: true)]
+    private $protectedBenefitsGuideUrl;
+
+    /**
+     * Institutional accrual rate: protected hours earned per month (default 7)
+     */
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private $protectedMonthlyAccrualHours;
+
+    /**
+     * Institutional annual cap on accrued paid protected hours (default 84)
+     */
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private $protectedAnnualCapHours;
+
+    /**
+     * Statutory annual cap on paid protected hours usable per calendar year (default 56)
+     */
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private $protectedStatutoryCapHours;
+
+    /**
+     * Unpaid protected hours granted at the start of each calendar year; they do not carry over (default 32)
+     */
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private $protectedUnpaidHoursPerYear;
+
+    /**
+     * Maximum paid protected hours carried over to the next calendar year (default 56)
+     */
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private $protectedCarryOverCapHours;
+    ////////// EOF Protected Time Off (faculty sick leave) //////////
+
 
 
     public function __construct() {
@@ -481,6 +539,150 @@ class VacReqSiteParameter
         }
         return null;
     }
-    
+
+    /**
+     * @return mixed
+     */
+    public function getEnableProtectedTimeOff()
+    {
+        return $this->enableProtectedTimeOff;
+    }
+
+    /**
+     * @param mixed $enableProtectedTimeOff
+     */
+    public function setEnableProtectedTimeOff($enableProtectedTimeOff)
+    {
+        $this->enableProtectedTimeOff = $enableProtectedTimeOff;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getProtectedTimeEarnedHours()
+    {
+        return $this->protectedTimeEarnedHours;
+    }
+
+    /**
+     * @param mixed $protectedTimeEarnedHours
+     */
+    public function setProtectedTimeEarnedHours($protectedTimeEarnedHours)
+    {
+        $this->protectedTimeEarnedHours = $protectedTimeEarnedHours;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getProtectedTimeWorkedHours()
+    {
+        return $this->protectedTimeWorkedHours;
+    }
+
+    /**
+     * @param mixed $protectedTimeWorkedHours
+     */
+    public function setProtectedTimeWorkedHours($protectedTimeWorkedHours)
+    {
+        $this->protectedTimeWorkedHours = $protectedTimeWorkedHours;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getProtectedBenefitsGuideUrl()
+    {
+        return $this->protectedBenefitsGuideUrl;
+    }
+
+    /**
+     * @param mixed $protectedBenefitsGuideUrl
+     */
+    public function setProtectedBenefitsGuideUrl($protectedBenefitsGuideUrl)
+    {
+        $this->protectedBenefitsGuideUrl = $protectedBenefitsGuideUrl;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getProtectedMonthlyAccrualHours()
+    {
+        return $this->protectedMonthlyAccrualHours;
+    }
+
+    /**
+     * @param mixed $protectedMonthlyAccrualHours
+     */
+    public function setProtectedMonthlyAccrualHours($protectedMonthlyAccrualHours)
+    {
+        $this->protectedMonthlyAccrualHours = $protectedMonthlyAccrualHours;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getProtectedAnnualCapHours()
+    {
+        return $this->protectedAnnualCapHours;
+    }
+
+    /**
+     * @param mixed $protectedAnnualCapHours
+     */
+    public function setProtectedAnnualCapHours($protectedAnnualCapHours)
+    {
+        $this->protectedAnnualCapHours = $protectedAnnualCapHours;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getProtectedStatutoryCapHours()
+    {
+        return $this->protectedStatutoryCapHours;
+    }
+
+    /**
+     * @param mixed $protectedStatutoryCapHours
+     */
+    public function setProtectedStatutoryCapHours($protectedStatutoryCapHours)
+    {
+        $this->protectedStatutoryCapHours = $protectedStatutoryCapHours;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getProtectedUnpaidHoursPerYear()
+    {
+        return $this->protectedUnpaidHoursPerYear;
+    }
+
+    /**
+     * @param mixed $protectedUnpaidHoursPerYear
+     */
+    public function setProtectedUnpaidHoursPerYear($protectedUnpaidHoursPerYear)
+    {
+        $this->protectedUnpaidHoursPerYear = $protectedUnpaidHoursPerYear;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getProtectedCarryOverCapHours()
+    {
+        return $this->protectedCarryOverCapHours;
+    }
+
+    /**
+     * @param mixed $protectedCarryOverCapHours
+     */
+    public function setProtectedCarryOverCapHours($protectedCarryOverCapHours)
+    {
+        $this->protectedCarryOverCapHours = $protectedCarryOverCapHours;
+    }
+
 
 }

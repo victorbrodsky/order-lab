@@ -44,6 +44,7 @@ use App\VacReqBundle\Entity\VacReqRequest; //process.py script: replaced namespa
 use App\VacReqBundle\Entity\VacReqFloatingTypeList; //process.py script: replaced namespace by ::class: added use line for classname=VacReqFloatingTypeList
 use App\UserdirectoryBundle\Entity\Roles;
 use App\VacReqBundle\Entity\VacReqRequestFloating;
+use App\VacReqBundle\Entity\VacReqProtectedTimeOff;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\EntityManager;
@@ -230,6 +231,13 @@ class VacReqUtil
             if( !$orgInstitution ) {
                 $orgInstitution = $vacreqRequest->getTentativeInstitution();
             }
+            if( $orgInstitution ) {
+                return $this->getSettingsByInstitution($orgInstitution->getId());
+            }
+        }
+
+        if( $abbreviation == "protected" ) {
+            $orgInstitution = $vacreqRequest->getInstitution();
             if( $orgInstitution ) {
                 return $this->getSettingsByInstitution($orgInstitution->getId());
             }
@@ -4713,6 +4721,12 @@ class VacReqUtil
         if( $request instanceof VacReqRequestFloating ) {
             $changeset = $this->diffDoctrineObject($request);
             $text = "("."Floating Day Request ID ".$request->getId().")";
+            $eventArr = $this->addChangesToEventLog( $eventArr, $changeset, $text );
+        }
+
+        if( $request instanceof VacReqProtectedTimeOff ) {
+            $changeset = $this->diffDoctrineObject($request);
+            $text = "("."Protected Time Off Request ID ".$request->getId().")";
             $eventArr = $this->addChangesToEventLog( $eventArr, $changeset, $text );
         }
 

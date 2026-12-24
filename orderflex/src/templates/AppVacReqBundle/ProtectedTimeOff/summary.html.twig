@@ -1,0 +1,78 @@
+{#
+    Copyright 2017 Cornell University
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+#}
+
+{% extends "AppVacReqBundle/Default/base.html.twig" %}
+
+{% block title %}
+    {{ title }}
+{% endblock %}
+
+
+{% block content %}
+
+    <h4 class="text-info" align="center">
+        {{ title }}
+    </h4>
+
+    <div align="center">
+        <a href="{{ path('vacreq_protectedrequests') }}">Incoming Protected Time Off Requests</a>
+        |
+        Year:
+        {% for y in [year-1, year, year+1] %}
+            <a href="{{ path('vacreq_protected_summary',{'year':y}) }}"{% if y == year %} style="font-weight:bold"{% endif %}>{{ y }}</a>
+            {% if not loop.last %}|{% endif %}
+        {% endfor %}
+    </div>
+    <br>
+
+    <table class="records_list table table-hover table-condensed text-left table-bordered">
+        <thead>
+        <tr>
+            <th>Person</th>
+            <th>Accrued (h)</th>
+            <th>Carried Over (h)</th>
+            <th>Available Paid (h)</th>
+            <th>Used Paid (h)</th>
+            <th>Remaining Paid (h)</th>
+            <th>Unpaid Total (h)</th>
+            <th>Used Unpaid (h)</th>
+            <th>Remaining Unpaid (h)</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for row in summaryArr %}
+            <tr>
+                <td>
+                    <a href="{{ path('vacreq_showuser', { 'id': row.user.id }) }}" target="_blank">{{ row.user }}</a>
+                </td>
+                <td>{{ row.summary.accrued }}</td>
+                <td>{{ row.summary.carryOver }}</td>
+                <td>{{ row.summary.available }}</td>
+                <td>{{ row.summary.usedPaid }}</td>
+                <td>{{ row.summary.remainingPaid }}</td>
+                <td>{{ row.summary.unpaidTotal }}</td>
+                <td>{{ row.summary.unpaidUsed }}</td>
+                <td>{{ row.summary.unpaidRemaining }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    {% if summaryArr|length == 0 %}
+        <p class="text-muted" align="center">No protected time off requests found for {{ year }}.</p>
+    {% endif %}
+
+{% endblock %}

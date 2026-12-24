@@ -217,10 +217,18 @@
                         {% endif %}
                     {% endif %}
 
-                    {% if is_granted('ROLE_VACREQ_ADMIN') or is_granted('ROLE_VACREQ_APPROVER_EXECUTIVE') %}
-                        <li id="nav-bar-sickleave" class="divider-vertical">
-                            <a href="{{ path(vacreq_sitename~'_request_protected_time_off') }}">Sick Leave</a>
-                        </li>
+                    {% set enableProtectedTimeOff = vacreq_protected_util.isEnabled() %}
+                    {% if enableProtectedTimeOff %}
+                        {% if   is_granted('ROLE_VACREQ_SUBMITTER') or
+                                is_granted('ROLE_VACREQ_PROXYSUBMITTER') or
+                                is_granted('ROLE_VACREQ_ADMIN') or
+                                is_granted('ROLE_VACREQ_SUPERVISOR') or
+                                is_granted('ROLE_VACREQ_APPROVER')
+                        %}
+                            <li id="nav-bar-sickleave" class="divider-vertical">
+                                <a href="{{ path(vacreq_sitename~'_request_protected_time_off') }}">Sick Leave</a>
+                            </li>
+                        {% endif %}
                     {% endif %}
 
                     {% if   is_granted('ROLE_VACREQ_SUBMITTER') or

@@ -129,6 +129,54 @@ class VacReqSiteParameterType extends AbstractType
             },
         ));
 
+        ////////// Protected Time Off (faculty sick leave) //////////
+        $builder->add('enableProtectedTimeOff', CheckboxType::class, array(
+            'label' => 'Enable Protected Time Off Requests (show/hide new protected time off page link):',
+            'required' => false,
+            //'attr' => array('class' => 'form-control')
+        ));
+        $builder->add('protectedTimeEarnedHours', null, array(
+            'label' => 'Quantity of protected time earned (hours) [default 1]:',
+            'required' => false,
+            'attr' => array('class' => 'form-control')
+        ));
+        $builder->add('protectedTimeWorkedHours', null, array(
+            'label' => 'Quantity of time worked required to earn protected time off (hours) [default 30]:',
+            'required' => false,
+            'attr' => array('class' => 'form-control')
+        ));
+        $builder->add('protectedBenefitsGuideUrl', null, array(
+            'label' => 'Benefits Guide URL:',
+            'required' => false,
+            'attr' => array('class' => 'textarea form-control')
+        ));
+        $builder->add('protectedMonthlyAccrualHours', null, array(
+            'label' => 'Institutional protected hours accrued per month (default 7):',
+            'required' => false,
+            'attr' => array('class' => 'form-control')
+        ));
+        $builder->add('protectedAnnualCapHours', null, array(
+            'label' => 'Institutional annual cap on accrued paid protected hours (default 84):',
+            'required' => false,
+            'attr' => array('class' => 'form-control')
+        ));
+        $builder->add('protectedStatutoryCapHours', null, array(
+            'label' => 'Statutory annual cap on usable paid protected hours (default 56):',
+            'required' => false,
+            'attr' => array('class' => 'form-control')
+        ));
+        $builder->add('protectedUnpaidHoursPerYear', null, array(
+            'label' => 'Unpaid protected hours per calendar year, no carry over (default 32):',
+            'required' => false,
+            'attr' => array('class' => 'form-control')
+        ));
+        $builder->add('protectedCarryOverCapHours', null, array(
+            'label' => 'Maximum paid protected hours carried over per year (default 56):',
+            'required' => false,
+            'attr' => array('class' => 'form-control')
+        ));
+        ////////// EOF Protected Time Off (faculty sick leave) //////////
+
         $builder->add('intTravelNote', null, array(
             'label' => 'International Travel Registry Note:',
             'attr' => array('class' => 'textarea form-control')

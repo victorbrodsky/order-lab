@@ -76,6 +76,21 @@
 
                 <hr>
 
+                {% if form.enableProtectedTimeOff is defined %}
+                    <p>Protected Time (Sick Leave)</p>
+                    {{ formmacros.checkbox(form.enableProtectedTimeOff) }}
+                    {{ formmacros.field(form.protectedTimeEarnedHours) }}
+                    {{ formmacros.field(form.protectedTimeWorkedHours) }}
+                    {{ formmacros.field(form.protectedBenefitsGuideUrl) }}
+                    {{ formmacros.field(form.protectedMonthlyAccrualHours) }}
+                    {{ formmacros.field(form.protectedAnnualCapHours) }}
+                    {{ formmacros.field(form.protectedStatutoryCapHours) }}
+                    {{ formmacros.field(form.protectedUnpaidHoursPerYear) }}
+                    {{ formmacros.field(form.protectedCarryOverCapHours) }}
+                {% endif %}
+
+                <hr>
+
                 {{ formmacros.checkbox(form.enableTravelIntakeForm) }}
                 {{ formmacros.field(form.titleTravelIntakeForm) }}
                 {#{{ formmacros.field(form.travelIntakePdfs) }}#}
