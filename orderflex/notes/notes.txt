@@ -1884,6 +1884,8 @@ yum install http://opensource.wandisco.com/centos/6/git/x86_64/wandisco-git-rele
 yum install git
 git --version
 
+Update certbot on view.online:
+/usr/bin/php /srv/order-lab-tenantmanager/orderflex/bin/console cron:certificate-update --env=prod view.online
 
 Centos access postgres:
 local all all trust

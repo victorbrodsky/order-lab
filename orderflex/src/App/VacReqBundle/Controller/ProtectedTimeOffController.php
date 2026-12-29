@@ -271,11 +271,13 @@ class ProtectedTimeOffController extends OrderAbstractController
 
             $dql->andWhere("institution.id IN (:groupIds)");
             $groupIds = array();
-            foreach( $groupInstitutions as $groupInstitution ) {
+            //getGroupsByPermission returns institution id => institution name string
+            //(or institution objects when 'asObject' is set); the ids are the keys
+            foreach( $groupInstitutions as $groupId => $groupInstitution ) {
                 if( is_object($groupInstitution) ) {
                     $groupIds[] = $groupInstitution->getId();
                 } else {
-                    $groupIds[] = $groupInstitution;
+                    $groupIds[] = $groupId;
                 }
             }
             $dql->setParameter('groupIds', $groupIds);
