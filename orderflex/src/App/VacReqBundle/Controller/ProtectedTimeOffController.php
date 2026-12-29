@@ -35,7 +35,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 class ProtectedTimeOffController extends OrderAbstractController
 {
 
-    #[Route(path: '/request-protected-time-off', name: 'vacreq_request_protected_time_off', methods: ['GET', 'POST'])]
+    #[Route(path: '/enter-protected-time-off', name: 'vacreq_request_protected_time_off', methods: ['GET', 'POST'])]
     #[Template('AppVacReqBundle/ProtectedTimeOff/new.html.twig')]
     public function requestProtectedTimeOffAction(Request $request)
     {
@@ -146,7 +146,7 @@ class ProtectedTimeOffController extends OrderAbstractController
         return array(
             'entity' => $entity,
             'form' => $form->createView(),
-            'title' => 'Request Protected Time Off (Sick Leave)',
+            'title' => 'Enter Protected Time Off (Sick Leave)',
             'cycle' => $cycle,
             'summary' => $summary
         );

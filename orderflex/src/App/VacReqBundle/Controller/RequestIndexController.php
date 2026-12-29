@@ -95,6 +95,15 @@ class RequestIndexController extends OrderAbstractController
             return $this->redirect( $this->generateUrl('vacreq-nopermission') );
         }
 
+        //the "Protected Time Off" request type choice (added in
+        //VacReqFilterType) is a navigation entry: go to the protected time off
+        //incoming list. Must run before redirectIndex, which looks the value up
+        //in VacReqRequestTypeList and would throw a not found exception.
+        $requestParams = $request->query->all();
+        if( isset($requestParams['filter']['requestType']) && $requestParams['filter']['requestType'] == 'protected' ) {
+            return $this->redirectToRoute('vacreq_protectedrequests');
+        }
+
         ///////// redirect to floating list /////////
         $vacreqUtil = $this->container->get('vacreq_util');
         $redirectArr = $vacreqUtil->redirectIndex($request);

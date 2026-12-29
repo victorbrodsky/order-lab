@@ -57,7 +57,7 @@ class VacReqFilterType extends AbstractType
             $this->params['supervisor'] ||
             $this->params['approverRole']
         ) {
-            $builder->add('requestType', EntityType::class, array(
+            $requestTypeOptions = array(
         //process.py script: replaced namespace by ::class: ['AppVacReqBundle:VacReqRequestTypeList'] by [VacReqRequestTypeList::class]
                 'class' => VacReqRequestTypeList::class,
                 'choice_label' => 'name',
@@ -66,7 +66,24 @@ class VacReqFilterType extends AbstractType
                 'multiple' => false,
                 'attr' => array('class' => 'combobox combobox-width', 'placeholder' => 'Request Type'),
                 //'choices' => $this->params['filterUsers'],
-            ));
+            );
+
+            //on the incoming-requests page append a synthetic "request type" entry that
+            //redirects to the protected time off incoming list (handled in
+            //RequestIndexController::incomingRequestsAction)
+            if( $this->params['routeName'] == 'vacreq_incomingrequests' ) {
+                $requestTypeChoices = $this->params['em']
+                    ->getRepository(VacReqRequestTypeList::class)->findAll();
+                $protectedRequestType = new VacReqRequestTypeList();
+                $protectedRequestType->setId('protected');
+                $protectedRequestType->setName('Protected Time Off');
+                $requestTypeChoices[] = $protectedRequestType;
+                $requestTypeOptions['choices'] = $requestTypeChoices;
+                //plain choice_value because the synthetic entry is not managed by Doctrine
+                $requestTypeOptions['choice_value'] = 'id';
+            }
+
+            $builder->add('requestType', EntityType::class, $requestTypeOptions);
         }
 
         if ($this->params['filterShowUser']) {

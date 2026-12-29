@@ -218,6 +218,49 @@ class ProtectedTimeOffTest extends WebTestBase
     }
 
     /**
+     * The request type filter on /incoming-requests/ must include the
+     * synthetic "Protected Time Off" navigation option.
+     */
+    public function testIncomingRequestsProtectedFilterOption() {
+        $this->logIn();
+        $crawler = $this->client->request('GET', '/'.$this->tenantprefix.'time-away-request/incoming-requests/');
+
+        $options = $crawler->filter('#filter_requestType option');
+        if( $options->count() == 0 ) {
+            //filter select is only rendered for approvers/supervisors
+            $this->assertTitleOrNoPermission($crawler, "Incoming");
+            echo " Skip testIncomingRequestsProtectedFilterOption, filter_requestType not rendered";
+            return;
+        }
+
+        $protectedValue = null;
+        foreach( $options as $option ) {
+            if( trim($option->textContent) == 'Protected Time Off' ) {
+                $protectedValue = $option->getAttribute('value');
+            }
+        }
+        $this->assertSame('protected', $protectedValue);
+    }
+
+    /**
+     * Submitting the "Protected Time Off" request type option
+     * (?filter[requestType]=protected) must redirect to the protected
+     * incoming requests list.
+     */
+    public function testProtectedFilterOptionRedirects() {
+        $this->logIn();
+        $crawler = $this->client->request('GET', '/'.$this->tenantprefix.'time-away-request/incoming-requests/?filter[requestType]=protected');
+
+        $finalUri = $this->client->getRequest()->getUri();
+        if( strpos((string)$finalUri, '/protected-time-off/incoming') !== false ) {
+            $this->assertTitleOrNoPermission($crawler, "Incoming Protected Time Off Requests");
+        } else {
+            //no permission on the incoming-requests page itself
+            $this->assertTitleOrNoPermission($crawler, "Incoming Protected Time Off Requests");
+        }
+    }
+
+    /**
      * Show page for a non-existent id must produce a 404.
      */
     public function testShowProtectedRequestNotFound() {
