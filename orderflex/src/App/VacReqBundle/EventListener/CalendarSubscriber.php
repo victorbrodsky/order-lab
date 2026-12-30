@@ -65,8 +65,7 @@ class CalendarSubscriber implements EventSubscriberInterface
         // The original request so you can get filters from the calendar
         // Use the filter in your query for example
 
-        $groupId = NULL;
-        $groupId = $filters['groupId'];
+        $groupId = $filters['groupId'] ?? NULL;
         //echo "filter:".$groupId.";";
         $filter = array('groupId'=>$groupId);
 
@@ -494,12 +493,48 @@ class CalendarSubscriber implements EventSubscriberInterface
         $dql->leftJoin("user.keytype", "keytype")->addSelect("keytype");
 
         $dql->leftJoin("request.periods", "period")->addSelect("period");
+        $dql->leftJoin("request.institution", "institution");
 
         $dql->andWhere('request.status = :statusApproved OR request.status = :statusPending');
         $dql->andWhere('(period.startDate BETWEEN :startDate and :endDate)');
 
+        //visibility: admin sees all sick leave; approvers see all sick leave in
+        //the groups they can approve for (plus their own); submitters see only
+        //their own sick leave. Unauthenticated feed requests get no sick leave.
+        $currentUser = $this->security->getUser();
+        if( !$currentUser ) {
+            return;
+        }
+        if( false == $this->security->isGranted('ROLE_VACREQ_ADMIN') ) {
+
+            $vacreqUtil = $this->container->get('vacreq_util');
+            $groupParams = array();
+            $groupParams['permissions'][] = array('objectStr'=>'VacReqProtectedTimeOff','actionStr'=>'changestatus');
+            $groupParams['permissions'][] = array('objectStr'=>'VacReqRequest','actionStr'=>'changestatus');
+            $groupParams['permissions'][] = array('objectStr'=>'VacReqRequestFloating','actionStr'=>'changestatus');
+            $groupInstitutions = $vacreqUtil->getGroupsByPermission($currentUser,$groupParams);
+
+            //getGroupsByPermission returns institution id => institution name string
+            //(or institution objects when 'asObject' is set); the ids are the keys
+            $approverGroupIds = array();
+            foreach( $groupInstitutions as $approverGroupId => $groupInstitution ) {
+                if( is_object($groupInstitution) ) {
+                    $approverGroupIds[] = $groupInstitution->getId();
+                } else {
+                    $approverGroupIds[] = $approverGroupId;
+                }
+            }
+
+            if( count($approverGroupIds) > 0 ) {
+                $dql->andWhere("(institution.id IN (:approverGroupIds) OR user.id = :currentUserId)");
+                $dql->setParameter('approverGroupIds', $approverGroupIds);
+            } else {
+                $dql->andWhere("user.id = :currentUserId");
+            }
+            $dql->setParameter('currentUserId', $currentUser->getId());
+        }
+
         if( $groupId ) {
-            $dql->leftJoin("request.institution","institution");
             $institution = $this->em->getRepository(Institution::class)->find($groupId);
             $instStr = $this->em->getRepository(Institution::class)->selectNodesUnderParentNode($institution,"institution",false);
             $dql->andWhere($instStr);

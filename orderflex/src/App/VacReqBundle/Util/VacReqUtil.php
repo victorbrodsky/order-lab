@@ -3842,6 +3842,9 @@ class VacReqUtil
         }
 
         //we can see which user to pick (user with the lowest role's institution) in case of multiple supervisors
+        if( count($supervisorsArr) == 0 ) {
+            return null;
+        }
         $supervisorUser = $supervisorsArr[0];
         //echo "supervisorUser=".$supervisorUser."<br>";
 
@@ -3987,19 +3990,20 @@ class VacReqUtil
             if( count($roles)==0 && ($this->security->isGranted('ROLE_VACREQ_SUPERVISOR') || $asSupervisor) ) {
                 //echo "roles for ROLE_VACREQ_SUPERVISOR<br>";
                 //echo "roles try 2<br>";
-                if( !$asUser ) {
+                if( !$asUser && $user ) {
                     $roles = $this->em->getRepository(User::class)->
                     findUserChildRolesBySitePermissionObjectAction($user, 'vacreq', $objectStr, $actionStr);
                 }
             }
-            if( count($roles)==0 ) {
+            if( count($roles)==0 && $user ) {
                 //echo "roles try 3<br>";
                 $roles = $this->em->getRepository(User::class)->
                     findUserRolesBySitePermissionObjectAction($user,'vacreq',$objectStr,$actionStr);
             }
 
             //second try to get group. This is the case for changestatus-carryover action
-            if( count($roles)==0 && $actionStr == "changestatus-carryover" ) {
+            //($user required: findUserParentRolesBySitePermissionObjectAction resolves the user's own roles)
+            if( count($roles)==0 && $user && $actionStr == "changestatus-carryover" ) {
                 //echo "second try 4<br>";
                 //get all changestatus-carryover roles: changestatus-carryover and create
                 $childObjectStr = $objectStr;

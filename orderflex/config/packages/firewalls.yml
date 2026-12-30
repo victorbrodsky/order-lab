@@ -189,6 +189,15 @@ security:
                 lifetime: 28800 # 8 hours in seconds
                 path: ^.*/wiki-portal
 
+        #tattali/calendar-bundle event feed: not under any site path, but needs
+        #the shared security context so the subscriber can resolve the current
+        #user for permission-based event filtering (e.g. protected time off)
+        fc_load_events_firewall:
+            pattern: ^/fc-load-events
+            context: "%firewall_context_name%"
+            lazy: true
+            provider: users
+
         ldap_vacreq_firewall:
             #pattern: ^/(%multilocales%)(%locdel%)time-away-request
             pattern: ^.*/time-away-request
