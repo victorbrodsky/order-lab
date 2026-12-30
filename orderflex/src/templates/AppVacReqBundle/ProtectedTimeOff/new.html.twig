@@ -75,7 +75,7 @@
             <p>
                 You have used <b>{{ summary.usedPaid }}</b> hours of Protected Time Off this year
                 and have <b>{{ summary.remainingPaid }}</b> hours remaining to use
-                ({{ summary.accrued }} accrued + {{ summary.carryOver }} carried over).
+                ({{ summary.accrued }} hours accrued + {{ summary.carryOver }} hours carried over − {{ summary.usedPaid }} hours used).
                 Unpaid Protected Time Off remaining: <b>{{ summary.unpaidRemaining }}</b> of {{ summary.unpaidTotal }} hours.
             </p>
         </div>
